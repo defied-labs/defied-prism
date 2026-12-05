@@ -216,9 +216,8 @@ describe("Sidebar", () => {
         h(m.Sidebar, {}, h(m.SidebarContent, {}, h(m.SidebarMenu, {}, h(m.SidebarItem, {}, routerLink)))),
       ),
     );
-    const links = screen.getAllByRole("link", { name: /Router/, hidden: true });
-    expect(links).toHaveLength(1);
-    const [anchor] = links;
+    // getByRole throws unless exactly one link matches.
+    const anchor = screen.getByRole("link", { name: /Router/, hidden: true });
     expect(anchor.hasAttribute("data-router")).toBe(true);
     expect(anchor.getAttribute("data-slot")).toBe("sidebar-link");
     expect(anchor.querySelector('[data-part="label"]')!.textContent).toBe("Router");
