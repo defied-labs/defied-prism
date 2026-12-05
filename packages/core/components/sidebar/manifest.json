@@ -3,6 +3,7 @@
     "name": "sidebar",
     "displayName": "Sidebar",
     "description": "An app shell sidebar: groups, nested submenus and active links beside the page. Collapses to an icon rail or off canvas on desktop, and becomes a modal panel below a breakpoint.",
+    "since": "0.3.0",
     "manifestVersion": "1.0",
     "type": "compound",
     "status": "beta",
