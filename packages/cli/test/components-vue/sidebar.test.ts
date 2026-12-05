@@ -59,6 +59,7 @@ function shell(
   sidebarProps: Record<string, unknown> = {},
   extra: {
     submenu?: Record<string, unknown>;
+    content?: Record<string, unknown>;
     link?: Record<string, unknown>;
     trigger?: Record<string, unknown>;
     headerTrigger?: boolean;
@@ -76,7 +77,7 @@ function shell(
             ),
             h(m.SidebarSubmenu, extra.submenu ?? {}, () => [
               h(m.SidebarSubmenuTrigger, {}, { default: () => "Projects", icon }),
-              h(m.SidebarSubmenuContent, {}, () =>
+              h(m.SidebarSubmenuContent, extra.content ?? {}, () =>
                 h(m.SidebarItem, {}, () => h(m.SidebarLink, { href: "#alpha" }, () => "Alpha")),
               ),
             ]),
@@ -418,5 +419,65 @@ describe("Sidebar on mobile (vue)", () => {
       await user.tab();
       expect(sidebar().contains(document.activeElement)).toBe(true);
     }
+  });
+});
+
+
+/** jsdom has no AnimationEvent, so testing-library drops `animationName`: attach it by hand. */
+const animation = (type: "animationend" | "animationcancel", animationName: string) =>
+  Object.assign(new Event(type), { animationName });
+
+describe("Sidebar submenu motion (vue)", () => {
+  const content = () => document.querySelector<HTMLElement>('[data-slot="sidebar-submenu-content"]');
+  // jsdom has no stylesheet: an inline animation stands in for the recipe's prism-collapse
+  const animated = { style: { animationName: "prism-collapse", animationDuration: "200ms" } };
+
+  it("doesn't animate a submenu that starts open", async () => {
+    await renderShell(() => shell({}, {}, { submenu: { defaultOpen: true } }));
+    expect(content()).not.toBeNull();
+    expect(content()!.hasAttribute("data-state")).toBe(false);
+  });
+
+  it("grows open with its measured height and stays mounted while it collapses", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(48);
+    await renderShell(() => shell({}, {}, { content: animated }));
+
+    await user.click(projects());
+    expect(content()!.getAttribute("data-state")).toBe("open");
+    expect(content()!.style.getPropertyValue("--prism-collapse-height")).toBe("48px");
+    expect(content()!.style.animationName).toBe("prism-collapse");
+
+    await user.click(projects());
+    expect(projects().getAttribute("aria-expanded")).toBe("false");
+    expect(content()!.getAttribute("data-state")).toBe("closed");
+    expect(link("Alpha")).not.toBeNull();
+
+    await fireEvent(content()!, animation("animationend", "prism-collapse"));
+    expect(content()).toBeNull();
+    vi.restoreAllMocks();
+  });
+
+  it("reopening mid-collapse keeps the same content open", async () => {
+    const user = userEvent.setup();
+    await renderShell(() => shell({}, {}, { content: animated }));
+    await user.click(projects());
+    await user.click(projects());
+    expect(content()!.getAttribute("data-state")).toBe("closed");
+    await user.click(projects());
+    expect(content()!.getAttribute("data-state")).toBe("open");
+    await fireEvent(content()!, animation("animationend", "prism-collapse"));
+    expect(content()).not.toBeNull();
+  });
+
+  it("closing mid-expand still collapses: the cancelled expand doesn't end the exit", async () => {
+    const user = userEvent.setup();
+    await renderShell(() => shell({}, {}, { content: animated }));
+    await user.click(projects());
+    await user.click(projects());
+    await fireEvent(content()!, animation("animationcancel", "prism-expand"));
+    expect(content()!.getAttribute("data-state")).toBe("closed");
+    await fireEvent(content()!, animation("animationend", "prism-collapse"));
+    expect(content()).toBeNull();
   });
 });

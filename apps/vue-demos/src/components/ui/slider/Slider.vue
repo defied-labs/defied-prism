@@ -74,7 +74,7 @@ const raw = useControllableState<number>({
 });
 
 const trackRef = ref<HTMLElement | null>(null);
-let dragging = false;
+const dragging = ref(false);
 
 const range = () => ({ min: props.min, max: props.max, step: props.step });
 const current = () => clamp(raw.value, props.min, props.max);
@@ -118,23 +118,23 @@ function onPointerDown(event: PointerEvent) {
   el.focus();
   // Capture so the drag continues outside the track
   el.setPointerCapture?.(event.pointerId);
-  dragging = true;
+  dragging.value = true;
   raw.value = valueAt(event);
 }
 
 function onPointerMove(event: PointerEvent) {
-  if (dragging) raw.value = valueAt(event);
+  if (dragging.value) raw.value = valueAt(event);
 }
 
 function onPointerUp(event: PointerEvent) {
-  if (!dragging) return;
-  dragging = false;
+  if (!dragging.value) return;
+  dragging.value = false;
   (event.currentTarget as HTMLElement).releasePointerCapture?.(event.pointerId);
   emit("valueCommit", valueAt(event));
 }
 
 function onPointerCancel() {
-  dragging = false;
+  dragging.value = false;
 }
 
 // Read in the render, so attribute and Field changes re-render the slider
@@ -156,6 +156,7 @@ const rootAttrs = () => {
     "aria-orientation": props.orientation,
     "aria-disabled": disabled || undefined,
     "data-slot": "slider",
+    "data-dragging": dragging.value || undefined,
     ...variantData(variants()),
     class: slotClass(slots, "root", variants(), normalizeClass(attrs.class)),
     style: [

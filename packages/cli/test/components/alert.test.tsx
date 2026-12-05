@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { rmSync } from "node:fs";
 import path from "node:path";
-import { createElement as h } from "react";
-import { cleanup, render, screen } from "@testing-library/react";
+import { createElement as h, useState } from "react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
@@ -71,5 +71,56 @@ describe("Alert", () => {
     expect(document.activeElement).toBe(button);
     await user.keyboard("[Enter]");
     expect(onDismiss).toHaveBeenCalledTimes(1);
+  });
+});
+
+
+/** jsdom has no AnimationEvent, so testing-library drops `animationName`: attach it by hand. */
+const animation = (type: "animationend" | "animationcancel", animationName: string) =>
+  Object.assign(new Event(type), { animationName });
+
+describe("Alert open/close motion", () => {
+  // jsdom has no stylesheet: an inline animation stands in for the recipe's prism-collapse
+  // As in the recipe: the fade ends before the collapse does
+  const animated = { animationName: "prism-collapse, prism-fade-out", animationDuration: "200ms, 120ms" };
+  const alertEl = () => document.querySelector<HTMLElement>('[data-slot="alert"]');
+
+  function Dismissible({ initial = true }: { initial?: boolean }) {
+    const [open, setOpen] = useState(initial);
+    return h(
+      "div",
+      {},
+      h(m.Alert, { open, onDismiss: () => setOpen(false), style: animated }, h(m.AlertContent, {}, h(m.AlertTitle, {}, "Saved"))),
+      h("button", { type: "button", onClick: () => setOpen(true) }, "Show"),
+    );
+  }
+
+  it("doesn't animate an alert that starts open", () => {
+    render(h(Dismissible));
+    expect(alertEl()).not.toBeNull();
+    expect(alertEl()!.hasAttribute("data-state")).toBe(false);
+  });
+
+  it("collapses out on dismiss, then unmounts; grows back when reopened", async () => {
+    const user = userEvent.setup();
+    render(h(Dismissible));
+    await user.click(screen.getByRole("button", { name: "Dismiss" }));
+    expect(alertEl()!.getAttribute("data-state")).toBe("closed");
+    expect(alertEl()!.style.getPropertyValue("--prism-collapse-height")).toMatch(/^\d+px$/);
+
+    // The quicker fade ending doesn't unmount it while it still takes up space
+    fireEvent(alertEl()!, animation("animationend", "prism-fade-out"));
+    expect(alertEl()).not.toBeNull();
+    fireEvent(alertEl()!, animation("animationend", "prism-collapse"));
+    expect(alertEl()).toBeNull();
+
+    await user.click(screen.getByRole("button", { name: "Show" }));
+    expect(alertEl()!.getAttribute("data-state")).toBe("open");
+    expect(screen.getByRole("status")).toHaveTextContent("Saved");
+  });
+
+  it("renders nothing while open is false", () => {
+    render(h(Dismissible, { initial: false }));
+    expect(alertEl()).toBeNull();
   });
 });

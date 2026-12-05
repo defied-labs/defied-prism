@@ -3,6 +3,7 @@
 import {
   forwardRef,
   useMemo,
+  type CSSProperties,
   type ForwardedRef,
   type ReactElement,
   type ReactNode,
@@ -107,7 +108,7 @@ const slots: StyleSlots = tailwindSlots({
     "variants": {}
   },
   "sortButton": {
-    "base": "[&_[data-part=sort-icon]]:text-prism-xs [&_[data-part=sort-icon]]:text-prism-muted-fg",
+    "base": "[&_[data-part=sort-icon]]:inline-block [&_[data-part=sort-icon]]:text-prism-xs [&_[data-part=sort-icon]]:text-prism-muted-fg [&_[data-part=sort-icon]]:[rotate:var(--prism-sort-rotate,_0deg)] [&_[data-part=sort-icon]]:[transition:rotate_var(--prism-duration-normal)_var(--prism-easing-emphasized)]",
     "variants": {}
   },
   "row": {
@@ -248,8 +249,14 @@ function DataTableInner<Row>(
                     onClick={() => setSort(nextSort(sort, column.id, { allowUnsorted }))}
                   >
                     {column.header}
-                    <span data-part="sort-icon" aria-hidden="true">
-                      {direction === "ascending" ? "▲" : direction === "descending" ? "▼" : "↕"}
+                    {/* Remounts between sorted and unsorted, so only ascending <-> descending rotates */}
+                    <span
+                      key={direction === "none" ? "unsorted" : "sorted"}
+                      data-part="sort-icon"
+                      aria-hidden="true"
+                      style={{ "--prism-sort-rotate": direction === "descending" ? "180deg" : "0deg" } as CSSProperties}
+                    >
+                      {direction === "none" ? "↕" : "▲"}
                     </span>
                   </Button>
                 ) : (

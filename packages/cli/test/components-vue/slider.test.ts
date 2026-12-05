@@ -220,3 +220,29 @@ describe("Slider (vue)", () => {
     expect(el.hasAttribute("required")).toBe(false);
   });
 });
+
+describe("Slider drag feedback (vue)", () => {
+  it("marks the slider while a pointer drags it, until release or cancel", async () => {
+    show(() => h(m.Slider, { "aria-label": "v" }));
+    mockTrack({ left: 100, width: 200 });
+    const el = slider();
+    el.setPointerCapture = vi.fn();
+    el.releasePointerCapture = vi.fn();
+    expect(el.hasAttribute("data-dragging")).toBe(false);
+
+    await fireEvent.pointerDown(el, { button: 0, pointerId: 1, clientX: 150 });
+    expect(el.hasAttribute("data-dragging")).toBe(true);
+    await fireEvent.pointerUp(el, { pointerId: 1, clientX: 150 });
+    expect(el.hasAttribute("data-dragging")).toBe(false);
+
+    await fireEvent.pointerDown(el, { button: 0, pointerId: 1, clientX: 150 });
+    await fireEvent.pointerCancel(el, { pointerId: 1 });
+    expect(el.hasAttribute("data-dragging")).toBe(false);
+  });
+
+  it("a disabled slider never shows the drag state", async () => {
+    show(() => h(m.Slider, { "aria-label": "v", disabled: true }));
+    await fireEvent.pointerDown(slider(), { button: 0, pointerId: 1, clientX: 150 });
+    expect(slider().hasAttribute("data-dragging")).toBe(false);
+  });
+});

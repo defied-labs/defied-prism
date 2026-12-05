@@ -3,6 +3,7 @@
 import {
   forwardRef,
   useRef,
+  useState,
   type CSSProperties,
   type HTMLAttributes,
   type KeyboardEvent,
@@ -95,6 +96,8 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(
     const value = clamp(rawValue, min, max);
     const trackRef = useRef<HTMLSpanElement>(null);
     const dragging = useRef(false);
+    // Mirrors `dragging` for the data-dragging attribute (the ref avoids stale handlers)
+    const [isDragging, setIsDragging] = useState(false);
     const variants = { orientation, size };
     const fraction = valueToPercent(value, min, max) / 100;
 
@@ -124,6 +127,7 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(
         aria-orientation={orientation}
         aria-disabled={disabled || undefined}
         data-slot="slider"
+        data-dragging={isDragging || undefined}
         {...variantData(variants)}
         className={slotClass(slots, "root", variants, className)}
         style={{ ...style, "--prism-slider-fraction": fraction } as CSSProperties}
@@ -144,6 +148,7 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(
           // Capture so the drag continues outside the track
           event.currentTarget.setPointerCapture?.(event.pointerId);
           dragging.current = true;
+          setIsDragging(true);
           setValue(valueAt(event));
         }}
         onPointerMove={(event: PointerEvent<HTMLDivElement>) => {
@@ -154,12 +159,14 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(
           onPointerUp?.(event);
           if (!dragging.current) return;
           dragging.current = false;
+          setIsDragging(false);
           event.currentTarget.releasePointerCapture?.(event.pointerId);
           onValueCommit?.(valueAt(event));
         }}
         onPointerCancel={(event: PointerEvent<HTMLDivElement>) => {
           onPointerCancel?.(event);
           dragging.current = false;
+          setIsDragging(false);
         }}
       >
         <span

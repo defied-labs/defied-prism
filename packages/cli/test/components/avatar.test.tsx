@@ -78,3 +78,32 @@ describe("Avatar", () => {
     expect(m.getInitials("")).toBe("");
   });
 });
+
+describe("Avatar image fade", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("fades in an image that loads after the fallback showed", () => {
+    render(h(m.Avatar, { src: "/ada.png", alt: "Ada Lovelace" }));
+    expect(img()!.hasAttribute("data-state")).toBe(false);
+    fireEvent.load(img()!);
+    expect(img()!.getAttribute("data-state")).toBe("open");
+  });
+
+  it("doesn't fade a cached image, even when its load event fires", () => {
+    vi.spyOn(HTMLImageElement.prototype, "complete", "get").mockReturnValue(true);
+    vi.spyOn(HTMLImageElement.prototype, "naturalWidth", "get").mockReturnValue(64);
+    render(h(m.Avatar, { src: "/ada.png", alt: "Ada Lovelace" }));
+    expect(root().getAttribute("data-state")).toBe("loaded");
+    fireEvent.load(img()!);
+    expect(img()!.hasAttribute("data-state")).toBe(false);
+  });
+
+  it("a new src starts without the fade until it loads", () => {
+    const { rerender } = render(h(m.Avatar, { src: "/ada.png", alt: "Ada Lovelace" }));
+    fireEvent.load(img()!);
+    rerender(h(m.Avatar, { src: "/grace.png", alt: "Ada Lovelace" }));
+    expect(img()!.hasAttribute("data-state")).toBe(false);
+    fireEvent.load(img()!);
+    expect(img()!.getAttribute("data-state")).toBe("open");
+  });
+});

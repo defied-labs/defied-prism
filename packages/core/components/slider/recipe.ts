@@ -3,6 +3,8 @@ import { defineRecipe, token as t } from "@defied/prism-style-engine";
 // The template sets --prism-slider-fraction (0-1) on the root.
 const f = "var(--prism-slider-fraction, 0)";
 const thumb = "var(--prism-slider-thumb)";
+// Annotated: several token references in one template outgrow TypeScript's union limit
+const thumbMotion: string = `scale ${t("duration.fast")} ${t("easing.standard")}, box-shadow ${t("duration.fast")} ${t("easing.standard")}`;
 
 export default defineRecipe({
   name: "slider",
@@ -25,6 +27,14 @@ export default defineRecipe({
       },
     },
     _ariaDisabled: { opacity: t("opacity.disabled"), cursor: "not-allowed" },
+    // The thumb grows under the pointer and gets a halo while dragged. Only
+    // its look animates: easing its position would make dragging lag.
+    _hoverAny: { "part:thumb": { scale: "1.15" } },
+    _dragging: {
+      "part:thumb": {
+        boxShadow: `${t("shadow.sm")}, 0 0 0 0.25rem color-mix(in srgb, ${t("color.ring")} 30%, transparent)`,
+      },
+    },
     "part:thumb": {
       position: "absolute",
       boxSizing: "border-box",
@@ -37,6 +47,7 @@ export default defineRecipe({
       background: t("color.bg"),
       boxShadow: t("shadow.sm"),
       pointerEvents: "none",
+      transition: thumbMotion,
     },
   },
   slots: {

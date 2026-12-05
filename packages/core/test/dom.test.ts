@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { getFocusable, hideOthers, lockScroll, nextIndex, onDismiss, trapFocus } from "../dom";
+import { getFocusable, hideOthers, lockScroll, measureCollapse, nextIndex, onDismiss, onExitComplete, trapFocus } from "../dom";
 
 afterEach(() => {
   document.body.innerHTML = "";
@@ -214,5 +214,84 @@ describe("nextIndex", () => {
   it("ignores other keys and empty lists", () => {
     expect(nextIndex("a", 0, 3)).toBeNull();
     expect(nextIndex("ArrowRight", 0, 0)).toBeNull();
+  });
+});
+
+/** An animation event jsdom can dispatch (it has no AnimationEvent constructor). */
+function animationEvent(type: "animationend" | "animationcancel", animationName: string) {
+  return Object.assign(new Event(type), { animationName });
+}
+
+describe("onExitComplete", () => {
+  function exiting(names: string, durations: string) {
+    const el = document.createElement("div");
+    el.style.animationName = names;
+    el.style.animationDuration = durations;
+    document.body.append(el);
+    return el;
+  }
+
+  it("finishes at once when nothing animates", () => {
+    const done = vi.fn();
+    onExitComplete(document.body.appendChild(document.createElement("div")), done);
+    expect(done).toHaveBeenCalledTimes(1);
+  });
+
+  it("waits for the longest of several exit animations, not the first to end", () => {
+    const el = exiting("prism-collapse, prism-fade-out", "200ms, 120ms");
+    const done = vi.fn();
+    onExitComplete(el, done);
+    el.dispatchEvent(animationEvent("animationend", "prism-fade-out"));
+    expect(done).not.toHaveBeenCalled();
+    el.dispatchEvent(animationEvent("animationend", "prism-collapse"));
+    expect(done).toHaveBeenCalledTimes(1);
+  });
+
+  it("ignores an entrance animation cancelled by the switch to closed", () => {
+    const el = exiting("prism-collapse", "200ms");
+    const done = vi.fn();
+    onExitComplete(el, done);
+    el.dispatchEvent(animationEvent("animationcancel", "prism-expand"));
+    expect(done).not.toHaveBeenCalled();
+    el.dispatchEvent(animationEvent("animationcancel", "prism-collapse"));
+    expect(done).toHaveBeenCalledTimes(1);
+  });
+
+  it("ignores events bubbling from descendants", () => {
+    const el = exiting("prism-collapse", "200ms");
+    const child = el.appendChild(document.createElement("span"));
+    const done = vi.fn();
+    onExitComplete(el, done);
+    child.dispatchEvent(Object.assign(new Event("animationend", { bubbles: true }), { animationName: "prism-collapse" }));
+    expect(done).not.toHaveBeenCalled();
+  });
+
+  it("falls back to a timer when no event arrives", () => {
+    vi.useFakeTimers();
+    const el = exiting("prism-collapse", "200ms");
+    const done = vi.fn();
+    onExitComplete(el, done);
+    vi.advanceTimersByTime(249);
+    expect(done).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(2);
+    expect(done).toHaveBeenCalledTimes(1);
+    vi.useRealTimers();
+  });
+});
+
+describe("measureCollapse", () => {
+  it("sets the content height for content-box and the border-box height for border-box", () => {
+    const el = document.createElement("div");
+    el.style.cssText = "padding-top: 4px; padding-bottom: 6px; animation-name: x";
+    document.body.append(el);
+    vi.spyOn(el, "clientHeight", "get").mockReturnValue(50);
+    measureCollapse(el);
+    expect(el.style.getPropertyValue("--prism-collapse-height")).toBe("40px");
+    expect(el.style.animationName).toBe("x");
+
+    el.style.boxSizing = "border-box";
+    vi.spyOn(el, "offsetHeight", "get").mockReturnValue(52);
+    measureCollapse(el);
+    expect(el.style.getPropertyValue("--prism-collapse-height")).toBe("52px");
   });
 });

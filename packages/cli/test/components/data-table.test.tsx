@@ -205,3 +205,31 @@ describe("DataTable", () => {
     expect(cell.getAttribute("colspan")).toBe("3");
   });
 });
+
+describe("DataTable sort icon", () => {
+  const icon = () => header(/Name/).querySelector<HTMLElement>('[data-part="sort-icon"]')!;
+  const rotation = () => icon().style.getPropertyValue("--prism-sort-rotate");
+
+  it("turns the same arrow over between ascending and descending; unsorted swaps it out", async () => {
+    const user = userEvent.setup();
+    renderTable();
+    expect(icon().textContent).toBe("↕");
+
+    await user.click(sortButton(/Name/));
+    const ascending = icon();
+    expect(ascending.textContent).toBe("▲");
+    expect(rotation()).toBe("0deg");
+
+    await user.click(sortButton(/Name/));
+    // Same element, so the recipe's rotate transition plays
+    expect(icon()).toBe(ascending);
+    expect(icon().textContent).toBe("▲");
+    expect(rotation()).toBe("180deg");
+
+    await user.click(sortButton(/Name/));
+    // A new element: the unsorted glyph doesn't spin back
+    expect(icon()).not.toBe(ascending);
+    expect(icon().textContent).toBe("↕");
+    expect(rotation()).toBe("0deg");
+  });
+});

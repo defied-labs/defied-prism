@@ -13,8 +13,11 @@
     },
     "sortButton": {
       "part:sort-icon": {
+        "display": "inline-block",
         "fontSize": "{text.xs}",
-        "color": "{color.muted-fg}"
+        "color": "{color.muted-fg}",
+        "rotate": "var(--prism-sort-rotate, 0deg)",
+        "transition": "rotate {duration.normal} {easing.emphasized}"
       }
     },
     "row": {

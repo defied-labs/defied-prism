@@ -198,6 +198,14 @@
       "required": true
     },
     {
+      "name": "duration.normal",
+      "required": true
+    },
+    {
+      "name": "easing.emphasized",
+      "required": true
+    },
+    {
       "name": "space.2",
       "required": true
     },

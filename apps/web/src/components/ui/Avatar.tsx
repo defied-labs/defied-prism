@@ -31,7 +31,7 @@ const slots: StyleSlots = tailwindSlots({
     }
   },
   "image": {
-    "base": "w-full h-full [object-fit:cover]",
+    "base": "w-full h-full [object-fit:cover] data-[state=open]:[animation:prism-fade-in_var(--prism-duration-normal)_var(--prism-easing-standard)]",
     "variants": {}
   },
   "fallback": {
@@ -87,6 +87,8 @@ export const Avatar = forwardRef<HTMLSpanElement, AvatarProps>(
     const onStatusRef = useRef(onStatusChange);
     onStatusRef.current = onStatusChange;
     const statusRef = useRef(status);
+    // True when the image finished loading after the fallback showed: it fades in
+    const [reveal, setReveal] = useState(false);
 
     const update = (next: AvatarStatus) => {
       if (statusRef.current === next) return;
@@ -97,6 +99,7 @@ export const Avatar = forwardRef<HTMLSpanElement, AvatarProps>(
 
     // Reset on src change; pick up images that are already complete (cache).
     useIsoLayoutEffect(() => {
+      setReveal(false);
       if (!src) return update("fallback");
       const img = imgRef.current;
       update(img?.complete && img.naturalWidth > 0 ? "loaded" : "loading");
@@ -123,10 +126,12 @@ export const Avatar = forwardRef<HTMLSpanElement, AvatarProps>(
             alt=""
             hidden={status !== "loaded"}
             data-slot="avatar-image"
+            data-state={reveal ? "open" : undefined}
             {...variantData(variants)}
             className={slotClass(slots, "image", variants, imageProps?.className)}
             onLoad={(event) => {
               imageProps?.onLoad?.(event);
+              if (statusRef.current === "loading") setReveal(true);
               update("loaded");
             }}
             onError={(event) => {

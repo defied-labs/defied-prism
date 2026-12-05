@@ -13,7 +13,14 @@ export default defineRecipe({
     headerCell: { borderBottomColor: t("color.border-strong") },
     // Rendered by the registry Button (ghost); this only styles the sort icon
     sortButton: {
-      "part:sort-icon": { fontSize: t("text.xs"), color: t("color.muted-fg") },
+      // One ▲ turned upside down for descending, so flipping the order rotates it
+      "part:sort-icon": {
+        display: "inline-block",
+        fontSize: t("text.xs"),
+        color: t("color.muted-fg"),
+        rotate: "var(--prism-sort-rotate, 0deg)",
+        transition: `rotate ${t("duration.normal")} ${t("easing.emphasized")}`,
+      },
     },
     row: { _selected: { background: t("color.muted") } },
     cell: {},

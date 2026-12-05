@@ -172,6 +172,14 @@
       "required": true
     },
     {
+      "name": "duration.normal",
+      "required": true
+    },
+    {
+      "name": "easing.standard",
+      "required": true
+    },
+    {
       "name": "font.sans",
       "required": true
     },

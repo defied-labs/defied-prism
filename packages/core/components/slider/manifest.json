@@ -203,6 +203,14 @@
       "required": true
     },
     {
+      "name": "duration.fast",
+      "required": true
+    },
+    {
+      "name": "easing.standard",
+      "required": true
+    },
+    {
       "name": "focus.ring-offset",
       "required": true
     },

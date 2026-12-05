@@ -57,6 +57,8 @@ const variants = () => ({ size: props.size, shape: props.shape });
 
 const status = ref<AvatarStatus>(props.src ? "loading" : "fallback");
 const imgRef = ref<HTMLImageElement | null>(null);
+// True when the image finished loading after the fallback showed: it fades in
+const reveal = ref(false);
 
 function update(next: AvatarStatus) {
   if (status.value === next) return;
@@ -66,6 +68,7 @@ function update(next: AvatarStatus) {
 
 // Reset on src change; pick up images that are already complete (cache).
 function sync() {
+  reveal.value = false;
   if (!props.src) return update("fallback");
   const img = imgRef.value;
   update(img?.complete && img.naturalWidth > 0 ? "loaded" : "loading");
@@ -95,10 +98,12 @@ const imageAttrs = () => {
     alt: "",
     hidden: status.value !== "loaded",
     "data-slot": "avatar-image",
+    "data-state": reveal.value ? "open" : undefined,
     ...variantData(variants()),
     class: slotClass(slots, "image", variants(), normalizeClass(className)),
     onLoad: (event: Event) => {
       (onLoad as ((event: Event) => void) | undefined)?.(event);
+      if (status.value === "loading") reveal.value = true;
       update("loaded");
     },
     onError: (event: Event) => {

@@ -3,6 +3,7 @@
 import {
   forwardRef,
   useMemo,
+  type CSSProperties,
   type ForwardedRef,
   type ReactElement,
   type ReactNode,
@@ -210,8 +211,14 @@ function DataTableInner<Row>(
                     onClick={() => setSort(nextSort(sort, column.id, { allowUnsorted }))}
                   >
                     {column.header}
-                    <span data-part="sort-icon" aria-hidden="true">
-                      {direction === "ascending" ? "▲" : direction === "descending" ? "▼" : "↕"}
+                    {/* Remounts between sorted and unsorted, so only ascending <-> descending rotates */}
+                    <span
+                      key={direction === "none" ? "unsorted" : "sorted"}
+                      data-part="sort-icon"
+                      aria-hidden="true"
+                      style={{ "--prism-sort-rotate": direction === "descending" ? "180deg" : "0deg" } as CSSProperties}
+                    >
+                      {direction === "none" ? "↕" : "▲"}
                     </span>
                   </Button>
                 ) : (

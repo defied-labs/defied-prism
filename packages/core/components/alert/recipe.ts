@@ -2,6 +2,10 @@ import { defineRecipe, token as t } from "@defied/prism-style-engine";
 
 type Status = "neutral" | "info" | "success" | "warning" | "danger";
 
+// Annotated: several token references in one template outgrow TypeScript's union limit
+const enter: string = `prism-expand ${t("duration.normal")} ${t("easing.emphasized")}, prism-fade-in ${t("duration.normal")} ${t("easing.standard")}`;
+const exit: string = `prism-collapse ${t("duration.normal")} ${t("easing.exit")} forwards, prism-fade-out ${t("duration.fast")} ${t("easing.exit")} forwards`;
+
 const status = (s: Status) => ({
   background: t(`color.${s}-bg`),
   color: t(`color.${s}-fg`),
@@ -22,6 +26,10 @@ export default defineRecipe({
     fontFamily: t("font.sans"),
     fontSize: t("text.sm"),
     lineHeight: t("leading.normal"),
+    // `open` toggling grows/shrinks the alert so the content below moves with it.
+    // No data-state until `open` first changes, so alerts don't animate on load.
+    _open: { animation: enter },
+    _closed: { pointerEvents: "none", animation: exit },
   },
   slots: {
     icon: {

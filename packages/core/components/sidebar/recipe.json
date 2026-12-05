@@ -271,7 +271,13 @@
       "borderStyle": "solid",
       "borderColor": "{color.border}",
       "listStyle": "none",
-      "animation": "prism-fade-in {duration.normal} {easing.emphasized}"
+      "_open": {
+        "animation": "prism-expand {duration.normal} {easing.emphasized}, prism-fade-in {duration.normal} {easing.emphasized}"
+      },
+      "_closed": {
+        "pointerEvents": "none",
+        "animation": "prism-collapse {duration.normal} {easing.exit} forwards, prism-fade-out {duration.normal} {easing.exit} forwards"
+      }
     },
     "trigger": {
       "flexShrink": "0"

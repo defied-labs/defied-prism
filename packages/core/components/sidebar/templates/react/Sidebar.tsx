@@ -21,7 +21,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
-import { Slot, useComposedRefs, useControllableState } from "@defied/prism-react";
+import { Slot, useCollapse, useComposedRefs, useControllableState } from "@defied/prism-react";
 import { lockScroll, onDismiss, slotClass, trapFocus, variantData, type StyleSlots } from "@defied/prism-core";
 import { IconButton, type IconButtonProps } from "./IconButton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./Tooltip";
@@ -585,17 +585,21 @@ SidebarSubmenuTrigger.displayName = "SidebarSubmenuTrigger";
 
 export type SidebarSubmenuContentProps = HTMLAttributes<HTMLUListElement>;
 
-/** The nested `SidebarItem`s. Rendered only while its submenu is open. */
+/** The nested `SidebarItem`s. Rendered while its submenu is open (and while it collapses shut). */
 export const SidebarSubmenuContent = forwardRef<HTMLUListElement, SidebarSubmenuContentProps>(
   ({ className, ...props }, ref) => {
     const submenu = useSubmenu("SidebarSubmenuContent");
-    if (!submenu.open) return null;
+    const listRef = useRef<HTMLUListElement | null>(null);
+    const composedRef = useComposedRefs(ref, listRef);
+    const { present, state } = useCollapse(submenu.open, listRef);
+    if (!present) return null;
     return (
       <ul
         {...props}
-        ref={ref}
+        ref={composedRef}
         id={submenu.contentId}
         data-slot="sidebar-submenu-content"
+        data-state={state}
         className={slotClass(slots, "submenuContent", {}, className)}
       />
     );

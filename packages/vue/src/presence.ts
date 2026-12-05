@@ -1,5 +1,5 @@
 import { computed, onBeforeUnmount, ref, toValue, watch, type ComputedRef, type MaybeRefOrGetter, type Ref } from "vue";
-import { onExitComplete } from "@defied/prism-core";
+import { measureCollapse, onExitComplete } from "@defied/prism-core";
 
 /**
  * Keeps an overlay mounted while its exit animation plays. Render the element
@@ -44,4 +44,36 @@ export function usePresence(
     present: computed(() => toValue(open) || lingering.value),
     state: computed(() => (toValue(open) ? "open" : "closed")),
   };
+}
+
+/**
+ * Presence for a disclosure that grows open and shrinks shut (`prism-expand`
+ * / `prism-collapse` under `_open` / `_closed`). Render the element with
+ * `v-if="present"` and `data-state="state"`. `state` stays undefined until
+ * `open` first changes, so content that starts open (or is server-rendered
+ * open) doesn't animate in on load.
+ */
+export function useCollapse(
+  open: MaybeRefOrGetter<boolean>,
+  el: Ref<HTMLElement | null | undefined>,
+): { present: ComputedRef<boolean>; state: ComputedRef<"open" | "closed" | undefined> } {
+  const changed = ref(false);
+  watch(
+    () => toValue(open),
+    () => {
+      changed.value = true;
+    },
+    { flush: "sync" },
+  );
+  // Registered before usePresence's watcher, so the height is set before its exit wait starts.
+  // Also fires on the first change, even when open flips and back within one tick.
+  watch(
+    () => [toValue(open), changed.value] as const,
+    () => {
+      if (el.value) measureCollapse(el.value);
+    },
+    { flush: "post" },
+  );
+  const { present, state } = usePresence(open, el);
+  return { present, state: computed(() => (changed.value ? state.value : undefined)) };
 }

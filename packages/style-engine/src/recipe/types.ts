@@ -65,6 +65,8 @@ export const RECIPE_STATES = {
   _even: { css: ":nth-child(even)", tailwind: "even:" },
   _selected: { css: '[aria-selected="true"]', tailwind: "aria-selected:" },
   _highlighted: { css: "[data-highlighted]", tailwind: "data-highlighted:" },
+  /** A pointer is dragging the control (slider thumbs). */
+  _dragging: { css: "[data-dragging]", tailwind: "data-dragging:" },
   _invalid: { css: '[aria-invalid="true"]', tailwind: "aria-invalid:" },
   _horizontal: {
     css: '[data-orientation="horizontal"]',

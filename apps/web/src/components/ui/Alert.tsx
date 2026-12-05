@@ -4,8 +4,10 @@ import {
   createContext,
   forwardRef,
   useContext,
+  useRef,
   type HTMLAttributes,
 } from "react";
+import { useCollapse, useComposedRefs } from "@defied/prism-react";
 import { slotClass, variantData, type StyleSlots } from "@defied/prism-core";
 import { IconButton } from "./IconButton";
 import { tailwindSlots } from "@defied/prism-core/tailwind";
@@ -13,7 +15,7 @@ import { tailwindSlots } from "@defied/prism-core/tailwind";
 // Filled in by `prism add` from the component's recipe.
 const slots: StyleSlots = tailwindSlots({
   "root": {
-    "base": "flex items-start gap-prism-3 py-prism-3 px-prism-4 border border-solid rounded-prism-lg font-prism-sans text-prism-sm leading-prism-normal",
+    "base": "flex items-start gap-prism-3 py-prism-3 px-prism-4 border border-solid rounded-prism-lg font-prism-sans text-prism-sm leading-prism-normal data-[state=open]:[animation:prism-expand_var(--prism-duration-normal)_var(--prism-easing-emphasized),_prism-fade-in_var(--prism-duration-normal)_var(--prism-easing-standard)] data-[state=closed]:pointer-events-none data-[state=closed]:[animation:prism-collapse_var(--prism-duration-normal)_var(--prism-easing-exit)_forwards,_prism-fade-out_var(--prism-duration-fast)_var(--prism-easing-exit)_forwards]",
     "variants": {
       "status": {
         "neutral": "bg-prism-neutral-bg text-prism-neutral-fg border-prism-neutral-border",
@@ -63,6 +65,12 @@ export interface AlertProps extends HTMLAttributes<HTMLDivElement> {
    * (`role="alert"`, assertive) per the APG alert pattern.
    */
   urgent?: boolean;
+  /**
+   * Whether the alert shows. Set it false (from `onDismiss`, say) and the alert
+   * collapses out, then renders nothing; set it true again and it grows back.
+   * Unmounting the alert yourself removes it without the animation.
+   */
+  open?: boolean;
   /** Renders a dismiss button (after `children`) that calls this. */
   onDismiss?: () => void;
   /** Accessible name of the dismiss button. */
@@ -75,17 +83,31 @@ export interface AlertProps extends HTMLAttributes<HTMLDivElement> {
  */
 export const Alert = forwardRef<HTMLDivElement, AlertProps>(
   (
-    { status = "neutral", urgent = false, onDismiss, dismissLabel = "Dismiss", className, children, ...props },
+    {
+      status = "neutral",
+      urgent = false,
+      open = true,
+      onDismiss,
+      dismissLabel = "Dismiss",
+      className,
+      children,
+      ...props
+    },
     ref,
   ) => {
     const variants = { status };
+    const node = useRef<HTMLDivElement | null>(null);
+    const composedRef = useComposedRefs(ref, node);
+    const { present, state } = useCollapse(open, node);
+    if (!present) return null;
     return (
       <AlertContext.Provider value={variants}>
         <div
           role={urgent ? "alert" : "status"}
           {...props}
-          ref={ref}
+          ref={composedRef}
           data-slot="alert"
+          data-state={state}
           {...variantData(variants)}
           className={slotClass(slots, "root", variants, className)}
         >

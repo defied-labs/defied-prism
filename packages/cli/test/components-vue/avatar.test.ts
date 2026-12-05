@@ -89,3 +89,33 @@ describe("Avatar (vue)", () => {
     expect(m.getInitials("")).toBe("");
   });
 });
+
+describe("Avatar image fade (vue)", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("fades in an image that loads after the fallback showed", async () => {
+    render(m.Avatar, { props: { src: "/ada.png", alt: "Ada Lovelace" } });
+    expect(img()!.hasAttribute("data-state")).toBe(false);
+    await fireEvent.load(img()!);
+    expect(img()!.getAttribute("data-state")).toBe("open");
+  });
+
+  it("doesn't fade a cached image, even when its load event fires", async () => {
+    vi.spyOn(HTMLImageElement.prototype, "complete", "get").mockReturnValue(true);
+    vi.spyOn(HTMLImageElement.prototype, "naturalWidth", "get").mockReturnValue(64);
+    render(m.Avatar, { props: { src: "/ada.png", alt: "Ada Lovelace" } });
+    await Promise.resolve();
+    expect(root().getAttribute("data-state")).toBe("loaded");
+    await fireEvent.load(img()!);
+    expect(img()!.hasAttribute("data-state")).toBe(false);
+  });
+
+  it("a new src starts without the fade until it loads", async () => {
+    const { rerender } = render(m.Avatar, { props: { src: "/ada.png", alt: "Ada Lovelace" } });
+    await fireEvent.load(img()!);
+    await rerender({ src: "/grace.png", alt: "Ada Lovelace" });
+    expect(img()!.hasAttribute("data-state")).toBe(false);
+    await fireEvent.load(img()!);
+    expect(img()!.getAttribute("data-state")).toBe("open");
+  });
+});

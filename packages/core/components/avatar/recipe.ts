@@ -29,6 +29,9 @@ export default defineRecipe({
       width: "100%",
       height: "100%",
       objectFit: "cover",
+      // data-state="open" only when the image arrives after a visible load,
+      // so cached images (and remounted lists) don't fade every time
+      _open: { animation: `prism-fade-in ${t("duration.normal")} ${t("easing.standard")}` },
     },
     fallback: {
       textTransform: "uppercase",

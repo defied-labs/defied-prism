@@ -13,6 +13,15 @@
   line-height: var(--prism-leading-normal);
 }
 
+.root[data-state="open"] {
+  animation: prism-expand var(--prism-duration-normal) var(--prism-easing-emphasized), prism-fade-in var(--prism-duration-normal) var(--prism-easing-standard);
+}
+
+.root[data-state="closed"] {
+  pointer-events: none;
+  animation: prism-collapse var(--prism-duration-normal) var(--prism-easing-exit) forwards, prism-fade-out var(--prism-duration-fast) var(--prism-easing-exit) forwards;
+}
+
 .icon {
   display: inline-flex;
   flex-shrink: 0;

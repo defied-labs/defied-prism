@@ -159,8 +159,9 @@ const rootAttrs = () => {
 function cls(slot: string) {
   return slotClass(slots, slot, variants());
 }
-const sortIcon = (direction: string) =>
-  direction === "ascending" ? "▲" : direction === "descending" ? "▼" : "↕";
+// One ▲ turned upside down for descending (the recipe rotates it)
+const sortIcon = (direction: string) => (direction === "none" ? "↕" : "▲");
+const sortIconStyle = (direction: string) => ({ "--prism-sort-rotate": direction === "descending" ? "180deg" : "0deg" });
 
 // Renders `header`/`cell` content: a string or VNodes.
 const Content = (p: { value: unknown }) => p.value as VNodeChild;
@@ -218,7 +219,13 @@ const Content = (p: { value: unknown }) => p.value as VNodeChild;
             @click="onSort(column.id)"
           >
             <Content :value="column.header" />
-            <span data-part="sort-icon" aria-hidden="true">{{ sortIcon(ariaSort(sort, column.id)) }}</span>
+            <!-- Remounts between sorted and unsorted, so only ascending <-> descending rotates -->
+            <span
+              :key="ariaSort(sort, column.id) === 'none' ? 'unsorted' : 'sorted'"
+              data-part="sort-icon"
+              aria-hidden="true"
+              :style="sortIconStyle(ariaSort(sort, column.id))"
+            >{{ sortIcon(ariaSort(sort, column.id)) }}</span>
           </Button>
           <Content v-else :value="column.header" />
         </TableHead>

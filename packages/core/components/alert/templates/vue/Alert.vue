@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { normalizeClass, provide, useAttrs } from "vue";
+import { normalizeClass, provide, ref, useAttrs } from "vue";
+import { useCollapse } from "@defied/prism-vue";
 import { slotClass, variantData } from "@defied/prism-core";
 import { IconButton } from "../icon-button";
 import { slots } from "./styles";
@@ -14,6 +15,12 @@ export interface AlertProps {
    * (`role="alert"`, assertive) per the APG alert pattern.
    */
   urgent?: boolean;
+  /**
+   * Whether the alert shows. Set it false (from `@dismiss`, say) and the alert
+   * collapses out, then renders nothing; set it true again and it grows back.
+   * Removing the alert with `v-if` skips the animation.
+   */
+  open?: boolean;
   /** Renders a dismiss button (after the content) that calls this; `@dismiss` binds it. */
   onDismiss?: () => void;
   /** Accessible name of the dismiss button. */
@@ -29,6 +36,7 @@ defineOptions({ inheritAttrs: false });
 const props = withDefaults(defineProps<AlertProps>(), {
   status: "neutral",
   urgent: false,
+  open: true,
   onDismiss: undefined,
   dismissLabel: "Dismiss",
 });
@@ -37,6 +45,9 @@ const attrs = useAttrs();
 const variants = (): AlertVariants => ({ status: props.status });
 provide(AlertKey, variants);
 
+const rootEl = ref<HTMLDivElement | null>(null);
+const { present, state } = useCollapse(() => props.open, rootEl);
+
 // Read in the render, so attribute changes re-render the alert
 const rootAttrs = () => {
   const { class: className, ...rest } = attrs;
@@ -44,6 +55,7 @@ const rootAttrs = () => {
     role: props.urgent ? "alert" : "status",
     ...rest,
     "data-slot": "alert",
+    "data-state": state.value,
     ...variantData(variants()),
     class: slotClass(slots, "root", variants(), normalizeClass(className)),
   };
@@ -58,7 +70,7 @@ const closeAttrs = () => ({
 </script>
 
 <template>
-  <div v-bind="rootAttrs()">
+  <div v-if="present" ref="rootEl" v-bind="rootAttrs()">
     <slot />
     <IconButton
       v-if="props.onDismiss"

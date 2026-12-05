@@ -19,7 +19,9 @@ npx @defied/prism-cli add alert
 
 ## Dismissible
 
-Handling dismissal renders a close button after the content; you remove the alert yourself. In React pass `onDismiss`; in Vue listen to `@dismiss`. Rename the button with `dismissLabel` (default "Dismiss").
+Handling dismissal renders a close button after the content; you hide the alert yourself. In React pass `onDismiss`; in Vue listen to `@dismiss`. Rename the button with `dismissLabel` (default "Dismiss").
+
+Hide it by setting `open` to false (default true): the alert collapses out, so the content below slides up instead of jumping, and setting `open` back to true grows it in again. Removing the alert yourself (conditional rendering, `v-if`) skips the animation. An alert that renders open from the start doesn't animate, and under reduced motion the change is instant. The collapse covers the alert's own box: a `gap` on its container closes only when the alert unmounts, so space dismissible alerts with margins inside a wrapper instead.
 
 <Demo id="alert/dismissible" />
 

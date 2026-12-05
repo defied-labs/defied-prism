@@ -8,6 +8,7 @@ const fade = "var(--prism-sidebar-fade, 1)";
 // Annotated: several token references in one template outgrow TypeScript's union limit
 const resize: string = `${t("duration.normal")} ${t("easing.emphasized")}`;
 const fast: string = `${t("duration.fast")} ${t("easing.standard")}`;
+const exit: string = `${t("duration.normal")} ${t("easing.exit")}`;
 
 // Inset, so the scroll area's overflow can't clip it
 const focusRing = {
@@ -252,7 +253,13 @@ export default defineRecipe({
       borderStyle: "solid",
       borderColor: t("color.border"),
       listStyle: "none",
-      animation: `prism-fade-in ${resize}`,
+      // Grows open and shrinks shut, pushing the entries below along. No
+      // data-state until the submenu first toggles, so it doesn't animate on load.
+      _open: { animation: `prism-expand ${resize}, prism-fade-in ${resize}` },
+      _closed: {
+        pointerEvents: "none",
+        animation: `prism-collapse ${exit} forwards, prism-fade-out ${exit} forwards`,
+      },
     },
     trigger: {
       flexShrink: "0",

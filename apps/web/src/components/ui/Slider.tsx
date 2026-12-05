@@ -3,6 +3,7 @@
 import {
   forwardRef,
   useRef,
+  useState,
   type CSSProperties,
   type HTMLAttributes,
   type KeyboardEvent,
@@ -54,7 +55,7 @@ export interface SliderProps
 // Filled in by `prism add` from the component's recipe.
 const slots: StyleSlots = tailwindSlots({
   "root": {
-    "base": "relative flex items-center justify-center box-border shrink-0 [touch-action:none] select-none cursor-pointer focus-visible:[outline:none] focus-visible:[&_[data-part=thumb]]:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[&_[data-part=thumb]]:[outline-offset:var(--prism-focus-ring-offset)] aria-disabled:opacity-(--prism-opacity-disabled) aria-disabled:cursor-not-allowed [&_[data-part=thumb]]:absolute [&_[data-part=thumb]]:box-border [&_[data-part=thumb]]:w-(--prism-slider-thumb) [&_[data-part=thumb]]:h-(--prism-slider-thumb) [&_[data-part=thumb]]:rounded-prism-full [&_[data-part=thumb]]:border-2 [&_[data-part=thumb]]:border-solid [&_[data-part=thumb]]:border-prism-primary [&_[data-part=thumb]]:bg-prism-bg [&_[data-part=thumb]]:shadow-prism-sm [&_[data-part=thumb]]:pointer-events-none",
+    "base": "relative flex items-center justify-center box-border shrink-0 [touch-action:none] select-none cursor-pointer focus-visible:[outline:none] focus-visible:[&_[data-part=thumb]]:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[&_[data-part=thumb]]:[outline-offset:var(--prism-focus-ring-offset)] aria-disabled:opacity-(--prism-opacity-disabled) aria-disabled:cursor-not-allowed not-aria-disabled:hover:[&_[data-part=thumb]]:[scale:1.15] data-dragging:[&_[data-part=thumb]]:[box-shadow:var(--prism-shadow-sm),_0_0_0_0.25rem_color-mix(in_srgb,_var(--prism-color-ring)_30%,_transparent)] [&_[data-part=thumb]]:absolute [&_[data-part=thumb]]:box-border [&_[data-part=thumb]]:w-(--prism-slider-thumb) [&_[data-part=thumb]]:h-(--prism-slider-thumb) [&_[data-part=thumb]]:rounded-prism-full [&_[data-part=thumb]]:border-2 [&_[data-part=thumb]]:border-solid [&_[data-part=thumb]]:border-prism-primary [&_[data-part=thumb]]:bg-prism-bg [&_[data-part=thumb]]:shadow-prism-sm [&_[data-part=thumb]]:pointer-events-none [&_[data-part=thumb]]:[transition:scale_var(--prism-duration-fast)_var(--prism-easing-standard),_box-shadow_var(--prism-duration-fast)_var(--prism-easing-standard)]",
     "variants": {
       "orientation": {
         "horizontal": "flex-row w-full min-w-[8rem] h-(--prism-slider-thumb) [padding-block:calc((var(--prism-slider-thumb)_-_var(--prism-slider-track))_/_2)] [padding-inline:0] [&_[data-part=thumb]]:[left:calc(var(--prism-slider-fraction,_0)_*_(100%_-_var(--prism-slider-thumb)))] [&_[data-part=thumb]]:[top:0]",
@@ -123,6 +124,8 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(
     const value = clamp(rawValue, min, max);
     const trackRef = useRef<HTMLSpanElement>(null);
     const dragging = useRef(false);
+    // Mirrors `dragging` for the data-dragging attribute (the ref avoids stale handlers)
+    const [isDragging, setIsDragging] = useState(false);
     const variants = { orientation, size };
     const fraction = valueToPercent(value, min, max) / 100;
 
@@ -152,6 +155,7 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(
         aria-orientation={orientation}
         aria-disabled={disabled || undefined}
         data-slot="slider"
+        data-dragging={isDragging || undefined}
         {...variantData(variants)}
         className={slotClass(slots, "root", variants, className)}
         style={{ ...style, "--prism-slider-fraction": fraction } as CSSProperties}
@@ -172,6 +176,7 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(
           // Capture so the drag continues outside the track
           event.currentTarget.setPointerCapture?.(event.pointerId);
           dragging.current = true;
+          setIsDragging(true);
           setValue(valueAt(event));
         }}
         onPointerMove={(event: PointerEvent<HTMLDivElement>) => {
@@ -182,12 +187,14 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(
           onPointerUp?.(event);
           if (!dragging.current) return;
           dragging.current = false;
+          setIsDragging(false);
           event.currentTarget.releasePointerCapture?.(event.pointerId);
           onValueCommit?.(valueAt(event));
         }}
         onPointerCancel={(event: PointerEvent<HTMLDivElement>) => {
           onPointerCancel?.(event);
           dragging.current = false;
+          setIsDragging(false);
         }}
       >
         <span

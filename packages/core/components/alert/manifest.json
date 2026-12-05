@@ -60,6 +60,11 @@
         "type": "boolean",
         "default": false,
         "description": "Use role=alert (assertive) for important, time-sensitive messages. Default role=status (polite)."
+      },
+      "open": {
+        "type": "boolean",
+        "default": true,
+        "description": "Whether the alert shows. Turning it false collapses the alert out, then renders nothing; true grows it back."
       }
     },
     "states": [],
@@ -257,6 +262,26 @@
     },
     {
       "name": "color.warning-fg",
+      "required": true
+    },
+    {
+      "name": "duration.fast",
+      "required": true
+    },
+    {
+      "name": "duration.normal",
+      "required": true
+    },
+    {
+      "name": "easing.emphasized",
+      "required": true
+    },
+    {
+      "name": "easing.exit",
+      "required": true
+    },
+    {
+      "name": "easing.standard",
       "required": true
     },
     {

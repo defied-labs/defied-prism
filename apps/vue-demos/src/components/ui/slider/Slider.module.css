@@ -25,6 +25,14 @@
   cursor: not-allowed;
 }
 
+.root:hover:not([aria-disabled="true"]) [data-part="thumb"] {
+  scale: 1.15;
+}
+
+.root[data-dragging] [data-part="thumb"] {
+  box-shadow: var(--prism-shadow-sm), 0 0 0 0.25rem color-mix(in srgb, var(--prism-color-ring) 30%, transparent);
+}
+
 .root [data-part="thumb"] {
   position: absolute;
   box-sizing: border-box;
@@ -37,6 +45,7 @@
   background: var(--prism-color-bg);
   box-shadow: var(--prism-shadow-sm);
   pointer-events: none;
+  transition: scale var(--prism-duration-fast) var(--prism-easing-standard), box-shadow var(--prism-duration-fast) var(--prism-easing-standard);
 }
 
 .track {

@@ -77,6 +77,12 @@ Rules the compiler enforces (it will fail the build otherwise):
   `prism-fade-in`, `prism-scale-in`, `prism-pulse`, `prism-indeterminate`,
   `prism-slide-in` with `--prism-slide-x/-y`) and `duration.*` / `easing.*` tokens,
   which collapse under reduced motion.
+- Disclosures that open and close in the flow (submenus, a dismissible alert)
+  use `useCollapse` (`@defied/prism-react` / `@defied/prism-vue`) with
+  `prism-expand` under `_open` and `prism-collapse` under `_closed`. It keeps
+  the element mounted while it collapses, measures `--prism-collapse-height`,
+  and leaves `data-state` unset until `open` first changes, so nothing animates
+  on load. Don't animate a disclosure's height any other way.
 - Don't set `display` on an element that uses the `hidden` attribute.
 
 Build: `pnpm --filter @defied/prism-core build:registry <name>` validates the

@@ -2,8 +2,8 @@
 /** Alert behavior for the Vue target; mirrors test/components/alert.test.tsx. */
 import { rmSync } from "node:fs";
 import path from "node:path";
-import { h } from "vue";
-import { cleanup, render, screen } from "@testing-library/vue";
+import { defineComponent, h, ref } from "vue";
+import { cleanup, fireEvent, render, screen } from "@testing-library/vue";
 import userEvent from "@testing-library/user-event";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
@@ -72,5 +72,62 @@ describe("Alert (vue)", () => {
     expect(document.activeElement).toBe(button);
     await user.keyboard("[Enter]");
     expect(onDismiss).toHaveBeenCalledTimes(1);
+  });
+});
+
+
+/** jsdom has no AnimationEvent, so testing-library drops `animationName`: attach it by hand. */
+const animation = (type: "animationend" | "animationcancel", animationName: string) =>
+  Object.assign(new Event(type), { animationName });
+
+describe("Alert open/close motion (vue)", () => {
+  // jsdom has no stylesheet: an inline animation stands in for the recipe's prism-collapse
+  // As in the recipe: the fade ends before the collapse does
+  const animated = { animationName: "prism-collapse, prism-fade-out", animationDuration: "200ms, 120ms" };
+  const alertEl = () => document.querySelector<HTMLElement>('[data-slot="alert"]');
+
+  const Dismissible = defineComponent({
+    props: { initial: { type: Boolean, default: true } },
+    setup(props) {
+      const open = ref(props.initial);
+      return () =>
+        h("div", {}, [
+          h(
+            m.Alert,
+            { open: open.value, onDismiss: () => (open.value = false), style: animated },
+            () => h(m.AlertContent, {}, () => h(m.AlertTitle, {}, () => "Saved")),
+          ),
+          h("button", { type: "button", onClick: () => (open.value = true) }, "Show"),
+        ]);
+    },
+  });
+
+  it("doesn't animate an alert that starts open", () => {
+    render(Dismissible);
+    expect(alertEl()).not.toBeNull();
+    expect(alertEl()!.hasAttribute("data-state")).toBe(false);
+  });
+
+  it("collapses out on dismiss, then unmounts; grows back when reopened", async () => {
+    const user = userEvent.setup();
+    render(Dismissible);
+    await user.click(screen.getByRole("button", { name: "Dismiss" }));
+    expect(alertEl()!.getAttribute("data-state")).toBe("closed");
+    expect(alertEl()!.style.getPropertyValue("--prism-collapse-height")).toMatch(/^\d+px$/);
+
+    // The quicker fade ending doesn't unmount it while it still takes up space
+    await fireEvent(alertEl()!, animation("animationend", "prism-fade-out"));
+    expect(alertEl()).not.toBeNull();
+    await fireEvent(alertEl()!, animation("animationend", "prism-collapse"));
+    expect(alertEl()).toBeNull();
+
+    await user.click(screen.getByRole("button", { name: "Show" }));
+    expect(alertEl()!.getAttribute("data-state")).toBe("open");
+    expect(screen.getByRole("status")).toHaveTextContent("Saved");
+  });
+
+  it("renders nothing while open is false", () => {
+    render(Dismissible, { props: { initial: false } });
+    expect(alertEl()).toBeNull();
   });
 });

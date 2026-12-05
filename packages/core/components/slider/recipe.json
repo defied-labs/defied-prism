@@ -21,6 +21,16 @@
       "opacity": "{opacity.disabled}",
       "cursor": "not-allowed"
     },
+    "_hoverAny": {
+      "part:thumb": {
+        "scale": "1.15"
+      }
+    },
+    "_dragging": {
+      "part:thumb": {
+        "boxShadow": "{shadow.sm}, 0 0 0 0.25rem color-mix(in srgb, {color.ring} 30%, transparent)"
+      }
+    },
     "part:thumb": {
       "position": "absolute",
       "boxSizing": "border-box",
@@ -32,7 +42,8 @@
       "borderColor": "{color.primary}",
       "background": "{color.bg}",
       "boxShadow": "{shadow.sm}",
-      "pointerEvents": "none"
+      "pointerEvents": "none",
+      "transition": "scale {duration.fast} {easing.standard}, box-shadow {duration.fast} {easing.standard}"
     }
   },
   "slots": {

@@ -8,7 +8,8 @@ export function onExitComplete(el: HTMLElement, done: () => void): () => void {
   const view = el.ownerDocument.defaultView;
   const style = view?.getComputedStyle(el);
   const name = style?.animationName ?? "";
-  const longest = name && name !== "none" ? longestAnimation(style!) : 0;
+  const { ms: longest, name: longestName } =
+    name && name !== "none" ? longestAnimation(style!) : { ms: 0, name: "" };
   if (longest <= 0) {
     done();
     return () => {};
@@ -21,8 +22,11 @@ export function onExitComplete(el: HTMLElement, done: () => void): () => void {
     cleanup();
     done();
   };
+  // Only the longest exit animation ends the wait: a shorter one (a quicker
+  // fade) ending, or an entrance animation cancelled by the switch to
+  // closed, would otherwise unmount the element mid-exit
   const onEnd = (event: AnimationEvent) => {
-    if (event.target === el) finish();
+    if (event.target === el && event.animationName === longestName) finish();
   };
   el.addEventListener("animationend", onEnd);
   el.addEventListener("animationcancel", onEnd);
@@ -39,16 +43,49 @@ export function onExitComplete(el: HTMLElement, done: () => void): () => void {
   };
 }
 
+/**
+ * Sets `--prism-collapse-height` on `el` to its natural height: the height
+ * `prism-expand` grows to and `prism-collapse` shrinks from. Measures with
+ * animations off, so it reads the settled size even mid-expand, in the
+ * element's own box model (border-box includes padding and border).
+ */
+export function measureCollapse(el: HTMLElement): void {
+  const style = el.style;
+  const saved = style.cssText;
+  style.animation = "none";
+  const computed = el.ownerDocument.defaultView?.getComputedStyle(el);
+  const height =
+    computed?.boxSizing === "border-box"
+      ? el.offsetHeight
+      : el.clientHeight - toPx(computed?.paddingTop) - toPx(computed?.paddingBottom);
+  // Restoring the whole inline style keeps whatever the caller set there
+  style.cssText = saved;
+  style.setProperty("--prism-collapse-height", `${Math.max(0, height)}px`);
+}
+
+function toPx(value: string | undefined): number {
+  const n = parseFloat(value ?? "");
+  return Number.isNaN(n) ? 0 : n;
+}
+
 function toMs(value: string): number {
   const n = parseFloat(value);
   if (Number.isNaN(n)) return 0;
   return value.trim().endsWith("ms") ? n : n * 1000;
 }
 
-function longestAnimation(style: CSSStyleDeclaration): number {
+/** The animation that ends last (CSS repeats shorter duration/delay lists to match the names). */
+function longestAnimation(style: CSSStyleDeclaration): { ms: number; name: string } {
+  const names = style.animationName.split(",").map((n) => n.trim());
   const durations = style.animationDuration.split(",");
   const delays = style.animationDelay.split(",");
-  return Math.max(0, ...durations.map((d, i) => toMs(d) + toMs(delays[i % delays.length] ?? "0s")));
+  let longest = { ms: 0, name: "" };
+  names.forEach((name, i) => {
+    const ms =
+      toMs(durations[i % durations.length] ?? "0s") + toMs(delays[i % delays.length] ?? "0s");
+    if (ms > longest.ms) longest = { ms, name };
+  });
+  return longest;
 }
 
 /**

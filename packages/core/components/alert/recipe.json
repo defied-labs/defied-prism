@@ -11,7 +11,14 @@
     "borderRadius": "{radius.lg}",
     "fontFamily": "{font.sans}",
     "fontSize": "{text.sm}",
-    "lineHeight": "{leading.normal}"
+    "lineHeight": "{leading.normal}",
+    "_open": {
+      "animation": "prism-expand {duration.normal} {easing.emphasized}, prism-fade-in {duration.normal} {easing.standard}"
+    },
+    "_closed": {
+      "pointerEvents": "none",
+      "animation": "prism-collapse {duration.normal} {easing.exit} forwards, prism-fade-out {duration.fast} {easing.exit} forwards"
+    }
   },
   "slots": {
     "icon": {

@@ -21,7 +21,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
-import { Slot, useComposedRefs, useControllableState } from "@defied/prism-react";
+import { Slot, useCollapse, useComposedRefs, useControllableState } from "@defied/prism-react";
 import { lockScroll, onDismiss, slotClass, trapFocus, variantData, type StyleSlots } from "@defied/prism-core";
 import { IconButton, type IconButtonProps } from "./IconButton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./Tooltip";
@@ -92,7 +92,7 @@ const slots: StyleSlots = tailwindSlots({
     "variants": {}
   },
   "submenuContent": {
-    "base": "flex flex-col gap-prism-0-5 [margin-block:0] ms-prism-5 [margin-inline-end:0] py-prism-0-5 ps-prism-2 [padding-inline-end:0] border-0 [border-inline-start-width:1px] border-solid border-prism-border list-none [animation:prism-fade-in_var(--prism-duration-normal)_var(--prism-easing-emphasized)]",
+    "base": "flex flex-col gap-prism-0-5 [margin-block:0] ms-prism-5 [margin-inline-end:0] py-prism-0-5 ps-prism-2 [padding-inline-end:0] border-0 [border-inline-start-width:1px] border-solid border-prism-border list-none data-[state=open]:[animation:prism-expand_var(--prism-duration-normal)_var(--prism-easing-emphasized),_prism-fade-in_var(--prism-duration-normal)_var(--prism-easing-emphasized)] data-[state=closed]:pointer-events-none data-[state=closed]:[animation:prism-collapse_var(--prism-duration-normal)_var(--prism-easing-exit)_forwards,_prism-fade-out_var(--prism-duration-normal)_var(--prism-easing-exit)_forwards]",
     "variants": {}
   },
   "trigger": {
@@ -657,17 +657,21 @@ SidebarSubmenuTrigger.displayName = "SidebarSubmenuTrigger";
 
 export type SidebarSubmenuContentProps = HTMLAttributes<HTMLUListElement>;
 
-/** The nested `SidebarItem`s. Rendered only while its submenu is open. */
+/** The nested `SidebarItem`s. Rendered while its submenu is open (and while it collapses shut). */
 export const SidebarSubmenuContent = forwardRef<HTMLUListElement, SidebarSubmenuContentProps>(
   ({ className, ...props }, ref) => {
     const submenu = useSubmenu("SidebarSubmenuContent");
-    if (!submenu.open) return null;
+    const listRef = useRef<HTMLUListElement | null>(null);
+    const composedRef = useComposedRefs(ref, listRef);
+    const { present, state } = useCollapse(submenu.open, listRef);
+    if (!present) return null;
     return (
       <ul
         {...props}
-        ref={ref}
+        ref={composedRef}
         id={submenu.contentId}
         data-slot="sidebar-submenu-content"
+        data-state={state}
         className={slotClass(slots, "submenuContent", {}, className)}
       />
     );

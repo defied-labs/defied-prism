@@ -206,6 +206,38 @@ ${colorDeclarations("dark", "    ")}
   }
 }
 
+/*
+ * Disclosures growing open and shrinking shut (submenus, dismissed alerts).
+ * Set --prism-collapse-height to the natural height (CSS can't animate to
+ * height: auto everywhere). Overflow is clipped only while they play, so
+ * focus rings aren't clipped at rest.
+ */
+@keyframes prism-expand {
+  from {
+    height: 0;
+    padding-block: 0;
+    border-block-width: 0;
+    overflow: hidden;
+  }
+  to {
+    height: var(--prism-collapse-height);
+    overflow: hidden;
+  }
+}
+
+@keyframes prism-collapse {
+  from {
+    height: var(--prism-collapse-height);
+    overflow: hidden;
+  }
+  to {
+    height: 0;
+    padding-block: 0;
+    border-block-width: 0;
+    overflow: hidden;
+  }
+}
+
 /* Content drifting into focus; set --prism-float-x / --prism-float-y */
 @keyframes prism-float-in {
   from {
