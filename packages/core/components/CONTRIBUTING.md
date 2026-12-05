@@ -59,7 +59,7 @@ Rules the compiler enforces (it will fail the build otherwise):
 - **Longhands only when mixing.** Never set `border` and `borderColor` (or
   `padding` and `paddingInline`) on the same element and state.
 - **States** are `_hover _hoverAny _active _focus _focusVisible _disabled
-  _focusWithin _expanded _ariaDisabled _loading _open _closed _checked _indeterminate
+  _focusWithin _expanded _ariaDisabled _loading _open _closed _collapsed _checked _indeterminate
   _current _selected _highlighted _invalid _even _horizontal _vertical
   _placeholder`. `_current` matches `aria-current`; `_even` is
   `:nth-child(even)`: never number children in JS for styling. `_hover` only

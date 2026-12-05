@@ -1,0 +1,68 @@
+---
+title: Sidebar
+description: An app shell sidebar with groups, nested submenus and active links. It collapses to an icon rail or off canvas on desktop, and becomes a modal panel on small screens.
+---
+
+<Demo id="sidebar/basic" />
+
+## Installation
+
+```bash
+npx @defied/prism-cli add sidebar
+```
+
+`icon-button` and `tooltip` are installed with it: `SidebarTrigger` renders an `IconButton`, and in the rail a `Tooltip` names each link.
+
+## Usage
+
+`SidebarLayout` is the app shell. It holds a `Sidebar` and a `SidebarInset` (the page beside it, where your `<main>` goes) and shares their state, so a `SidebarTrigger` works from anywhere inside it, usually your page header.
+
+Inside `Sidebar`, `SidebarHeader` and `SidebarFooter` hold whatever stays put at the top and bottom, like a team switcher or account menu. `SidebarContent` is the navigation landmark and the part that scrolls. It's named "Sidebar" unless you pass `aria-label`. ("Main" is taken by `Header`'s navigation, and landmark names must be unique.)
+
+Group links with `SidebarGroup` and a `SidebarGroupLabel`, which names the group for screen readers. Each `SidebarMenu` is a list of `SidebarItem`s, each holding one `SidebarLink`. A `SidebarLink` takes an `icon` (the `icon` slot in Vue), a `badge` for counts, and `active` to mark the current page.
+
+A `SidebarSubmenu` discloses nested links: a `SidebarSubmenuTrigger` (a button with `aria-expanded`, opened with a click, Enter or Space) and a `SidebarSubmenuContent`, which is only rendered while open. Pass `defaultOpen`, or `open` and `onOpenChange` (`v-model:open` in Vue), to open it from the start, for example when it holds the current page.
+
+## Collapsing
+
+`collapsible` on `Sidebar` sets what the trigger does on desktop:
+
+- `rail` (default): the sidebar shrinks to its icons. Labels, badges and group labels fade out but stay in the accessibility tree. A tooltip names each link, and clicking a submenu trigger expands the sidebar and opens that submenu. Give every top-level link an icon. The rail lets its content overflow so tooltips aren't clipped, which suits short navigation lists. For the same reason, wide content in `SidebarHeader` or `SidebarFooter` isn't clipped: hide it in the rail by styling on `[data-state="collapsed"]`, which both `Sidebar` and `SidebarLayout` carry.
+- `offcanvas`: the sidebar slides fully away. Its content keeps its width while it closes, and nothing inside it can be focused once it's gone.
+- `none`: always expanded. The trigger is hidden on desktop.
+
+<Demo id="sidebar/offcanvas" />
+
+Pass `collapsed` and `onCollapsedChange` (`v-model:collapsed`) to `SidebarLayout` to control it, for example to remember the choice:
+
+```tsx
+const [collapsed, setCollapsed] = useState(() => localStorage.getItem("sidebar") === "collapsed");
+
+<SidebarLayout
+  collapsed={collapsed}
+  onCollapsedChange={(next) => {
+    setCollapsed(next);
+    localStorage.setItem("sidebar", next ? "collapsed" : "expanded");
+  }}
+>
+```
+
+Set `--prism-sidebar-width` (default `16rem`) and `--prism-sidebar-rail-width` (default `3.5rem`) on the layout to resize it. `side="right"` moves it to the other edge.
+
+## Small screens
+
+Below `collapseBelow` pixels (default `768`) the sidebar becomes a panel that `SidebarTrigger` slides in over the page, behind a dimmed overlay. While it's open it's a modal dialog (named by the `aria-label` you give `Sidebar`, "Sidebar" by default): the page doesn't scroll, focus stays inside, and Escape or a click outside closes it, returning focus to the trigger. Following a link closes it too. Pass `open` and `onOpenChange` (`v-model:open`) to `SidebarLayout` to control it, and `collapseBelow={0}` to never switch. The sidebar renders in its desktop layout on the server and switches after it mounts.
+
+## Router links
+
+Pass `asChild` to `SidebarLink` to render your router's link, such as Next.js `Link` or Vue Router's `RouterLink`. In React, `icon`, the label and `badge` are added inside your link. In Vue, put the `data-part` spans (`icon`, `label`, `badge`) inside your link yourself.
+
+```tsx
+<SidebarLink asChild active={pathname === "/inbox"} icon={<InboxIcon />}>
+  <Link href="/inbox">Inbox</Link>
+</SidebarLink>
+```
+
+## API reference
+
+<ApiReference component="sidebar" />

@@ -36,6 +36,8 @@ export const RECIPE_STATES = {
   },
   _open: { css: '[data-state="open"]', tailwind: "data-[state=open]:" },
   _closed: { css: '[data-state="closed"]', tailwind: "data-[state=closed]:" },
+  /** A collapsible region shrunk to a rail or hidden (sidebar), as opposed to an overlay `_closed`. */
+  _collapsed: { css: '[data-state="collapsed"]', tailwind: "data-[state=collapsed]:" },
   /** Hover on any element (links, rows); `_hover` only matches enabled form controls. */
   _hoverAny: {
     css: ':hover:not([aria-disabled="true"])',

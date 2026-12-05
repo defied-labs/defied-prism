@@ -1,0 +1,489 @@
+{
+  "metadata": {
+    "name": "sidebar",
+    "displayName": "Sidebar",
+    "description": "An app shell sidebar: groups, nested submenus and active links beside the page. Collapses to an icon rail or off canvas on desktop, and becomes a modal panel below a breakpoint.",
+    "manifestVersion": "1.0",
+    "type": "compound",
+    "status": "beta",
+    "category": "navigation",
+    "keywords": [
+      "sidebar",
+      "app shell",
+      "navigation",
+      "side nav",
+      "rail",
+      "drawer",
+      "layout"
+    ]
+  },
+  "contract": {
+    "element": "div",
+    "anchor": "root",
+    "slots": {
+      "root": {
+        "element": "div"
+      },
+      "layout": {
+        "element": "div"
+      },
+      "inset": {
+        "element": "div"
+      },
+      "overlay": {
+        "element": "div",
+        "optional": true
+      },
+      "header": {
+        "element": "div"
+      },
+      "content": {
+        "element": "nav"
+      },
+      "footer": {
+        "element": "div"
+      },
+      "group": {
+        "element": "div",
+        "role": "group"
+      },
+      "groupLabel": {
+        "element": "div"
+      },
+      "menu": {
+        "element": "ul"
+      },
+      "item": {
+        "element": "li"
+      },
+      "link": {
+        "element": "a"
+      },
+      "submenuTrigger": {
+        "element": "button"
+      },
+      "submenuContent": {
+        "element": "ul",
+        "optional": true
+      },
+      "trigger": {
+        "element": "button",
+        "optional": true
+      }
+    },
+    "props": {
+      "side": {
+        "type": "enum",
+        "values": [
+          "left",
+          "right"
+        ],
+        "default": "left",
+        "visual": true
+      },
+      "collapsible": {
+        "type": "enum",
+        "values": [
+          "rail",
+          "offcanvas",
+          "none"
+        ],
+        "default": "rail",
+        "visual": true
+      }
+    },
+    "states": [
+      "expanded",
+      "collapsed",
+      "open",
+      "closed"
+    ],
+    "parts": [
+      "icon",
+      "label",
+      "badge",
+      "chevron"
+    ],
+    "keyboard": [
+      {
+        "keys": [
+          "Enter",
+          " "
+        ],
+        "action": "select",
+        "description": "On the trigger, collapse or expand the sidebar (open or close the panel below the breakpoint); on a submenu trigger, open or close its submenu"
+      },
+      {
+        "keys": [
+          "Escape"
+        ],
+        "action": "dismiss",
+        "description": "Close the mobile panel and return focus to the trigger"
+      },
+      {
+        "keys": [
+          "Tab"
+        ],
+        "action": "navigate",
+        "description": "While the mobile panel is open, focus stays inside it; a hidden sidebar (off canvas, or the closed panel) is skipped"
+      }
+    ],
+    "aria": {
+      "role": "none",
+      "attributes": [
+        "aria-modal"
+      ]
+    }
+  },
+  "compatibility": {
+    "frameworks": [
+      {
+        "framework": "react",
+        "minVersion": "18.0.0",
+        "files": [
+          {
+            "source": "templates/react/Sidebar.tsx",
+            "destination": "Sidebar.tsx",
+            "type": "component",
+            "editable": true
+          }
+        ],
+        "runtimeVersion": {
+          "package": "@defied/prism-react",
+          "version": "^0.1.0"
+        },
+        "dependencies": [
+          {
+            "package": "react",
+            "version": ">=18.0.0",
+            "type": "peerDependency"
+          },
+          {
+            "package": "@defied/prism-react",
+            "version": "^0.1.0",
+            "type": "dependency"
+          }
+        ]
+      },
+      {
+        "framework": "vue",
+        "minVersion": "3.4.0",
+        "files": [
+          {
+            "source": "templates/vue/index.ts",
+            "destination": "sidebar/index.ts",
+            "type": "component",
+            "editable": true
+          },
+          {
+            "source": "templates/vue/context.ts",
+            "destination": "sidebar/context.ts",
+            "type": "component",
+            "editable": true
+          },
+          {
+            "source": "templates/vue/styles.ts",
+            "destination": "sidebar/styles.ts",
+            "type": "component",
+            "editable": true
+          },
+          {
+            "source": "templates/vue/SidebarLayout.vue",
+            "destination": "sidebar/SidebarLayout.vue",
+            "type": "component",
+            "editable": true
+          },
+          {
+            "source": "templates/vue/Sidebar.vue",
+            "destination": "sidebar/Sidebar.vue",
+            "type": "component",
+            "editable": true
+          },
+          {
+            "source": "templates/vue/SidebarHeader.vue",
+            "destination": "sidebar/SidebarHeader.vue",
+            "type": "component",
+            "editable": true
+          },
+          {
+            "source": "templates/vue/SidebarContent.vue",
+            "destination": "sidebar/SidebarContent.vue",
+            "type": "component",
+            "editable": true
+          },
+          {
+            "source": "templates/vue/SidebarFooter.vue",
+            "destination": "sidebar/SidebarFooter.vue",
+            "type": "component",
+            "editable": true
+          },
+          {
+            "source": "templates/vue/SidebarGroup.vue",
+            "destination": "sidebar/SidebarGroup.vue",
+            "type": "component",
+            "editable": true
+          },
+          {
+            "source": "templates/vue/SidebarGroupLabel.vue",
+            "destination": "sidebar/SidebarGroupLabel.vue",
+            "type": "component",
+            "editable": true
+          },
+          {
+            "source": "templates/vue/SidebarMenu.vue",
+            "destination": "sidebar/SidebarMenu.vue",
+            "type": "component",
+            "editable": true
+          },
+          {
+            "source": "templates/vue/SidebarItem.vue",
+            "destination": "sidebar/SidebarItem.vue",
+            "type": "component",
+            "editable": true
+          },
+          {
+            "source": "templates/vue/SidebarLink.vue",
+            "destination": "sidebar/SidebarLink.vue",
+            "type": "component",
+            "editable": true
+          },
+          {
+            "source": "templates/vue/SidebarSubmenu.vue",
+            "destination": "sidebar/SidebarSubmenu.vue",
+            "type": "component",
+            "editable": true
+          },
+          {
+            "source": "templates/vue/SidebarSubmenuTrigger.vue",
+            "destination": "sidebar/SidebarSubmenuTrigger.vue",
+            "type": "component",
+            "editable": true
+          },
+          {
+            "source": "templates/vue/SidebarSubmenuContent.vue",
+            "destination": "sidebar/SidebarSubmenuContent.vue",
+            "type": "component",
+            "editable": true
+          },
+          {
+            "source": "templates/vue/SidebarTrigger.vue",
+            "destination": "sidebar/SidebarTrigger.vue",
+            "type": "component",
+            "editable": true
+          },
+          {
+            "source": "templates/vue/SidebarInset.vue",
+            "destination": "sidebar/SidebarInset.vue",
+            "type": "component",
+            "editable": true
+          },
+          {
+            "source": "templates/vue/SidebarRailTooltip.vue",
+            "destination": "sidebar/SidebarRailTooltip.vue",
+            "type": "component",
+            "editable": true
+          }
+        ],
+        "dependencies": [
+          {
+            "package": "vue",
+            "version": ">=3.4.0",
+            "type": "peerDependency"
+          },
+          {
+            "package": "@defied/prism-vue",
+            "version": "^0.1.0",
+            "type": "dependency"
+          }
+        ],
+        "runtimeVersion": {
+          "package": "@defied/prism-vue",
+          "version": "^0.1.0"
+        }
+      }
+    ],
+    "styling": [
+      "tailwind",
+      "css-modules",
+      "css"
+    ]
+  },
+  "dependencies": [
+    {
+      "package": "@defied/prism-core",
+      "version": "^0.1.0",
+      "type": "dependency"
+    },
+    {
+      "package": "@defied/prism-tokens",
+      "version": "^0.1.0",
+      "type": "dependency"
+    }
+  ],
+  "registryDependencies": [
+    "icon-button",
+    "tooltip"
+  ],
+  "tokens": [
+    {
+      "name": "color.bg",
+      "required": true
+    },
+    {
+      "name": "color.bg-subtle",
+      "required": true
+    },
+    {
+      "name": "color.border",
+      "required": true
+    },
+    {
+      "name": "color.fg",
+      "required": true
+    },
+    {
+      "name": "color.ghost-hover",
+      "required": true
+    },
+    {
+      "name": "color.muted",
+      "required": true
+    },
+    {
+      "name": "color.muted-fg",
+      "required": true
+    },
+    {
+      "name": "color.overlay",
+      "required": true
+    },
+    {
+      "name": "color.primary-subtle",
+      "required": true
+    },
+    {
+      "name": "color.primary-subtle-fg",
+      "required": true
+    },
+    {
+      "name": "color.ring",
+      "required": true
+    },
+    {
+      "name": "control.sm",
+      "required": true
+    },
+    {
+      "name": "duration.fast",
+      "required": true
+    },
+    {
+      "name": "duration.normal",
+      "required": true
+    },
+    {
+      "name": "easing.emphasized",
+      "required": true
+    },
+    {
+      "name": "easing.standard",
+      "required": true
+    },
+    {
+      "name": "focus.ring-width",
+      "required": true
+    },
+    {
+      "name": "font.sans",
+      "required": true
+    },
+    {
+      "name": "leading.normal",
+      "required": true
+    },
+    {
+      "name": "leading.snug",
+      "required": true
+    },
+    {
+      "name": "radius.full",
+      "required": true
+    },
+    {
+      "name": "radius.md",
+      "required": true
+    },
+    {
+      "name": "shadow.lg",
+      "required": true
+    },
+    {
+      "name": "space.0-5",
+      "required": true
+    },
+    {
+      "name": "space.1",
+      "required": true
+    },
+    {
+      "name": "space.1-5",
+      "required": true
+    },
+    {
+      "name": "space.2",
+      "required": true
+    },
+    {
+      "name": "space.3",
+      "required": true
+    },
+    {
+      "name": "space.4",
+      "required": true
+    },
+    {
+      "name": "space.5",
+      "required": true
+    },
+    {
+      "name": "text.sm",
+      "required": true
+    },
+    {
+      "name": "text.xs",
+      "required": true
+    },
+    {
+      "name": "weight.medium",
+      "required": true
+    },
+    {
+      "name": "z.modal",
+      "required": true
+    },
+    {
+      "name": "z.overlay",
+      "required": true
+    },
+    {
+      "name": "z.sticky",
+      "required": true
+    }
+  ],
+  "accessibility": {
+    "keyboardSupport": true,
+    "screenReaderSupport": true,
+    "ariaPatterns": [
+      "disclosure-navigation",
+      "dialog-modal"
+    ]
+  },
+  "tests": {
+    "unit": true,
+    "accessibility": true,
+    "visual": false,
+    "e2e": false
+  },
+  "migrations": [],
+  "registryPath": "components/sidebar"
+}
