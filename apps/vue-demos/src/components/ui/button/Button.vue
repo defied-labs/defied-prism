@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { normalizeClass, useAttrs, watch } from "vue";
-import { useMachine } from "@defied/prism-vue";
+import { Comment, h, normalizeClass, useAttrs, watch, type VNode, type VNodeArrayChildren } from "vue";
+import { Slot, useMachine } from "@defied/prism-vue";
 import {
   buttonMachineDefinition,
   ButtonEvents,
@@ -16,6 +16,12 @@ export interface ButtonProps {
   loading?: boolean;
   disabled?: boolean;
   type?: "button" | "submit" | "reset";
+  /**
+   * Merge onto the single child instead of rendering a `<button>`, e.g. a
+   * link that looks like a button: `<Button as-child><a href="/docs">Docs</a></Button>`.
+   * `disabled` and `loading` become `aria-disabled` and block activation.
+   */
+  asChild?: boolean;
 }
 
 // Filled in by `prism add` from the component's recipe.
@@ -30,6 +36,7 @@ const props = withDefaults(defineProps<ButtonProps>(), {
   loading: false,
   disabled: false,
   type: "button",
+  asChild: false,
 });
 
 const emit = defineEmits<{ click: [event: MouseEvent] }>();
@@ -48,7 +55,33 @@ watch(
   { immediate: true },
 );
 
-const isPressKey = (key: string) => key === " " || key === "Enter";
+// Space doesn't activate links: only Enter shows the pressed state
+const isPressKey = (key: string) => key === "Enter" || (!props.asChild && key === " ");
+
+type SlotFn = (...args: unknown[]) => VNodeArrayChildren;
+// The slotted node's type is only known at runtime: skip h()'s per-type overloads
+const hDynamic = h as (type: unknown, props?: Record<string, unknown>, slots?: Record<string, SlotFn>) => VNode;
+
+/**
+ * The first slotted node with `before` prepended to its own content: an
+ * element's children, or a component's (e.g. RouterLink) default slot.
+ */
+function withLeading(nodes: VNode[] | undefined, before: VNodeArrayChildren): VNode | undefined {
+  const child = nodes?.find((node) => node.type !== Comment);
+  if (!child || before.length === 0) return child;
+  const own = child.children;
+  const next =
+    typeof child.type === "string"
+      ? h(child.type, child.props ?? undefined, [...before, ...((Array.isArray(own) ? own : own == null ? [] : [own]) as VNodeArrayChildren)])
+      : hDynamic(child.type, child.props ?? undefined, {
+          ...Object.fromEntries(Object.entries((own ?? {}) as Record<string, SlotFn>).filter(([k]) => k !== "_")),
+          default: (...args: unknown[]) => [...before, ...((own as { default?: SlotFn } | null)?.default?.(...args) ?? [])],
+        });
+  // Keep the consumer's template ref and key on the rebuilt node
+  return Object.assign(next, { ref: child.ref, key: child.key });
+}
+
+const spinner = () => (props.loading ? [h("span", { "data-part": "spinner", "aria-hidden": "true" })] : []);
 const inert = () => props.disabled || props.loading;
 const variants = () => ({ variant: props.variant, size: props.size, fullWidth: props.fullWidth });
 
@@ -94,7 +127,23 @@ function onKeyUp(event: KeyboardEvent) {
 </script>
 
 <template>
+  <!-- Links don't support type/disabled: aria-disabled blocks activation instead -->
+  <Slot
+    v-if="asChild"
+    v-bind="rootAttrs()"
+    :aria-disabled="inert() || undefined"
+    :aria-busy="loading || undefined"
+    @click="onClick"
+    @pointerdown="onPointerDown"
+    @pointerup="send(ButtonEvents.release())"
+    @pointercancel="send(ButtonEvents.release())"
+    @keydown="onKeyDown"
+    @keyup="onKeyUp"
+    @focus="send(ButtonEvents.focus())"
+    @blur="send(ButtonEvents.blur())"
+  ><component :is="withLeading($slots.default?.(), spinner())" /></Slot>
   <button
+    v-else
     v-bind="rootAttrs()"
     :type="type"
     :disabled="disabled"

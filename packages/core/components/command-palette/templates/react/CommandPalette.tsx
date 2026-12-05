@@ -1,3 +1,5 @@
+"use client";
+
 import {
   createContext,
   forwardRef,
@@ -152,9 +154,9 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
 
     // Highlight the first enabled match whenever the matches change
     const orderedKey = ordered.map((r) => r.id).join("\n");
+    // biome-ignore lint/correctness/useExhaustiveDependencies: keyed on the ids (orderedKey); `ordered` is a new array every render
     useEffect(() => {
-      const first = firstEnabled(ordered);
-      setHighlighted(first === -1 ? null : ordered[first]!.id);
+      setHighlighted(ordered[firstEnabled(ordered)]?.id ?? null);
     }, [orderedKey]);
 
     // Start fresh each time the palette opens
@@ -209,9 +211,10 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
               ? firstEnabled(ordered, event.key === "ArrowUp")
               : nextIndex(event.key, Math.max(current, 0), ordered.length, {
                   orientation: "vertical",
-                  isDisabled: (i) => !!ordered[i]!.disabled,
+                  isDisabled: (i) => !!ordered[i]?.disabled,
                 });
-          if (next !== null && next !== -1) setHighlighted(ordered[next]!.id);
+          const nextRecord = next === null ? undefined : ordered[next];
+          if (nextRecord) setHighlighted(nextRecord.id);
           break;
         }
         case "Enter": {
@@ -367,6 +370,7 @@ export const CommandGroup = forwardRef<HTMLDivElement, CommandGroupProps>(
     // Items stay mounted (and registered) while the group is hidden
     if (!ctx.isGroupVisible(key)) return content;
     return (
+      // biome-ignore lint/a11y/useSemanticElements: an option group inside a listbox; <fieldset> groups form controls, not options
       <div
         {...props}
         ref={ref}
@@ -428,6 +432,8 @@ export const CommandItem = forwardRef<HTMLDivElement, CommandItemProps>(
     const highlighted = ctx.highlightedId === id;
 
     return (
+      // biome-ignore lint/a11y/useKeyWithClickEvents: APG combobox: the search input handles the keyboard (aria-activedescendant)
+      // biome-ignore lint/a11y/useFocusableInteractive: options are never focused; focus stays in the input
       <div
         {...props}
         ref={composedRef}

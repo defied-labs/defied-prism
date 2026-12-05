@@ -3,7 +3,7 @@
     "name": "slider",
     "displayName": "Slider",
     "description": "A single-value slider with keyboard, pointer drag, orientation, form value and Field integration.",
-    "version": "0.1.0",
+    "since": "0.1.0",
     "manifestVersion": "1.0",
     "type": "primitive",
     "status": "beta",

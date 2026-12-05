@@ -1,3 +1,5 @@
+"use client";
+
 import {
   createContext,
   forwardRef,
@@ -44,7 +46,7 @@ const slots: StyleSlots = tailwindSlots({
     "variants": {}
   },
   "trigger": {
-    "base": "box-border w-full flex items-center justify-between gap-prism-2 text-prism-fg bg-prism-bg [font-family:inherit] leading-prism-normal text-start cursor-pointer [border-width:1px] border-solid border-prism-border-strong [transition:border-color_var(--prism-duration-fast)_var(--prism-easing-standard)] enabled:not-aria-disabled:hover:border-prism-fg focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:0] aria-invalid:border-prism-danger-solid disabled:opacity-(--prism-opacity-disabled) disabled:cursor-not-allowed [&_[data-part=icon]]:shrink-0 [&_[data-part=icon]]:text-prism-muted-fg [&_[data-part=icon]]:text-prism-xs",
+    "base": "box-border w-full flex items-center justify-between gap-prism-2 text-prism-fg bg-prism-bg [font-family:inherit] leading-prism-normal text-start cursor-pointer border border-solid border-prism-border-strong [transition:border-color_var(--prism-duration-fast)_var(--prism-easing-standard)] enabled:not-aria-disabled:hover:border-prism-fg focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:0] aria-invalid:border-prism-danger-solid disabled:opacity-(--prism-opacity-disabled) disabled:cursor-not-allowed [&_[data-part=icon]]:shrink-0 [&_[data-part=icon]]:text-prism-muted-fg [&_[data-part=icon]]:text-prism-xs",
     "variants": {
       "size": {
         "sm": "min-h-(--prism-control-sm) px-prism-2 text-prism-sm rounded-prism-md",
@@ -58,7 +60,7 @@ const slots: StyleSlots = tailwindSlots({
     "variants": {}
   },
   "listbox": {
-    "base": "absolute z-(--prism-z-dropdown) [top:100%] [left:0] [right:0] mt-prism-1 box-border p-prism-1 [max-height:16rem] overflow-y-auto rounded-prism-md [border-width:1px] border-solid border-prism-border bg-prism-bg shadow-prism-lg [transform-origin:top] [animation:prism-roll-in_var(--prism-duration-normal)_var(--prism-easing-emphasized)] data-[state=closed]:pointer-events-none data-[state=closed]:[animation:prism-roll-out_var(--prism-duration-fast)_var(--prism-easing-exit)_forwards]",
+    "base": "absolute z-(--prism-z-dropdown) top-[100%] [left:0] [right:0] mt-prism-1 box-border p-prism-1 max-h-[16rem] overflow-y-auto rounded-prism-md border border-solid border-prism-border bg-prism-bg shadow-prism-lg [transform-origin:top] [animation:prism-roll-in_var(--prism-duration-normal)_var(--prism-easing-emphasized)] data-[state=closed]:pointer-events-none data-[state=closed]:[animation:prism-roll-out_var(--prism-duration-fast)_var(--prism-easing-exit)_forwards]",
     "variants": {}
   },
   "option": {
@@ -74,7 +76,7 @@ const slots: StyleSlots = tailwindSlots({
     "variants": {}
   },
   "separator": {
-    "base": "[height:1px] my-prism-1 bg-prism-border",
+    "base": "h-[1px] my-prism-1 bg-prism-border",
     "variants": {}
   }
 });
@@ -211,7 +213,7 @@ export const Select = forwardRef<HTMLDivElement, SelectProps>(
     useEffect(() => {
       if (!open || highlighted === null) return;
       items.find((item) => item.value === highlighted)?.node?.scrollIntoView?.({ block: "nearest" });
-    }, [open, highlighted]);
+    }, [open, highlighted, items]);
 
     const context: SelectContextValue = {
       value,
@@ -319,7 +321,7 @@ export const SelectTrigger = forwardRef<HTMLButtonElement, SelectTriggerProps>(
         items.map((item) => item.textValue),
         current,
         state.buffer,
-        { isDisabled: (i) => items[i]!.disabled },
+        { isDisabled: (i) => items[i]?.disabled ?? true },
       );
       return index === null ? undefined : items[index];
     };
@@ -351,9 +353,10 @@ export const SelectTrigger = forwardRef<HTMLButtonElement, SelectTriggerProps>(
               : nextIndex(event.key, highlightedIndex, items.length, {
                   orientation: "vertical",
                   loop: false,
-                  isDisabled: (i) => items[i]!.disabled,
+                  isDisabled: (i) => items[i]?.disabled ?? true,
                 });
-          if (next !== null && next !== -1) ctx.setHighlighted(items[next]!.value);
+          const nextItem = next === null ? undefined : items[next];
+          if (nextItem) ctx.setHighlighted(nextItem.value);
           break;
         }
         case "select":
@@ -511,6 +514,8 @@ export const SelectItem = forwardRef<HTMLDivElement, SelectItemProps>(
 
     const isHighlighted = ctx.highlighted === value;
     return (
+      // biome-ignore lint/a11y/useKeyWithClickEvents: APG select-only combobox: the combobox handles the keyboard (aria-activedescendant)
+      // biome-ignore lint/a11y/useFocusableInteractive: options are never focused; focus stays on the combobox
       <div
         {...props}
         ref={composedRef}
@@ -560,6 +565,7 @@ export const SelectGroup = forwardRef<HTMLDivElement, SelectGroupProps>(
     const group = useMemo(() => ({ labelId, setHasLabel }), [labelId]);
     return (
       <GroupContext.Provider value={group}>
+        {/* biome-ignore lint/a11y/useSemanticElements: an option group inside a listbox; <fieldset> groups form controls, not options */}
         <div
           aria-labelledby={hasLabel ? labelId : undefined}
           {...props}

@@ -48,3 +48,40 @@ describe("Button composition attributes (vue)", () => {
     expect(button().getAttribute("data-state")).toBe("open");
   });
 });
+
+describe("Button asChild (vue)", () => {
+  const link = () => screen.getByRole("link");
+
+  it("renders the child with button styling and no button-only attributes", () => {
+    show(() => h(m.Button, { asChild: true, variant: "outline" }, () => h("a", { href: "/docs" }, "Docs")));
+    expect(screen.queryByRole("button")).toBeNull();
+    expect(link().getAttribute("href")).toBe("/docs");
+    expect(link().getAttribute("data-slot")).toBe("button");
+    expect(link().getAttribute("data-variant")).toBe("outline");
+    expect(link().className).not.toBe("");
+    expect(link().hasAttribute("type")).toBe(false);
+    expect(link().hasAttribute("disabled")).toBe(false);
+  });
+
+  it("disabled: aria-disabled and activation is blocked", () => {
+    let clicked = false;
+    show(() =>
+      h(m.Button, { asChild: true, disabled: true, onClick: () => (clicked = true) }, () =>
+        h("a", { href: "/docs" }, "Docs"),
+      ),
+    );
+    expect(link().getAttribute("aria-disabled")).toBe("true");
+    const event = new MouseEvent("click", { bubbles: true, cancelable: true });
+    link().dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(true);
+    expect(clicked).toBe(false);
+  });
+
+  it("loading: spinner inside the child, busy and blocked", () => {
+    show(() => h(m.Button, { asChild: true, loading: true }, () => h("a", { href: "/docs" }, "Docs")));
+    expect(link().getAttribute("aria-busy")).toBe("true");
+    expect(link().getAttribute("aria-disabled")).toBe("true");
+    expect(link().firstElementChild?.getAttribute("data-part")).toBe("spinner");
+    expect(link().textContent).toBe("Docs");
+  });
+});

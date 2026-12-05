@@ -3,7 +3,7 @@
     "name": "form",
     "displayName": "Form",
     "description": "A form that moves focus to the first invalid control after submit.",
-    "version": "0.1.0",
+    "since": "0.1.0",
     "manifestVersion": "1.0",
     "type": "primitive",
     "status": "beta",

@@ -3,7 +3,7 @@
     "name": "link",
     "displayName": "Link",
     "description": "Anchor with tone and underline styles, external-link handling and asChild for router links.",
-    "version": "0.1.0",
+    "since": "0.1.0",
     "manifestVersion": "1.0",
     "type": "primitive",
     "status": "beta",

@@ -15,10 +15,10 @@ const slots: StyleSlots = tailwindSlots({
     "base": "box-border w-full [margin-inline:auto] px-prism-4",
     "variants": {
       "size": {
-        "sm": "[max-width:40rem]",
-        "md": "[max-width:48rem]",
-        "lg": "[max-width:64rem]",
-        "xl": "[max-width:80rem]",
+        "sm": "max-w-[40rem]",
+        "md": "max-w-[48rem]",
+        "lg": "max-w-[64rem]",
+        "xl": "max-w-[80rem]",
         "full": "[max-width:none]"
       }
     }

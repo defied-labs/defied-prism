@@ -1,3 +1,5 @@
+"use client";
+
 import {
   createContext,
   forwardRef,
@@ -37,7 +39,7 @@ const slots: StyleSlots = tailwindSlots({
     "variants": {}
   },
   "group": {
-    "base": "flex flex-col gap-prism-4 [min-width:0] m-0 p-0 [border-width:0] font-prism-sans",
+    "base": "flex flex-col gap-prism-4 [min-width:0] m-0 p-0 border-0 font-prism-sans",
     "variants": {}
   },
   "legend": {

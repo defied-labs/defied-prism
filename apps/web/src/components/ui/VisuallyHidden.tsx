@@ -1,3 +1,5 @@
+"use client";
+
 import { forwardRef, type HTMLAttributes, type ReactElement } from "react";
 import { Slot } from "@defied/prism-react";
 import { slotClass, variantData, type StyleSlots } from "@defied/prism-core";
@@ -16,7 +18,7 @@ export interface VisuallyHiddenProps extends HTMLAttributes<HTMLElement> {
 // Filled in by `prism add` from the component's recipe.
 const slots: StyleSlots = tailwindSlots({
   "root": {
-    "base": "absolute [width:1px] [height:1px] p-0 [margin:-1px] overflow-hidden [clip-path:inset(50%)] whitespace-nowrap [border-width:0]",
+    "base": "absolute w-[1px] h-[1px] p-0 m-[-1px] overflow-hidden [clip-path:inset(50%)] whitespace-nowrap border-0",
     "variants": {
       "focusable": {
         "true": "focus:[position:static] focus:[width:auto] focus:[height:auto] focus:m-0 focus:[overflow:visible] focus:[clip-path:none] focus:[white-space:normal]"

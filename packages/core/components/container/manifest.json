@@ -3,7 +3,7 @@
     "name": "container",
     "displayName": "Container",
     "description": "Centered max-width wrapper with inline padding.",
-    "version": "0.1.0",
+    "since": "0.1.0",
     "manifestVersion": "1.0",
     "type": "primitive",
     "status": "beta",

@@ -67,7 +67,36 @@ describe("recipe compilers", () => {
     expect(tw.slots.root!.variants.tone!.primary).toBe(
       "bg-prism-primary enabled:not-aria-disabled:hover:bg-prism-primary-hover",
     );
-    expect(tw.slots.root!.variants.size!.sm).toBe("px-prism-2 [&_[data-part=icon]]:[width:1rem]");
+    expect(tw.slots.root!.variants.size!.sm).toBe("px-prism-2 [&_[data-part=icon]]:w-[1rem]");
+  });
+
+  it("uses arbitrary-value utilities so className overrides conflict with them", () => {
+    const tw = compileRecipeTailwind({
+      name: "x",
+      base: {
+        background: "var(--x-bg)",
+        color: "var(--x-fg)",
+        borderColor: "var(--x-border)",
+        borderWidth: "1px",
+        boxShadow: "none",
+        minHeight: "1.5rem",
+        paddingInline: "var(--x-pad)",
+        // No equivalent utility: stays an arbitrary property
+        borderTopColor: "currentColor transparent",
+        width: "calc(100% - 1rem)",
+      },
+    });
+    expect(tw.slots.root!.base.split(" ")).toEqual([
+      "bg-(--x-bg)",
+      "text-(--x-fg)",
+      "border-(--x-border)",
+      "border",
+      "shadow-none",
+      "min-h-[1.5rem]",
+      "px-(--x-pad)",
+      "[border-top-color:currentColor_transparent]",
+      "[width:calc(100%_-_1rem)]",
+    ]);
   });
 
   it("rejects unknown tokens, states and default variants", () => {
@@ -114,6 +143,13 @@ describe("recipe compilers", () => {
       compileRecipeCss({
         name: "x",
         base: { borderWidth: "1px", borderRadius: "4px", outline: "none", outlineOffset: "2px" },
+      }),
+    ).not.toThrow();
+    // Custom properties are independent even when one name prefixes another
+    expect(() =>
+      compileRecipeCss({
+        name: "x",
+        base: { "--x-solid": "red", "--x-solid-fg": "white" },
       }),
     ).not.toThrow();
   });
@@ -164,7 +200,7 @@ describe("recipe compilers", () => {
     it("returns per-slot Tailwind lookups", () => {
       const { slots } = compileRecipeTailwind(dialog);
       expect(slots.overlay!.base).toBe("fixed data-[state=open]:[opacity:1]");
-      expect(slots.content!.variants.size!.sm).toBe("[max-width:24rem]");
+      expect(slots.content!.variants.size!.sm).toBe("max-w-[24rem]");
       expect(slots.root!.variants).toEqual({});
     });
 

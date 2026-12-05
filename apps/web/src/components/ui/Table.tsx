@@ -1,3 +1,5 @@
+"use client";
+
 import {
   createContext,
   forwardRef,
@@ -55,11 +57,11 @@ const slots: StyleSlots = tailwindSlots({
     "variants": {}
   },
   "head": {
-    "base": "[padding-block:var(--table-pad-block)] [padding-inline:var(--table-pad-inline)] text-start align-middle [border-bottom-width:1px] [border-bottom-style:solid] border-b-prism-border font-prism-semibold text-prism-muted-fg whitespace-nowrap",
+    "base": "py-(--table-pad-block) px-(--table-pad-inline) text-start align-middle [border-bottom-width:1px] [border-bottom-style:solid] border-b-prism-border font-prism-semibold text-prism-muted-fg whitespace-nowrap",
     "variants": {}
   },
   "cell": {
-    "base": "[padding-block:var(--table-pad-block)] [padding-inline:var(--table-pad-inline)] text-start align-middle [border-bottom-width:1px] [border-bottom-style:solid] border-b-prism-border",
+    "base": "py-(--table-pad-block) px-(--table-pad-inline) text-start align-middle [border-bottom-width:1px] [border-bottom-style:solid] border-b-prism-border",
     "variants": {}
   }
 });

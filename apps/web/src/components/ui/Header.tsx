@@ -1,3 +1,5 @@
+"use client";
+
 import {
   cloneElement,
   createContext,
@@ -30,8 +32,8 @@ const slots: StyleSlots = tailwindSlots({
     "base": "box-border flex items-center gap-prism-4 w-full px-prism-4 py-prism-3 border-solid border-prism-border [background:color-mix(in_oklab,_var(--prism-color-bg)_70%,_transparent)] [backdrop-filter:blur(12px)] text-prism-fg font-prism-sans leading-prism-normal data-[state=open]:[backdrop-filter:none]",
     "variants": {
       "variant": {
-        "bar": "[border-width:0_0_1px_0] [border-radius:0] [max-width:none] [margin-inline:0] [margin-block-start:0] [box-shadow:none]",
-        "floating": "[border-width:1px] [border-radius:1rem] [max-width:64rem] [margin-inline:auto] [margin-block-start:var(--prism-space-5)] shadow-prism-md"
+        "bar": "[border-width:0_0_1px_0] [border-radius:0] [max-width:none] [margin-inline:0] [margin-block-start:0] shadow-none",
+        "floating": "border [border-radius:1rem] max-w-[64rem] [margin-inline:auto] [margin-block-start:var(--prism-space-5)] shadow-prism-md"
       },
       "position": {
         "static": "relative",
@@ -57,11 +59,11 @@ const slots: StyleSlots = tailwindSlots({
     "variants": {}
   },
   "trigger": {
-    "base": "[padding-inline:0] py-prism-1 [border-width:0] rounded-prism-sm bg-transparent text-prism-fg [font-family:inherit] text-prism-md [line-height:inherit] cursor-pointer [transition:opacity_var(--prism-duration-fast)_var(--prism-easing-standard)] not-aria-disabled:hover:[opacity:0.9] focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:var(--prism-focus-ring-offset)] data-[orientation=vertical]:text-prism-3xl data-[orientation=vertical]:font-prism-bold data-[orientation=vertical]:[text-transform:uppercase]",
+    "base": "[padding-inline:0] py-prism-1 border-0 rounded-prism-sm bg-transparent text-prism-fg [font-family:inherit] text-prism-md [line-height:inherit] cursor-pointer [transition:opacity_var(--prism-duration-fast)_var(--prism-easing-standard)] not-aria-disabled:hover:[opacity:0.9] focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:var(--prism-focus-ring-offset)] data-[orientation=vertical]:text-prism-3xl data-[orientation=vertical]:font-prism-bold data-[orientation=vertical]:[text-transform:uppercase]",
     "variants": {}
   },
   "content": {
-    "base": "absolute [top:100%] [left:50%] z-(--prism-z-dropdown) [translate:-50%_0] pt-prism-8 [animation:prism-fade-in_var(--prism-duration-normal)_var(--prism-easing-emphasized)] data-[orientation=vertical]:[position:static] data-[orientation=vertical]:[translate:none] data-[orientation=vertical]:pt-prism-2",
+    "base": "absolute top-[100%] left-[50%] z-(--prism-z-dropdown) [translate:-50%_0] pt-prism-8 [animation:prism-fade-in_var(--prism-duration-normal)_var(--prism-easing-emphasized)] data-[orientation=vertical]:[position:static] data-[orientation=vertical]:[translate:none] data-[orientation=vertical]:pt-prism-2",
     "variants": {}
   },
   "panel": {
@@ -69,11 +71,11 @@ const slots: StyleSlots = tailwindSlots({
     "variants": {}
   },
   "viewport": {
-    "base": "absolute z-(--prism-z-dropdown) box-border [border-radius:1rem] [border-width:1px] border-solid border-prism-border bg-prism-bg shadow-prism-lg pointer-events-none [opacity:0] [scale:0.85] [translate:0_var(--prism-space-2)] [transition-property:left,_top,_width,_height,_opacity,_scale,_translate] duration-(--prism-duration-normal) ease-prism-emphasized data-[state=open]:[opacity:1] data-[state=open]:[scale:1] data-[state=open]:[translate:0_0] data-[orientation=vertical]:hidden",
+    "base": "absolute z-(--prism-z-dropdown) box-border [border-radius:1rem] border border-solid border-prism-border bg-prism-bg shadow-prism-lg pointer-events-none [opacity:0] [scale:0.85] [translate:0_var(--prism-space-2)] [transition-property:left,_top,_width,_height,_opacity,_scale,_translate] duration-(--prism-duration-normal) ease-prism-emphasized data-[state=open]:[opacity:1] data-[state=open]:[scale:1] data-[state=open]:[translate:0_0] data-[orientation=vertical]:hidden",
     "variants": {}
   },
   "link": {
-    "base": "flex items-start gap-prism-2 rounded-prism-sm text-prism-muted-fg no-underline [transition:color_var(--prism-duration-fast)_var(--prism-easing-standard)] not-aria-disabled:hover:text-prism-fg [&:is([aria-current]:not([aria-current=false]))]:text-prism-fg focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:var(--prism-focus-ring-offset)] [&_[data-part=media]]:block [&_[data-part=media]]:shrink-0 [&_[data-part=media]]:overflow-hidden [&_[data-part=media]]:rounded-prism-md [&_[data-part=media]]:shadow-prism-lg [&_[data-part=body]]:flex [&_[data-part=body]]:flex-col [&_[data-part=body]]:gap-prism-1 [&_[data-part=title]]:text-prism-fg [&_[data-part=title]]:text-prism-xl [&_[data-part=title]]:font-prism-bold [&_[data-part=title]]:leading-prism-tight [&_[data-part=description]]:[max-width:10rem] [&_[data-part=description]]:text-prism-sm [&_[data-part=description]]:leading-prism-snug",
+    "base": "flex items-start gap-prism-2 rounded-prism-sm text-prism-muted-fg no-underline [transition:color_var(--prism-duration-fast)_var(--prism-easing-standard)] not-aria-disabled:hover:text-prism-fg [&:is([aria-current]:not([aria-current=false]))]:text-prism-fg focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:var(--prism-focus-ring-offset)] [&_[data-part=media]]:block [&_[data-part=media]]:shrink-0 [&_[data-part=media]]:overflow-hidden [&_[data-part=media]]:rounded-prism-md [&_[data-part=media]]:shadow-prism-lg [&_[data-part=body]]:flex [&_[data-part=body]]:flex-col [&_[data-part=body]]:gap-prism-1 [&_[data-part=title]]:text-prism-fg [&_[data-part=title]]:text-prism-xl [&_[data-part=title]]:font-prism-bold [&_[data-part=title]]:leading-prism-tight [&_[data-part=description]]:max-w-[10rem] [&_[data-part=description]]:text-prism-sm [&_[data-part=description]]:leading-prism-snug",
     "variants": {}
   },
   "actions": {
@@ -85,7 +87,7 @@ const slots: StyleSlots = tailwindSlots({
     "variants": {}
   },
   "close": {
-    "base": "[align-self:center] [width:90%]",
+    "base": "[align-self:center] w-[90%]",
     "variants": {}
   }
 });

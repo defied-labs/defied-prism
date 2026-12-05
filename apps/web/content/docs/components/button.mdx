@@ -27,6 +27,12 @@ npx @defied/prism-cli add button
 
 <Demo id="button/loading" />
 
+## As a link
+
+Navigation belongs in a link, not a button. To make a link look like a button, set `asChild` and pass the link as the only child (React) or in the default slot (Vue): a plain `<a>`, Next.js `<Link>` or a router link. The button's classes, handlers and `data-*` attributes merge onto it. Links have no `disabled`, so `disabled` and `loading` set `aria-disabled` and block the click instead, and the spinner goes inside the link.
+
+<Demo id="button/as-link" />
+
 ## API reference
 
 <ApiReference component="button" />

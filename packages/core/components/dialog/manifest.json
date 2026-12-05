@@ -3,7 +3,7 @@
     "name": "dialog",
     "displayName": "Dialog",
     "description": "A modal dialog: focus trapped and restored, background inert, scroll locked, dismissable with Escape or an outside click. Supports alertdialog.",
-    "version": "0.1.0",
+    "since": "0.1.0",
     "manifestVersion": "1.0",
     "type": "compound",
     "status": "beta",

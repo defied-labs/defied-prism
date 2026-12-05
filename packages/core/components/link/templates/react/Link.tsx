@@ -1,4 +1,13 @@
-import { forwardRef, type AnchorHTMLAttributes, type ReactElement } from "react";
+"use client";
+
+import {
+  Children,
+  cloneElement,
+  forwardRef,
+  isValidElement,
+  type AnchorHTMLAttributes,
+  type ReactNode,
+} from "react";
 import { Slot } from "@defied/prism-react";
 import { slotClass, variantData, type StyleSlots } from "@defied/prism-core";
 
@@ -15,6 +24,13 @@ export interface LinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
 
 // Filled in by `prism add` from the component's recipe.
 const slots: StyleSlots = {{STYLE_SLOTS}};
+
+/** The single child with `after` appended to its own children. */
+function withTrailing(child: ReactNode, after: ReactNode) {
+  const only = Children.only(child);
+  if (!isValidElement<{ children?: ReactNode }>(only)) return null;
+  return after ? cloneElement(only, undefined, only.props.children, " ", after) : only;
+}
 
 export const Link = forwardRef<HTMLAnchorElement, LinkProps>(
   (
@@ -49,9 +65,12 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(
     );
 
     if (asChild) {
+      // The hint goes inside the child so it stays part of the link's name
+      const child = withTrailing(children, hint);
+      if (!child) return null;
       return (
         <Slot {...props} {...own} ref={ref}>
-          {children as ReactElement}
+          {child}
         </Slot>
       );
     }

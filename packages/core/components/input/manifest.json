@@ -3,7 +3,7 @@
     "name": "input",
     "displayName": "Input",
     "description": "A versatile input component with state-driven interactions",
-    "version": "0.1.0",
+    "since": "0.1.0",
     "manifestVersion": "1.0",
     "type": "primitive",
     "status": "stable",

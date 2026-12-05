@@ -1,3 +1,5 @@
+"use client";
+
 import { forwardRef, type HTMLAttributes, type MouseEvent, type ReactNode } from "react";
 import { useControllableState } from "@defied/prism-react";
 import { slotClass, variantData, type StyleSlots } from "@defied/prism-core";
@@ -21,7 +23,7 @@ const slots: StyleSlots = tailwindSlots({
     "variants": {}
   },
   "link": {
-    "base": "inline-flex items-center justify-center gap-prism-1 box-border [border-width:1px] border-solid border-transparent rounded-prism-md bg-transparent text-prism-fg [font-family:inherit] font-prism-medium leading-prism-tight no-underline whitespace-nowrap cursor-pointer [transition:background-color_var(--prism-duration-fast)_var(--prism-easing-standard)] [&:is([aria-current]:not([aria-current=false]))]:border-prism-border-strong [&:is([aria-current]:not([aria-current=false]))]:bg-prism-bg-subtle not-aria-disabled:hover:bg-prism-ghost-hover focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:var(--prism-focus-ring-offset)] disabled:opacity-(--prism-opacity-disabled) disabled:cursor-not-allowed disabled:bg-transparent aria-disabled:opacity-(--prism-opacity-disabled) aria-disabled:cursor-not-allowed aria-disabled:bg-transparent",
+    "base": "inline-flex items-center justify-center gap-prism-1 box-border border border-solid border-transparent rounded-prism-md bg-transparent text-prism-fg [font-family:inherit] font-prism-medium leading-prism-tight no-underline whitespace-nowrap cursor-pointer [transition:background-color_var(--prism-duration-fast)_var(--prism-easing-standard)] [&:is([aria-current]:not([aria-current=false]))]:border-prism-border-strong [&:is([aria-current]:not([aria-current=false]))]:bg-prism-bg-subtle not-aria-disabled:hover:bg-prism-ghost-hover focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:var(--prism-focus-ring-offset)] disabled:opacity-(--prism-opacity-disabled) disabled:cursor-not-allowed disabled:bg-transparent aria-disabled:opacity-(--prism-opacity-disabled) aria-disabled:cursor-not-allowed aria-disabled:bg-transparent",
     "variants": {
       "size": {
         "sm": "min-h-(--prism-control-sm) min-w-(--prism-control-sm) px-prism-2 text-prism-xs",
@@ -30,7 +32,7 @@ const slots: StyleSlots = tailwindSlots({
     }
   },
   "previous": {
-    "base": "inline-flex items-center justify-center gap-prism-1 box-border [border-width:1px] border-solid border-transparent rounded-prism-md bg-transparent text-prism-fg [font-family:inherit] font-prism-medium leading-prism-tight no-underline whitespace-nowrap cursor-pointer [transition:background-color_var(--prism-duration-fast)_var(--prism-easing-standard)] [&:is([aria-current]:not([aria-current=false]))]:border-prism-border-strong [&:is([aria-current]:not([aria-current=false]))]:bg-prism-bg-subtle not-aria-disabled:hover:bg-prism-ghost-hover focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:var(--prism-focus-ring-offset)] disabled:opacity-(--prism-opacity-disabled) disabled:cursor-not-allowed disabled:bg-transparent aria-disabled:opacity-(--prism-opacity-disabled) aria-disabled:cursor-not-allowed aria-disabled:bg-transparent",
+    "base": "inline-flex items-center justify-center gap-prism-1 box-border border border-solid border-transparent rounded-prism-md bg-transparent text-prism-fg [font-family:inherit] font-prism-medium leading-prism-tight no-underline whitespace-nowrap cursor-pointer [transition:background-color_var(--prism-duration-fast)_var(--prism-easing-standard)] [&:is([aria-current]:not([aria-current=false]))]:border-prism-border-strong [&:is([aria-current]:not([aria-current=false]))]:bg-prism-bg-subtle not-aria-disabled:hover:bg-prism-ghost-hover focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:var(--prism-focus-ring-offset)] disabled:opacity-(--prism-opacity-disabled) disabled:cursor-not-allowed disabled:bg-transparent aria-disabled:opacity-(--prism-opacity-disabled) aria-disabled:cursor-not-allowed aria-disabled:bg-transparent",
     "variants": {
       "size": {
         "sm": "min-h-(--prism-control-sm) min-w-(--prism-control-sm) px-prism-2 text-prism-xs",
@@ -39,7 +41,7 @@ const slots: StyleSlots = tailwindSlots({
     }
   },
   "next": {
-    "base": "inline-flex items-center justify-center gap-prism-1 box-border [border-width:1px] border-solid border-transparent rounded-prism-md bg-transparent text-prism-fg [font-family:inherit] font-prism-medium leading-prism-tight no-underline whitespace-nowrap cursor-pointer [transition:background-color_var(--prism-duration-fast)_var(--prism-easing-standard)] [&:is([aria-current]:not([aria-current=false]))]:border-prism-border-strong [&:is([aria-current]:not([aria-current=false]))]:bg-prism-bg-subtle not-aria-disabled:hover:bg-prism-ghost-hover focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:var(--prism-focus-ring-offset)] disabled:opacity-(--prism-opacity-disabled) disabled:cursor-not-allowed disabled:bg-transparent aria-disabled:opacity-(--prism-opacity-disabled) aria-disabled:cursor-not-allowed aria-disabled:bg-transparent",
+    "base": "inline-flex items-center justify-center gap-prism-1 box-border border border-solid border-transparent rounded-prism-md bg-transparent text-prism-fg [font-family:inherit] font-prism-medium leading-prism-tight no-underline whitespace-nowrap cursor-pointer [transition:background-color_var(--prism-duration-fast)_var(--prism-easing-standard)] [&:is([aria-current]:not([aria-current=false]))]:border-prism-border-strong [&:is([aria-current]:not([aria-current=false]))]:bg-prism-bg-subtle not-aria-disabled:hover:bg-prism-ghost-hover focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:var(--prism-focus-ring-offset)] disabled:opacity-(--prism-opacity-disabled) disabled:cursor-not-allowed disabled:bg-transparent aria-disabled:opacity-(--prism-opacity-disabled) aria-disabled:cursor-not-allowed aria-disabled:bg-transparent",
     "variants": {
       "size": {
         "sm": "min-h-(--prism-control-sm) min-w-(--prism-control-sm) px-prism-2 text-prism-xs",

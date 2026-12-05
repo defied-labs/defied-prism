@@ -3,7 +3,7 @@
     "name": "combobox",
     "displayName": "Combobox",
     "description": "An editable combobox with list autocomplete, composed from parts: ComboboxInput, a ComboboxContent listbox of ComboboxItem options (optionally in labelled ComboboxGroups) and ComboboxEmpty. Items register through context; built-in accent-insensitive filtering that can be replaced or disabled. Form submission via a hidden input and Field integration.",
-    "version": "0.1.0",
+    "since": "0.1.0",
     "manifestVersion": "1.0",
     "type": "compound",
     "status": "beta",

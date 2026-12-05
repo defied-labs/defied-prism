@@ -3,7 +3,7 @@
     "name": "grid",
     "displayName": "Grid",
     "description": "CSS grid layout with fixed column counts or responsive auto-fit columns.",
-    "version": "0.1.0",
+    "since": "0.1.0",
     "manifestVersion": "1.0",
     "type": "primitive",
     "status": "beta",

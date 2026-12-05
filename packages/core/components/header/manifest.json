@@ -3,7 +3,7 @@
     "name": "header",
     "displayName": "Header",
     "description": "A site header: brand, navigation and actions. Menus open on hover (or click) on one shared surface that glides from menu to menu; below a breakpoint the navigation becomes a full-screen panel that slides in.",
-    "version": "0.1.0",
+    "since": "0.2.0",
     "manifestVersion": "1.0",
     "type": "compound",
     "status": "beta",

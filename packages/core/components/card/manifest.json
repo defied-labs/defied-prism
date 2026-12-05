@@ -3,7 +3,7 @@
     "name": "card",
     "displayName": "Card",
     "description": "Grouped content panel with header, title, description, content and footer. Optional interactive variant uses a single primary link (block-link pattern) so the card never nests interactive elements.",
-    "version": "0.1.0",
+    "since": "0.1.0",
     "manifestVersion": "1.0",
     "type": "compound",
     "status": "beta",

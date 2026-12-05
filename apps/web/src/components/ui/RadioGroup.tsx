@@ -1,3 +1,5 @@
+"use client";
+
 import {
   createContext,
   forwardRef,
@@ -37,7 +39,7 @@ const slots: StyleSlots = tailwindSlots({
     }
   },
   "control": {
-    "base": "relative inline-flex shrink-0 [&_[data-part=indicator]]:absolute [&_[data-part=indicator]]:inset-0 [&_[data-part=indicator]]:[margin:auto] [&_[data-part=indicator]]:[width:50%] [&_[data-part=indicator]]:[height:50%] [&_[data-part=indicator]]:rounded-prism-full [&_[data-part=indicator]]:bg-prism-primary-fg [&_[data-part=indicator]]:pointer-events-none [&_[data-part=indicator]]:[animation:prism-fade-in_var(--prism-duration-normal)_var(--prism-easing-standard)]",
+    "base": "relative inline-flex shrink-0 [&_[data-part=indicator]]:absolute [&_[data-part=indicator]]:inset-0 [&_[data-part=indicator]]:[margin:auto] [&_[data-part=indicator]]:w-[50%] [&_[data-part=indicator]]:h-[50%] [&_[data-part=indicator]]:rounded-prism-full [&_[data-part=indicator]]:bg-prism-primary-fg [&_[data-part=indicator]]:pointer-events-none [&_[data-part=indicator]]:[animation:prism-fade-in_var(--prism-duration-normal)_var(--prism-easing-standard)]",
     "variants": {
       "size": {
         "sm": "text-prism-sm",
@@ -46,11 +48,11 @@ const slots: StyleSlots = tailwindSlots({
     }
   },
   "radio": {
-    "base": "appearance-none box-border block m-0 [border-width:1px] border-solid border-prism-border-strong rounded-prism-full bg-prism-bg cursor-pointer [transition:border-color_var(--prism-duration-normal)_var(--prism-easing-standard),_background-color_var(--prism-duration-normal)_var(--prism-easing-standard)] enabled:not-aria-disabled:hover:border-prism-fg [&:is(:checked,[aria-checked=true])]:border-prism-primary [&:is(:checked,[aria-checked=true])]:bg-prism-primary focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:var(--prism-focus-ring-offset)] aria-invalid:border-prism-danger-solid disabled:opacity-(--prism-opacity-disabled) disabled:cursor-not-allowed",
+    "base": "appearance-none box-border block m-0 border border-solid border-prism-border-strong rounded-prism-full bg-prism-bg cursor-pointer [transition:border-color_var(--prism-duration-normal)_var(--prism-easing-standard),_background-color_var(--prism-duration-normal)_var(--prism-easing-standard)] enabled:not-aria-disabled:hover:border-prism-fg [&:is(:checked,[aria-checked=true])]:border-prism-primary [&:is(:checked,[aria-checked=true])]:bg-prism-primary focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:var(--prism-focus-ring-offset)] aria-invalid:border-prism-danger-solid disabled:opacity-(--prism-opacity-disabled) disabled:cursor-not-allowed",
     "variants": {
       "size": {
-        "sm": "[width:1rem] [height:1rem]",
-        "md": "[width:1.25rem] [height:1.25rem]"
+        "sm": "w-[1rem] h-[1rem]",
+        "md": "w-[1.25rem] h-[1.25rem]"
       }
     }
   }

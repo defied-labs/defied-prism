@@ -141,7 +141,29 @@ const LITERAL: Record<string, string> = {
   "border-color:transparent": "border-transparent",
   "color:inherit": "text-inherit",
   "vertical-align:middle": "align-middle",
+  "border-width:0": "border-0",
+  "border-width:1px": "border",
+  "border-width:2px": "border-2",
+  "box-shadow:none": "shadow-none",
 };
+
+const CSS_VAR = /^var\((--[\w-]+)\)$/;
+const LENGTH = /^-?(?:\d*\.)?\d+(?:px|rem|em|%|ch|vh|vw|dvh|svh)$/;
+
+/**
+ * A utility with an arbitrary value (`bg-(--badge-bg)`, `min-h-[1.5rem]`)
+ * instead of an arbitrary property, so tailwind-merge sees it conflict with
+ * a consumer's `bg-teal-500` or `min-h-8`. Colors take a single variable;
+ * sizes a variable or a plain length.
+ */
+function arbitraryValueUtility(property: string, value: string): string | undefined {
+  const cssVar = CSS_VAR.exec(value)?.[1];
+  const prefix = COLOR[property] ?? SIZE[property];
+  if (prefix && cssVar) return `${prefix}-(${cssVar})`;
+  const size = SIZE[property];
+  if (size && LENGTH.test(value)) return `${size}-[${value}]`;
+  return undefined;
+}
 
 /** The utility for a declaration, or undefined when it needs an arbitrary property. */
 export function tailwindUtility(property: string, value: string, token?: TokenPath): string | undefined {
@@ -151,5 +173,6 @@ export function tailwindUtility(property: string, value: string, token?: TokenPa
     if (!prefix) return undefined;
     return TAILWIND_NAMESPACE[group] ? `${prefix}-${TOKEN_PREFIX}-${key}` : `${prefix}-(${cssVarName(token)})`;
   }
-  return LITERAL[`${property}:${value.trim()}`];
+  const literal = value.trim();
+  return LITERAL[`${property}:${literal}`] ?? arbitraryValueUtility(property, literal);
 }

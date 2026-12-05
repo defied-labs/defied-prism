@@ -3,7 +3,7 @@
     "name": "field",
     "displayName": "Field",
     "description": "Connects a label, description and error message to any Prism form control; FieldGroup groups related fields in a fieldset.",
-    "version": "0.1.0",
+    "since": "0.1.0",
     "manifestVersion": "1.0",
     "type": "primitive",
     "status": "beta",

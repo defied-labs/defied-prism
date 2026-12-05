@@ -1,3 +1,5 @@
+"use client";
+
 import {
   createContext,
   forwardRef,
@@ -39,13 +41,13 @@ const slots: StyleSlots = tailwindSlots({
     "variants": {}
   },
   "content": {
-    "base": "fixed z-(--prism-z-modal) inset-0 [margin:auto] [height:fit-content] box-border [width:calc(100vw_-_2_*_var(--prism-space-4))] [max-height:calc(100dvh_-_2_*_var(--prism-space-4))] overflow-y-auto flex flex-col gap-prism-4 p-prism-6 rounded-prism-lg [border-width:1px] border-solid border-prism-border bg-prism-bg text-prism-fg shadow-prism-lg font-prism-sans [animation:prism-zoom-in_var(--prism-duration-normal)_var(--prism-easing-emphasized)] data-[state=closed]:[animation:prism-zoom-out_var(--prism-duration-fast)_var(--prism-easing-exit)_forwards] data-[state=closed]:pointer-events-none focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:var(--prism-focus-ring-offset)]",
+    "base": "fixed z-(--prism-z-modal) inset-0 [margin:auto] [height:fit-content] box-border [width:calc(100vw_-_2_*_var(--prism-space-4))] [max-height:calc(100dvh_-_2_*_var(--prism-space-4))] overflow-y-auto flex flex-col gap-prism-4 p-prism-6 rounded-prism-lg border border-solid border-prism-border bg-prism-bg text-prism-fg shadow-prism-lg font-prism-sans [animation:prism-zoom-in_var(--prism-duration-normal)_var(--prism-easing-emphasized)] data-[state=closed]:[animation:prism-zoom-out_var(--prism-duration-fast)_var(--prism-easing-exit)_forwards] data-[state=closed]:pointer-events-none focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:var(--prism-focus-ring-offset)]",
     "variants": {
       "size": {
-        "sm": "[max-width:24rem]",
-        "md": "[max-width:32rem]",
-        "lg": "[max-width:42rem]",
-        "xl": "[max-width:56rem]",
+        "sm": "max-w-[24rem]",
+        "md": "max-w-[32rem]",
+        "lg": "max-w-[42rem]",
+        "xl": "max-w-[56rem]",
         "full": "[max-width:none]"
       }
     }
@@ -273,6 +275,7 @@ export const DialogContent = forwardRef<HTMLDivElement, DialogContentProps>(
           {...variantData(variants)}
           className={slotClass(slots, "overlay", variants, overlayProps?.className)}
         />
+        {/* biome-ignore lint/a11y/useAriaPropsSupportedByRole: role is always "dialog" or "alertdialog", both of which support aria-modal */}
         <div
           {...props}
           ref={composedRef}

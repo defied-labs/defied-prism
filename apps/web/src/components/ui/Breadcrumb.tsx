@@ -1,3 +1,5 @@
+"use client";
+
 import {
   Children,
   createContext,
@@ -54,7 +56,7 @@ const slots: StyleSlots = tailwindSlots({
     "variants": {}
   },
   "ellipsis": {
-    "base": "inline-flex items-center justify-center px-prism-1 [border-width:0] rounded-prism-sm bg-transparent text-inherit [font:inherit] cursor-pointer enabled:not-aria-disabled:hover:text-prism-fg focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:var(--prism-focus-ring-offset)]",
+    "base": "inline-flex items-center justify-center px-prism-1 border-0 rounded-prism-sm bg-transparent text-inherit [font:inherit] cursor-pointer enabled:not-aria-disabled:hover:text-prism-fg focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:var(--prism-focus-ring-offset)]",
     "variants": {}
   }
 });

@@ -9,18 +9,18 @@ const slots: StyleSlots = tailwindSlots({
     "variants": {}
   },
   "indicator": {
-    "base": "inline-block shrink-0 rounded-prism-full [border-width:2px] border-solid [border-color:currentColor_transparent_currentColor_currentColor] [animation:prism-spin_0.7s_linear_infinite]",
+    "base": "inline-block shrink-0 rounded-prism-full border-2 border-solid [border-color:currentColor_transparent_currentColor_currentColor] [animation:prism-spin_0.7s_linear_infinite]",
     "variants": {
       "size": {
-        "xs": "[width:0.75rem] [height:0.75rem]",
-        "sm": "[width:1rem] [height:1rem]",
-        "md": "[width:1.5rem] [height:1.5rem]",
-        "lg": "[width:2rem] [height:2rem]"
+        "xs": "w-[0.75rem] h-[0.75rem]",
+        "sm": "w-[1rem] h-[1rem]",
+        "md": "w-[1.5rem] h-[1.5rem]",
+        "lg": "w-[2rem] h-[2rem]"
       }
     }
   },
   "label": {
-    "base": "absolute [width:1px] [height:1px] p-0 [margin:-1px] overflow-hidden [clip:rect(0,_0,_0,_0)] whitespace-nowrap [border-width:0]",
+    "base": "absolute w-[1px] h-[1px] p-0 m-[-1px] overflow-hidden [clip:rect(0,_0,_0,_0)] whitespace-nowrap border-0",
     "variants": {}
   }
 });

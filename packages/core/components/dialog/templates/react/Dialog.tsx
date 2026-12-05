@@ -1,3 +1,5 @@
+"use client";
+
 import {
   createContext,
   forwardRef,
@@ -239,6 +241,7 @@ export const DialogContent = forwardRef<HTMLDivElement, DialogContentProps>(
           {...variantData(variants)}
           className={slotClass(slots, "overlay", variants, overlayProps?.className)}
         />
+        {/* biome-ignore lint/a11y/useAriaPropsSupportedByRole: role is always "dialog" or "alertdialog", both of which support aria-modal */}
         <div
           {...props}
           ref={composedRef}

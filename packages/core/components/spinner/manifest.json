@@ -3,7 +3,7 @@
     "name": "spinner",
     "displayName": "Spinner",
     "description": "An indeterminate loading indicator with a visually hidden, announced label.",
-    "version": "0.1.0",
+    "since": "0.1.0",
     "manifestVersion": "1.0",
     "type": "primitive",
     "status": "beta",

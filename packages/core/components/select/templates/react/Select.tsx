@@ -1,3 +1,5 @@
+"use client";
+
 import {
   createContext,
   forwardRef,
@@ -171,7 +173,7 @@ export const Select = forwardRef<HTMLDivElement, SelectProps>(
     useEffect(() => {
       if (!open || highlighted === null) return;
       items.find((item) => item.value === highlighted)?.node?.scrollIntoView?.({ block: "nearest" });
-    }, [open, highlighted]);
+    }, [open, highlighted, items]);
 
     const context: SelectContextValue = {
       value,
@@ -279,7 +281,7 @@ export const SelectTrigger = forwardRef<HTMLButtonElement, SelectTriggerProps>(
         items.map((item) => item.textValue),
         current,
         state.buffer,
-        { isDisabled: (i) => items[i]!.disabled },
+        { isDisabled: (i) => items[i]?.disabled ?? true },
       );
       return index === null ? undefined : items[index];
     };
@@ -311,9 +313,10 @@ export const SelectTrigger = forwardRef<HTMLButtonElement, SelectTriggerProps>(
               : nextIndex(event.key, highlightedIndex, items.length, {
                   orientation: "vertical",
                   loop: false,
-                  isDisabled: (i) => items[i]!.disabled,
+                  isDisabled: (i) => items[i]?.disabled ?? true,
                 });
-          if (next !== null && next !== -1) ctx.setHighlighted(items[next]!.value);
+          const nextItem = next === null ? undefined : items[next];
+          if (nextItem) ctx.setHighlighted(nextItem.value);
           break;
         }
         case "select":
@@ -471,6 +474,8 @@ export const SelectItem = forwardRef<HTMLDivElement, SelectItemProps>(
 
     const isHighlighted = ctx.highlighted === value;
     return (
+      // biome-ignore lint/a11y/useKeyWithClickEvents: APG select-only combobox: the combobox handles the keyboard (aria-activedescendant)
+      // biome-ignore lint/a11y/useFocusableInteractive: options are never focused; focus stays on the combobox
       <div
         {...props}
         ref={composedRef}
@@ -520,6 +525,7 @@ export const SelectGroup = forwardRef<HTMLDivElement, SelectGroupProps>(
     const group = useMemo(() => ({ labelId, setHasLabel }), [labelId]);
     return (
       <GroupContext.Provider value={group}>
+        {/* biome-ignore lint/a11y/useSemanticElements: an option group inside a listbox; <fieldset> groups form controls, not options */}
         <div
           aria-labelledby={hasLabel ? labelId : undefined}
           {...props}

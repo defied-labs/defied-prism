@@ -88,6 +88,31 @@ describe("Generator Pipeline", () => {
     expect(await read("Button.css")).toContain(".prism-button { display: flex; }");
   });
 
+  it.each(["tailwind", "css-modules", "css"] as const)(
+    "keeps \"use client\" as the first statement (%s)",
+    async (styling) => {
+      const template = `"use client";\n\n${TEMPLATE}`;
+      const { read } = await generate(
+        { styling, slotsExpression: "{}", styleFile: styling === "tailwind" ? null : ".r{}" },
+        { getFile: async () => template },
+      );
+      const jsx = await read("Button.tsx");
+      expect(jsx.startsWith('"use client";\n')).toBe(true);
+      expect(jsx.indexOf('"use client"')).toBeLessThan(jsx.indexOf("import "));
+    },
+  );
+
+  it("inserts the style import after the directive when the template has no imports", async () => {
+    const template = `"use client";\nconst slots = {{STYLE_SLOTS}};\n`;
+    const { read } = await generate(
+      { styling: "css", slotsExpression: "{}", styleFile: ".r{}" },
+      { getFile: async () => template },
+    );
+    expect(await read("Button.tsx")).toBe(
+      `"use client";\nimport "./Button.css";\nconst slots = {};\n`,
+    );
+  });
+
   it("fails generation if template is missing required placeholders", async () => {
     await expect(
       generate(

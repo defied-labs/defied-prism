@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { addStylesheetImports, detectPackageManager, initCommand } from "../src/commands/init";
+import { addStylesheetImports, detectPackageManager, findGlobalStylesheet, initCommand } from "../src/commands/init";
 
 describe("addStylesheetImports", () => {
   it("inserts after the tailwind import, in order", () => {
@@ -57,5 +57,53 @@ describe("initCommand", () => {
     expect(detectPackageManager(dir)).toBeUndefined();
     await fs.writeFile(join(dir, "pnpm-lock.yaml"), "");
     expect(detectPackageManager(dir)).toBe("pnpm");
+  });
+});
+
+describe("findGlobalStylesheet", () => {
+  let dir: string;
+  beforeEach(async () => {
+    dir = await fs.mkdtemp(join(tmpdir(), "prism-css-"));
+  });
+  afterEach(async () => {
+    await fs.rm(dir, { recursive: true, force: true });
+  });
+
+  const write = async (rel: string, content: string) => {
+    await fs.mkdir(join(dir, rel, ".."), { recursive: true });
+    await fs.writeFile(join(dir, rel), content);
+  };
+
+  it("finds the stylesheet a Next app layout imports (src/app/index.css)", async () => {
+    await write("src/app/layout.tsx", `import "./index.css";\nexport default function L() {}\n`);
+    await write("src/app/index.css", `@import "tailwindcss";\n`);
+    expect(await findGlobalStylesheet(dir)).toBe(join(dir, "src/app/index.css"));
+  });
+
+  it("finds the stylesheet a Vite entry imports from a subfolder", async () => {
+    await write("src/main.tsx", `import React from "react";\nimport './styles/app.css'\n`);
+    await write("src/styles/app.css", `body {}\n`);
+    expect(await findGlobalStylesheet(dir)).toBe(join(dir, "src/styles/app.css"));
+  });
+
+  it("prefers the imported stylesheet that imports Tailwind", async () => {
+    await write("src/main.ts", `import "./reset.css";\nimport "./app.css";\n`);
+    await write("src/reset.css", `* {}\n`);
+    await write("src/app.css", `@import "tailwindcss";\n`);
+    expect(await findGlobalStylesheet(dir)).toBe(join(dir, "src/app.css"));
+  });
+
+  it("ignores entry imports that resolve outside the project", async () => {
+    const project = join(dir, "project");
+    await write("outside.css", `@import "tailwindcss";\n`);
+    await write("project/src/main.tsx", `import "../../outside.css";\n`);
+    await write("project/src/index.css", `body {}\n`);
+    expect(await findGlobalStylesheet(project)).toBe(join(project, "src/index.css"));
+  });
+
+  it("falls back to conventional paths without an entry file", async () => {
+    await write("app/index.css", `body {}\n`);
+    expect(await findGlobalStylesheet(dir)).toBe(join(dir, "app/index.css"));
+    expect(await findGlobalStylesheet(join(dir, "app"))).toBeUndefined();
   });
 });

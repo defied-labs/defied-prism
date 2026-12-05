@@ -3,7 +3,7 @@
     "name": "tooltip",
     "displayName": "Tooltip",
     "description": "A short description shown on hover and focus. Hoverable, dismissable with Escape, and announced via aria-describedby.",
-    "version": "0.1.0",
+    "since": "0.1.0",
     "manifestVersion": "1.0",
     "type": "compound",
     "status": "beta",

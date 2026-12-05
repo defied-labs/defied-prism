@@ -3,7 +3,7 @@
     "name": "calendar",
     "displayName": "Calendar",
     "description": "A month calendar following the APG date grid pattern: roving focus, month/year keyboard navigation, min/max and disabled dates, locale-aware labels.",
-    "version": "0.1.0",
+    "since": "0.1.0",
     "manifestVersion": "1.0",
     "type": "compound",
     "status": "beta",

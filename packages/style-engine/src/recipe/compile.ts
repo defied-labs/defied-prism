@@ -183,6 +183,8 @@ export function flattenRecipe(recipe: Recipe): FlattenedRecipe {
   for (const [key, properties] of bySignature) {
     const [slot, where] = key.split("|") as [string, string];
     for (const shorthand of properties) {
+      // Custom properties have no shorthands: --a and --a-b are unrelated
+      if (shorthand.startsWith("--")) continue;
       const longhand = [...properties].find(
         (p) => p.startsWith(`${shorthand}-`) && !NOT_LONGHANDS.has(p),
       );

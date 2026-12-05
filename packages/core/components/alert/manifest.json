@@ -3,7 +3,7 @@
     "name": "alert",
     "displayName": "Alert",
     "description": "An inline status message with optional title, icon, action and dismiss button. role=status by default; urgent alerts use role=alert.",
-    "version": "0.1.0",
+    "since": "0.1.0",
     "manifestVersion": "1.0",
     "type": "compound",
     "status": "beta",

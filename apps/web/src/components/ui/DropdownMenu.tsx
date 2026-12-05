@@ -1,3 +1,5 @@
+"use client";
+
 import {
   createContext,
   forwardRef,
@@ -31,7 +33,7 @@ const slots: StyleSlots = tailwindSlots({
     "variants": {}
   },
   "content": {
-    "base": "absolute z-(--prism-z-dropdown) [top:100%] mt-prism-1 box-border [min-width:10rem] p-prism-1 rounded-prism-md [border-width:1px] border-solid border-prism-border bg-prism-bg text-prism-fg shadow-prism-lg font-prism-sans [transform-origin:top] [animation:prism-roll-in_var(--prism-duration-normal)_var(--prism-easing-emphasized)] data-[state=closed]:pointer-events-none data-[state=closed]:[animation:prism-roll-out_var(--prism-duration-fast)_var(--prism-easing-exit)_forwards] focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:var(--prism-focus-ring-offset)]",
+    "base": "absolute z-(--prism-z-dropdown) top-[100%] mt-prism-1 box-border min-w-[10rem] p-prism-1 rounded-prism-md border border-solid border-prism-border bg-prism-bg text-prism-fg shadow-prism-lg font-prism-sans [transform-origin:top] [animation:prism-roll-in_var(--prism-duration-normal)_var(--prism-easing-emphasized)] data-[state=closed]:pointer-events-none data-[state=closed]:[animation:prism-roll-out_var(--prism-duration-fast)_var(--prism-easing-exit)_forwards] focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:var(--prism-focus-ring-offset)]",
     "variants": {
       "align": {
         "start": "[left:0]",
@@ -60,12 +62,16 @@ const slots: StyleSlots = tailwindSlots({
     "variants": {}
   },
   "separator": {
-    "base": "[height:1px] my-prism-1 [margin-inline:calc(-1_*_var(--prism-space-1))] bg-prism-border",
+    "base": "h-[1px] my-prism-1 [margin-inline:calc(-1_*_var(--prism-space-1))] bg-prism-border",
     "variants": {}
   }
 });
 
 const ITEM_SELECTOR = '[role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]';
+
+/** The menu's items in DOM order, read when needed so the list is never stale. */
+const menuItems = (content: HTMLElement | null) =>
+  Array.from(content?.querySelectorAll<HTMLElement>(ITEM_SELECTOR) ?? []);
 
 type FocusTarget = "first" | "last";
 
@@ -234,20 +240,20 @@ export const DropdownMenuContent = forwardRef<HTMLDivElement, DropdownMenuConten
     const closeRef = useRef(menu.close);
     closeRef.current = menu.close;
 
-    const items = () =>
-      Array.from(contentRef.current?.querySelectorAll<HTMLElement>(ITEM_SELECTOR) ?? []);
+    // Stable refs from the menu context, named so the effect can depend on them
+    const { open, focusTarget, triggerRef } = menu;
 
     useEffect(() => {
       const content = contentRef.current;
-      if (!menu.open || !content) return;
-      const enabled = items().filter((item) => !isDisabledItem(item));
-      const target = menu.focusTarget.current === "last" ? enabled[enabled.length - 1] : enabled[0];
+      if (!open || !content) return;
+      const enabled = menuItems(content).filter((item) => !isDisabledItem(item));
+      const target = focusTarget.current === "last" ? enabled[enabled.length - 1] : enabled[0];
       (target ?? content).focus();
-      menu.focusTarget.current = "first";
+      focusTarget.current = "first";
 
       const state = typeahead.current;
       const off = onDismiss({
-        inside: () => [content, menu.triggerRef.current],
+        inside: () => [content, triggerRef.current],
         onDismiss: (reason) => closeRef.current(reason === "escape"),
       });
       return () => {
@@ -255,15 +261,18 @@ export const DropdownMenuContent = forwardRef<HTMLDivElement, DropdownMenuConten
         clearTimeout(state.timer);
         state.buffer = "";
       };
-    }, [menu.open]);
+    }, [open, focusTarget, triggerRef]);
 
     const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
       onKeyDown?.(event);
       if (event.defaultPrevented) return;
-      const list = items();
+      const list = menuItems(contentRef.current);
       const current = list.indexOf(document.activeElement as HTMLElement);
       const active = list[current];
-      const isDisabled = (i: number) => isDisabledItem(list[i]!);
+      const isDisabled = (i: number) => {
+        const item = list[i];
+        return item === undefined || isDisabledItem(item);
+      };
 
       if (event.key === "Tab") {
         // Close. Tab continues from the trigger's place in the page;
@@ -296,7 +305,7 @@ export const DropdownMenuContent = forwardRef<HTMLDivElement, DropdownMenuConten
           state.buffer = "";
         }, TYPEAHEAD_TIMEOUT);
         const match = typeaheadIndex(list.map(itemLabel), current, state.buffer, { isDisabled });
-        if (match !== null) list[match]!.focus();
+        if (match !== null) list[match]?.focus();
       }
     };
 
@@ -369,6 +378,11 @@ const MenuItemImpl = forwardRef<HTMLDivElement, ItemImplProps>(
     const [highlighted, setHighlighted] = useState(false);
 
     return (
+      // role is always menuitem/menuitemcheckbox/menuitemradio (see MenuItemImplProps),
+      // which Biome can't see through the variable:
+      // biome-ignore lint/a11y/noStaticElementInteractions: interactive menu item role
+      // biome-ignore lint/a11y/useKeyWithClickEvents: Enter/Space are handled by DropdownMenuContent (APG menu pattern) and call click()
+      // biome-ignore lint/a11y/useAriaPropsSupportedByRole: aria-checked is only set for menuitemcheckbox/menuitemradio
       <div
         {...props}
         ref={ref}
@@ -485,6 +499,7 @@ function GroupImpl({ className, children, forwardedRef, ...props }: GroupImplPro
   const [hasLabel, setHasLabel] = useState(false);
   return (
     <GroupContext.Provider value={{ labelId, setHasLabel }}>
+      {/* biome-ignore lint/a11y/useSemanticElements: a <fieldset> is a form control group; role="group" is the APG menu grouping */}
       <div
         aria-labelledby={hasLabel ? labelId : undefined}
         {...props}
@@ -583,6 +598,7 @@ DropdownMenuLabel.displayName = "DropdownMenuLabel";
 
 export const DropdownMenuSeparator = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
+    // biome-ignore lint/a11y/useSemanticElements: keeps the public HTMLDivElement ref and avoids <hr> UA borders/margins inside the menu
     <div
       {...props}
       ref={ref}

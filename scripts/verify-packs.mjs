@@ -61,6 +61,12 @@ for (const name of readdirSync(packagesDir)) {
         : !exists(p),
     );
 
+    // Next.js (RSC) needs the React runtime marked as a client boundary
+    const clientEntry = packed.name === "@defied/prism-react" ? "dist/index.js" : null;
+    if (clientEntry && !/^"use client";/.test(readFileSync(path.join(out, "package", clientEntry), "utf8"))) {
+      missing.push(`${clientEntry} (missing "use client")`);
+    }
+
     if (targets.length === 0 || missing.length > 0) {
       failures++;
       console.error(

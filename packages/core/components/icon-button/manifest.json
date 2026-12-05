@@ -3,7 +3,7 @@
     "name": "icon-button",
     "displayName": "Icon Button",
     "description": "A square, icon-only button that requires an accessible name, with loading and disabled states.",
-    "version": "0.1.0",
+    "since": "0.1.0",
     "manifestVersion": "1.0",
     "type": "primitive",
     "status": "beta",

@@ -7,7 +7,7 @@ import { slotClass, variantData, type StyleSlots } from "@defied/prism-core";
  * the text say the status ("Failed", not just a red dot).
  */
 export interface BadgeProps {
-  status?: "neutral" | "info" | "success" | "warning" | "danger";
+  status?: "neutral" | "primary" | "info" | "success" | "warning" | "danger";
   variant?: "subtle" | "solid" | "outline";
   size?: "sm" | "md";
 }

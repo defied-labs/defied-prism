@@ -3,7 +3,7 @@
     "name": "table",
     "displayName": "Table",
     "description": "Semantic data table with caption, header/body/footer groups, density and striped variants, and a horizontal scroll container that becomes a named, focusable region when it overflows.",
-    "version": "0.1.0",
+    "since": "0.1.0",
     "manifestVersion": "1.0",
     "type": "compound",
     "status": "beta",

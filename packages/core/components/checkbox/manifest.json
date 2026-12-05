@@ -3,7 +3,7 @@
     "name": "checkbox",
     "displayName": "Checkbox",
     "description": "A native checkbox with a styled box, indeterminate state, label and Field integration.",
-    "version": "0.1.0",
+    "since": "0.1.0",
     "manifestVersion": "1.0",
     "type": "primitive",
     "status": "beta",

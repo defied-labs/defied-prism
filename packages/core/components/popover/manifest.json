@@ -3,7 +3,7 @@
     "name": "popover",
     "displayName": "Popover",
     "description": "A non-modal panel anchored to a trigger. Focus moves in on open; Escape (returning focus to the trigger) or an outside click closes it, layered correctly inside dialogs.",
-    "version": "0.1.0",
+    "since": "0.1.0",
     "manifestVersion": "1.0",
     "type": "compound",
     "status": "beta",

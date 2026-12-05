@@ -1,3 +1,5 @@
+"use client";
+
 import {
   forwardRef,
   useEffect,
@@ -46,8 +48,9 @@ export type AvatarStatus = "loading" | "loaded" | "fallback";
 export function getInitials(name: string): string {
   const words = name.trim().split(/\s+/).filter(Boolean);
   if (words.length === 0) return "";
-  const first = Array.from(words[0]!)[0] ?? "";
-  const last = words.length > 1 ? (Array.from(words[words.length - 1]!)[0] ?? "") : "";
+  const initial = (word: string | undefined) => (word ? (Array.from(word)[0] ?? "") : "");
+  const first = initial(words[0]);
+  const last = words.length > 1 ? initial(words[words.length - 1]) : "";
   return first + last;
 }
 

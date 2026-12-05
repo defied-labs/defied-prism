@@ -3,7 +3,7 @@
     "name": "avatar",
     "displayName": "Avatar",
     "description": "User image with an initials fallback while the image loads or when it fails. Named (role=img) or decorative (alt=\"\").",
-    "version": "0.1.0",
+    "since": "0.1.0",
     "manifestVersion": "1.0",
     "type": "primitive",
     "status": "beta",

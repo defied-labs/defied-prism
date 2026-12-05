@@ -12,12 +12,12 @@ export interface SurfaceProps extends HTMLAttributes<HTMLElement> {
 // Filled in by `prism add` from the component's recipe.
 const slots: StyleSlots = tailwindSlots({
   "root": {
-    "base": "box-border [border-width:1px] border-solid rounded-prism-lg text-prism-fg",
+    "base": "box-border border border-solid rounded-prism-lg text-prism-fg",
     "variants": {
       "variant": {
-        "flat": "bg-prism-bg border-transparent [box-shadow:none]",
+        "flat": "bg-prism-bg border-transparent shadow-none",
         "raised": "bg-prism-bg border-prism-border shadow-prism-md",
-        "outlined": "bg-prism-bg border-prism-border [box-shadow:none]",
+        "outlined": "bg-prism-bg border-prism-border shadow-none",
         "sunken": "bg-prism-bg-subtle border-prism-border [box-shadow:inset_0_1px_2px_0_rgb(0_0_0_/_0.05)]"
       },
       "padding": {

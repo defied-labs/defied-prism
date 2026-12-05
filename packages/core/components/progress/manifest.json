@@ -3,7 +3,7 @@
     "name": "progress",
     "displayName": "Progress",
     "description": "A linear progress bar (role=progressbar) with clamped values and an indeterminate mode.",
-    "version": "0.1.0",
+    "since": "0.1.0",
     "manifestVersion": "1.0",
     "type": "primitive",
     "status": "beta",

@@ -3,7 +3,7 @@
     "name": "skeleton",
     "displayName": "Skeleton",
     "description": "Placeholder shapes for loading content. The group is a busy status region with a hidden label; shapes are aria-hidden.",
-    "version": "0.1.0",
+    "since": "0.1.0",
     "manifestVersion": "1.0",
     "type": "compound",
     "status": "beta",

@@ -30,6 +30,30 @@ describe("Registry Architecture: ManifestValidator & RecipeValidator", () => {
         /name mismatch/,
       );
     });
+
+    const withMetadata = (metadata: Record<string, unknown>) => ({
+      metadata: { name: "button", ...metadata },
+      compatibility: { frameworks: [] },
+    });
+
+    it("accepts metadata.since as a release version, or no since (unreleased)", () => {
+      for (const since of ["0.1.0", "1.12.3", "2.0.0-beta.1"]) {
+        expect(ManifestValidator.validate(withMetadata({ since }), "button").metadata.since).toBe(since);
+      }
+      expect(ManifestValidator.validate(withMetadata({}), "button").metadata.since).toBeUndefined();
+    });
+
+    it("rejects a malformed metadata.since", () => {
+      for (const since of ["", "0.1", "v0.1.0", "latest", 1]) {
+        expect(() => ManifestValidator.validate(withMetadata({ since }), "button")).toThrow(
+          /"metadata.since" must be a release version/,
+        );
+      }
+    });
+
+    it("still accepts manifests from older registries that carry metadata.version", () => {
+      expect(ManifestValidator.validate(withMetadata({ version: "0.1.0" }), "button")).toBeDefined();
+    });
   });
 
   describe("RecipeValidator", () => {

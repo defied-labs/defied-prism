@@ -3,7 +3,7 @@
     "name": "dropdown-menu",
     "displayName": "Dropdown Menu",
     "description": "A menu button (also serves as Menu): a list of actions, checkbox and radio items opened from a trigger. Roving focus with arrows, Home/End and typeahead; Escape returns focus to the trigger.",
-    "version": "0.1.0",
+    "since": "0.1.0",
     "manifestVersion": "1.0",
     "type": "compound",
     "status": "beta",

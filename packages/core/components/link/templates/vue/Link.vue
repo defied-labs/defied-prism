@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { normalizeClass, useAttrs } from "vue";
+import { Comment, h, normalizeClass, useAttrs, type VNode, type VNodeArrayChildren } from "vue";
 import { Slot } from "@defied/prism-vue";
 import { slotClass, variantData, type StyleSlots } from "@defied/prism-core";
 
@@ -28,6 +28,33 @@ const props = withDefaults(defineProps<LinkProps>(), {
 });
 
 const attrs = useAttrs();
+
+type SlotFn = (...args: unknown[]) => VNodeArrayChildren;
+// The slotted node's type is only known at runtime: skip h()'s per-type overloads
+const hDynamic = h as (type: unknown, props?: Record<string, unknown>, slots?: Record<string, SlotFn>) => VNode;
+
+/**
+ * The first slotted node with `after` appended to its own content: an
+ * element's children, or a component's (e.g. RouterLink) default slot.
+ */
+function withTrailing(nodes: VNode[] | undefined, after: VNodeArrayChildren): VNode | undefined {
+  const child = nodes?.find((node) => node.type !== Comment);
+  if (!child || after.length === 0) return child;
+  const own = child.children;
+  const next =
+    typeof child.type === "string"
+      ? h(child.type, child.props ?? undefined, [...((Array.isArray(own) ? own : own == null ? [] : [own]) as VNodeArrayChildren), ...after])
+      : hDynamic(child.type, child.props ?? undefined, {
+          ...Object.fromEntries(Object.entries((own ?? {}) as Record<string, SlotFn>).filter(([k]) => k !== "_")),
+          default: (...args: unknown[]) => [...((own as { default?: SlotFn } | null)?.default?.(...args) ?? []), ...after],
+        });
+  // Keep the consumer's template ref and key on the rebuilt node
+  return Object.assign(next, { ref: child.ref, key: child.key });
+}
+
+const hint = () =>
+  props.external ? [" ", h("span", { "data-part": "external-hint" }, props.externalLabel)] : [];
+
 const variants = () => ({ tone: props.tone, underline: props.underline });
 
 // Read in the render, so attribute changes re-render the link
@@ -52,6 +79,7 @@ const rootAttrs = () => {
 </script>
 
 <template>
-  <Slot v-if="props.asChild" v-bind="rootAttrs()"><slot /></Slot>
+  <!-- The hint goes inside the child so it stays part of the link's name -->
+  <Slot v-if="props.asChild" v-bind="rootAttrs()"><component :is="withTrailing($slots.default?.(), hint())" /></Slot>
   <a v-else v-bind="rootAttrs()"><slot /><template v-if="props.external">{{ " " }}<span data-part="external-hint">{{ props.externalLabel }}</span></template></a>
 </template>

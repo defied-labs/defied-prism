@@ -1,3 +1,5 @@
+"use client";
+
 import { createContext, forwardRef, useContext, type HTMLAttributes } from "react";
 import { slotClass, variantData, type StyleSlots } from "@defied/prism-core";
 import { tailwindSlots } from "@defied/prism-core/tailwind";
@@ -12,14 +14,14 @@ const slots: StyleSlots = tailwindSlots({
     "base": "block bg-prism-muted [animation:prism-pulse_calc(var(--prism-duration-slow)_*_5)_var(--prism-easing-standard)_infinite]",
     "variants": {
       "variant": {
-        "text": "w-full [height:1em] rounded-prism-sm",
-        "rect": "w-full [height:6rem] rounded-prism-md",
+        "text": "w-full h-[1em] rounded-prism-sm",
+        "rect": "w-full h-[6rem] rounded-prism-md",
         "circle": "w-(--prism-control-md) h-(--prism-control-md) rounded-prism-full"
       }
     }
   },
   "label": {
-    "base": "absolute [width:1px] [height:1px] p-0 [margin:-1px] overflow-hidden [clip:rect(0,_0,_0,_0)] whitespace-nowrap [border-width:0]",
+    "base": "absolute w-[1px] h-[1px] p-0 m-[-1px] overflow-hidden [clip:rect(0,_0,_0,_0)] whitespace-nowrap border-0",
     "variants": {}
   }
 });

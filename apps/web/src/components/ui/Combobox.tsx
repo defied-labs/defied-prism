@@ -1,3 +1,5 @@
+"use client";
+
 import {
   createContext,
   forwardRef,
@@ -49,7 +51,7 @@ const slots: StyleSlots = tailwindSlots({
     "variants": {}
   },
   "listbox": {
-    "base": "absolute z-(--prism-z-dropdown) [top:100%] [left:0] [right:0] mt-prism-1 box-border rounded-prism-md [border-width:1px] border-solid border-prism-border bg-prism-bg shadow-prism-lg [animation:prism-roll-in_var(--prism-duration-normal)_var(--prism-easing-standard)] p-prism-1 [max-height:16rem] overflow-y-auto [transform-origin:top] data-[state=closed]:pointer-events-none data-[state=closed]:[animation:prism-roll-out_var(--prism-duration-fast)_var(--prism-easing-exit)_forwards]",
+    "base": "absolute z-(--prism-z-dropdown) top-[100%] [left:0] [right:0] mt-prism-1 box-border rounded-prism-md border border-solid border-prism-border bg-prism-bg shadow-prism-lg [animation:prism-roll-in_var(--prism-duration-normal)_var(--prism-easing-standard)] p-prism-1 max-h-[16rem] overflow-y-auto [transform-origin:top] data-[state=closed]:pointer-events-none data-[state=closed]:[animation:prism-roll-out_var(--prism-duration-fast)_var(--prism-easing-exit)_forwards]",
     "variants": {}
   },
   "option": {
@@ -65,7 +67,7 @@ const slots: StyleSlots = tailwindSlots({
     "variants": {}
   },
   "empty": {
-    "base": "absolute z-(--prism-z-dropdown) [top:100%] [left:0] [right:0] mt-prism-1 box-border rounded-prism-md [border-width:1px] border-solid border-prism-border bg-prism-bg shadow-prism-lg [animation:prism-fade-in_var(--prism-duration-fast)_var(--prism-easing-standard)] p-prism-2 text-prism-muted-fg text-prism-sm",
+    "base": "absolute z-(--prism-z-dropdown) top-[100%] [left:0] [right:0] mt-prism-1 box-border rounded-prism-md border border-solid border-prism-border bg-prism-bg shadow-prism-lg [animation:prism-fade-in_var(--prism-duration-fast)_var(--prism-easing-standard)] p-prism-2 text-prism-muted-fg text-prism-sm",
     "variants": {}
   }
 });
@@ -206,8 +208,14 @@ export const Combobox = forwardRef<HTMLDivElement, ComboboxProps>(
       return filterOptions(
         items.map((item) => ({ value: item.value, label: item.textValue, disabled: item.disabled })),
         { inputValue, selected },
-        (option: ComboboxOption, query) => filter(byValue.get(option.value)!, query),
-      ).map((option) => byValue.get(option.value)!);
+        (option: ComboboxOption, query) => {
+          const item = byValue.get(option.value);
+          return item ? filter(item, query) : false;
+        },
+      ).flatMap((option) => {
+        const item = byValue.get(option.value);
+        return item ? [item] : [];
+      });
     }, [items, inputValue, selected, filter]);
     const visibleValues = useMemo(() => new Set(visible.map((item) => item.value)), [visible]);
     const visibleGroups = useMemo(
@@ -226,12 +234,14 @@ export const Combobox = forwardRef<HTMLDivElement, ComboboxProps>(
     }, [items]);
 
     // Follow a controlled value
+    // biome-ignore lint/correctness/useExhaustiveDependencies: runs only when the prop changes; depending on internal state would override the user's in-progress input
     useEffect(() => {
       if (valueProp === undefined || valueProp === selected) return;
       send(ComboboxEvents.sync(valueProp, inputValueProp ?? labelOf(valueProp)));
     }, [valueProp]);
 
     // Follow a controlled input value
+    // biome-ignore lint/correctness/useExhaustiveDependencies: runs only when the prop changes; depending on internal state would override the user's in-progress input
     useEffect(() => {
       if (inputValueProp === undefined || inputValueProp === state.data.inputValue) return;
       send(ComboboxEvents.sync(state.data.selected, inputValueProp));
@@ -255,7 +265,7 @@ export const Combobox = forwardRef<HTMLDivElement, ComboboxProps>(
     useEffect(() => {
       if (!highlighted) return;
       items.find((item) => item.value === highlighted)?.node?.scrollIntoView?.({ block: "nearest" });
-    }, [highlighted]);
+    }, [highlighted, items]);
 
     const type = (next: string) => {
       send(ComboboxEvents.input(next));
@@ -369,9 +379,10 @@ export const ComboboxInput = forwardRef<HTMLInputElement, ComboboxInputProps>(
           ? (start ? visible.indexOf(start) : -1)
           : nextIndex(key, current, visible.length, {
               orientation: "vertical",
-              isDisabled: (i) => visible[i]!.disabled,
+              isDisabled: (i) => visible[i]?.disabled ?? true,
             });
-      if (next !== null && next !== -1) send(ComboboxEvents.highlight(visible[next]!.value));
+      const nextItem = next === null ? undefined : visible[next];
+      if (nextItem) send(ComboboxEvents.highlight(nextItem.value));
     };
 
     const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -526,6 +537,8 @@ export const ComboboxItem = forwardRef<HTMLDivElement, ComboboxItemProps>(
 
     const isHighlighted = ctx.highlighted === value;
     return (
+      // biome-ignore lint/a11y/useKeyWithClickEvents: APG combobox: the input handles the keyboard (aria-activedescendant)
+      // biome-ignore lint/a11y/useFocusableInteractive: options are never focused; focus stays in the input
       <div
         {...props}
         ref={composedRef}
@@ -574,6 +587,7 @@ export const ComboboxGroup = forwardRef<HTMLDivElement, ComboboxGroupProps>(
     const group = useMemo(() => ({ id, labelId, setHasLabel }), [id, labelId]);
     return (
       <GroupContext.Provider value={group}>
+        {/* biome-ignore lint/a11y/useSemanticElements: an option group inside a listbox; <fieldset> groups form controls, not options */}
         <div
           aria-labelledby={hasLabel ? labelId : undefined}
           {...props}

@@ -1,3 +1,5 @@
+"use client";
+
 import {
   createContext,
   forwardRef,
@@ -23,13 +25,13 @@ const slots: StyleSlots = tailwindSlots({
     "variants": {}
   },
   "content": {
-    "base": "absolute z-(--prism-z-dropdown) box-border [width:max-content] [max-width:20rem] p-prism-4 rounded-prism-md [border-width:1px] border-solid border-prism-border bg-prism-bg text-prism-fg shadow-prism-md font-prism-sans text-prism-sm leading-prism-normal [animation:prism-roll-in_var(--prism-duration-normal)_var(--prism-easing-emphasized)] data-[state=closed]:pointer-events-none data-[state=closed]:[animation:prism-roll-out_var(--prism-duration-fast)_var(--prism-easing-exit)_forwards] focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:var(--prism-focus-ring-offset)]",
+    "base": "absolute z-(--prism-z-dropdown) box-border [width:max-content] max-w-[20rem] p-prism-4 rounded-prism-md border border-solid border-prism-border bg-prism-bg text-prism-fg shadow-prism-md font-prism-sans text-prism-sm leading-prism-normal [animation:prism-roll-in_var(--prism-duration-normal)_var(--prism-easing-emphasized)] data-[state=closed]:pointer-events-none data-[state=closed]:[animation:prism-roll-out_var(--prism-duration-fast)_var(--prism-easing-exit)_forwards] focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:var(--prism-focus-ring-offset)]",
     "variants": {
       "side": {
-        "top": "[bottom:100%] [left:var(--prism-popover-start)] [right:var(--prism-popover-end)] [translate:var(--prism-popover-shift)_0] mb-prism-2 [transform-origin:bottom] [--prism-roll-y:1] [--prism-roll-top:100%] [--prism-roll-bottom:0]",
-        "bottom": "[top:100%] [left:var(--prism-popover-start)] [right:var(--prism-popover-end)] [translate:var(--prism-popover-shift)_0] mt-prism-2 [transform-origin:top]",
-        "left": "[right:100%] [top:var(--prism-popover-start)] [bottom:var(--prism-popover-end)] [translate:0_var(--prism-popover-shift)] mr-prism-2 [transform-origin:top]",
-        "right": "[left:100%] [top:var(--prism-popover-start)] [bottom:var(--prism-popover-end)] [translate:0_var(--prism-popover-shift)] ml-prism-2 [transform-origin:top]"
+        "top": "bottom-[100%] left-(--prism-popover-start) right-(--prism-popover-end) [translate:var(--prism-popover-shift)_0] mb-prism-2 [transform-origin:bottom] [--prism-roll-y:1] [--prism-roll-top:100%] [--prism-roll-bottom:0]",
+        "bottom": "top-[100%] left-(--prism-popover-start) right-(--prism-popover-end) [translate:var(--prism-popover-shift)_0] mt-prism-2 [transform-origin:top]",
+        "left": "right-[100%] top-(--prism-popover-start) bottom-(--prism-popover-end) [translate:0_var(--prism-popover-shift)] mr-prism-2 [transform-origin:top]",
+        "right": "left-[100%] top-(--prism-popover-start) bottom-(--prism-popover-end) [translate:0_var(--prism-popover-shift)] ml-prism-2 [transform-origin:top]"
       },
       "align": {
         "start": "[--prism-popover-start:0] [--prism-popover-end:auto] [--prism-popover-shift:0%]",

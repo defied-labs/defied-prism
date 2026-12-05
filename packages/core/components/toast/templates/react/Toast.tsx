@@ -1,3 +1,5 @@
+"use client";
+
 import {
   forwardRef,
   useCallback,
@@ -106,6 +108,7 @@ export const Toaster = forwardRef<HTMLDivElement, ToasterProps>(
     }, [max, store]);
 
     // Timers as data -> real timers. Rescheduled whenever the toasts change.
+    // biome-ignore lint/correctness/useExhaustiveDependencies: `visible` is the re-run trigger; store.getTimers() reads the state it snapshots
     useEffect(() => {
       const handles = store
         .getTimers()
@@ -115,6 +118,7 @@ export const Toaster = forwardRef<HTMLDivElement, ToasterProps>(
 
     const variants = { position };
     return (
+      // biome-ignore lint/a11y/useSemanticElements: <section> would change the public HTMLDivElement ref type; role="region" + aria-label is equivalent
       <div
         role="region"
         aria-label={label}
@@ -188,13 +192,20 @@ function ToastItem({ toast: item, open, onExited, store, position, dismissLabel,
     escapeLayer.current = null;
   };
   // Release the Escape layer if the toast leaves while focused
-  useEffect(() => releaseEscape, []);
+  useEffect(
+    () => () => {
+      escapeLayer.current?.();
+      escapeLayer.current = null;
+    },
+    [],
+  );
 
   if (!present) return null;
   const countdown = Number.isFinite(item.duration) && item.duration > 0;
 
   return (
     <div {...slot("item")} ref={node} data-state={state}>
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: live region; pointer/focus handlers only pause the dismiss timer, they activate nothing */}
       <div
         // Danger is time-sensitive (assertive); everything else is polite
         role={item.status === "danger" ? "alert" : "status"}

@@ -1,3 +1,5 @@
+"use client";
+
 import { createContext, forwardRef, useContext, type HTMLAttributes } from "react";
 import { slotClass, variantData, type StyleSlots } from "@defied/prism-core";
 import { tailwindSlots } from "@defied/prism-core/tailwind";
@@ -32,7 +34,7 @@ const slots: StyleSlots = tailwindSlots({
     }
   },
   "description": {
-    "base": "m-0 [max-width:36rem] text-prism-muted-fg leading-prism-normal",
+    "base": "m-0 max-w-[36rem] text-prism-muted-fg leading-prism-normal",
     "variants": {
       "size": {
         "sm": "text-prism-sm",

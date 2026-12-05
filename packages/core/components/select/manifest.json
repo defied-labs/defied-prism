@@ -3,7 +3,7 @@
     "name": "select",
     "displayName": "Select",
     "description": "A select-only combobox (not a native select), composed from parts: a button-like SelectTrigger showing SelectValue, and a SelectContent listbox of SelectItem options, optionally in labelled SelectGroups. Items register through context. Typeahead, form submission via a hidden input, and Field integration.",
-    "version": "0.1.0",
+    "since": "0.1.0",
     "manifestVersion": "1.0",
     "type": "compound",
     "status": "beta",

@@ -1,3 +1,5 @@
+"use client";
+
 import {
   forwardRef,
   useCallback,
@@ -51,7 +53,7 @@ const slots: StyleSlots = tailwindSlots({
     }
   },
   "toast": {
-    "base": "relative overflow-hidden [min-height:0] flex items-start gap-prism-3 [width:22rem] max-w-full py-prism-3 px-prism-4 [border-width:1px] border-solid rounded-prism-lg shadow-prism-lg text-prism-sm leading-prism-normal [pointer-events:var(--prism-toast-events,_auto)] [animation:prism-scale-in_var(--prism-duration-normal)_var(--prism-easing-emphasized)] focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:var(--prism-focus-ring-offset)]",
+    "base": "relative overflow-hidden [min-height:0] flex items-start gap-prism-3 w-[22rem] max-w-full py-prism-3 px-prism-4 border border-solid rounded-prism-lg shadow-prism-lg text-prism-sm leading-prism-normal [pointer-events:var(--prism-toast-events,_auto)] [animation:prism-scale-in_var(--prism-duration-normal)_var(--prism-easing-emphasized)] focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:var(--prism-focus-ring-offset)]",
     "variants": {
       "status": {
         "neutral": "bg-prism-neutral-bg text-prism-neutral-fg border-prism-neutral-border",
@@ -75,7 +77,7 @@ const slots: StyleSlots = tailwindSlots({
     "variants": {}
   },
   "progress": {
-    "base": "absolute [inset-inline-start:0] [inset-inline-end:0] [bottom:0] [height:2px] [background:currentColor] [opacity:0.4] [transform-origin:left] [animation-name:prism-countdown] [animation-timing-function:linear] [animation-fill-mode:forwards]",
+    "base": "absolute [inset-inline-start:0] [inset-inline-end:0] [bottom:0] h-[2px] [background:currentColor] [opacity:0.4] [transform-origin:left] [animation-name:prism-countdown] [animation-timing-function:linear] [animation-fill-mode:forwards]",
     "variants": {}
   },
   "action": {
@@ -170,6 +172,7 @@ export const Toaster = forwardRef<HTMLDivElement, ToasterProps>(
     }, [max, store]);
 
     // Timers as data -> real timers. Rescheduled whenever the toasts change.
+    // biome-ignore lint/correctness/useExhaustiveDependencies: `visible` is the re-run trigger; store.getTimers() reads the state it snapshots
     useEffect(() => {
       const handles = store
         .getTimers()
@@ -179,6 +182,7 @@ export const Toaster = forwardRef<HTMLDivElement, ToasterProps>(
 
     const variants = { position };
     return (
+      // biome-ignore lint/a11y/useSemanticElements: <section> would change the public HTMLDivElement ref type; role="region" + aria-label is equivalent
       <div
         role="region"
         aria-label={label}
@@ -252,13 +256,20 @@ function ToastItem({ toast: item, open, onExited, store, position, dismissLabel,
     escapeLayer.current = null;
   };
   // Release the Escape layer if the toast leaves while focused
-  useEffect(() => releaseEscape, []);
+  useEffect(
+    () => () => {
+      escapeLayer.current?.();
+      escapeLayer.current = null;
+    },
+    [],
+  );
 
   if (!present) return null;
   const countdown = Number.isFinite(item.duration) && item.duration > 0;
 
   return (
     <div {...slot("item")} ref={node} data-state={state}>
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: live region; pointer/focus handlers only pause the dismiss timer, they activate nothing */}
       <div
         // Danger is time-sensitive (assertive); everything else is polite
         role={item.status === "danger" ? "alert" : "status"}

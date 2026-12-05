@@ -1,3 +1,5 @@
+"use client";
+
 import { forwardRef, type LabelHTMLAttributes } from "react";
 import { useField } from "@defied/prism-react";
 import { slotClass, variantData, type StyleSlots } from "@defied/prism-core";

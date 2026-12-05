@@ -3,7 +3,7 @@
     "name": "text",
     "displayName": "Text",
     "description": "Body text with size, tone, weight and truncation.",
-    "version": "0.1.0",
+    "since": "0.1.0",
     "manifestVersion": "1.0",
     "type": "primitive",
     "status": "beta",

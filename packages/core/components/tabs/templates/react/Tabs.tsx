@@ -1,3 +1,5 @@
+"use client";
+
 import {
   createContext,
   forwardRef,
@@ -162,11 +164,12 @@ export const TabList = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>
       if (!list || !view || !("ResizeObserver" in view)) return;
       const observer = new view.ResizeObserver(update);
       observer.observe(list);
-      list.querySelectorAll('[role="tab"]').forEach((tab) => observer.observe(tab));
+      for (const tab of list.querySelectorAll('[role="tab"]')) observer.observe(tab);
       return () => observer.disconnect();
     }, [value, hovered]);
 
     // With no selected tab, keep the first enabled tab reachable by keyboard
+    // biome-ignore lint/correctness/useExhaustiveDependencies: `value` is a deliberate re-run trigger (tabs' tabIndex is re-rendered when the selection changes)
     useEffect(() => {
       const tabs = Array.from(
         listRef.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]') ?? [],
@@ -186,11 +189,11 @@ export const TabList = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>
       if (current === -1) return;
       const next = nextIndex(event.key, current, tabs.length, {
         orientation,
-        isDisabled: (i) => tabs[i]!.disabled,
+        isDisabled: (i) => tabs[i]?.disabled ?? true,
       });
-      if (next === null) return;
+      const tab = next === null ? undefined : tabs[next];
+      if (!tab) return;
       event.preventDefault();
-      const tab = tabs[next]!;
       tab.focus();
       if (activationMode === "automatic" && tab.dataset.value) select(tab.dataset.value);
     };
@@ -304,6 +307,7 @@ export const TabPanel = forwardRef<HTMLDivElement, TabPanelProps>(
         role="tabpanel"
         id={idFor(tabs.baseId, "panel", value)}
         aria-labelledby={idFor(tabs.baseId, "tab", value)}
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: APG tabs pattern: a tabpanel is focusable so panels without focusable content are reachable
         tabIndex={0}
         aria-hidden={selected ? undefined : true}
         data-state={selected ? "active" : "inactive"}

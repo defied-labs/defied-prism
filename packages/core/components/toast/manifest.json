@@ -3,7 +3,7 @@
     "name": "toast",
     "displayName": "Toast",
     "description": "Transient notifications: a Toaster region plus an imperative toast() API. Auto-dismiss (shown as an emptying progress bar) pauses on hover and focus; Escape dismisses the focused toast.",
-    "version": "0.1.0",
+    "since": "0.1.0",
     "manifestVersion": "1.0",
     "type": "compound",
     "status": "beta",

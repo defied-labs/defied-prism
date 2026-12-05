@@ -3,7 +3,7 @@
     "name": "pagination",
     "displayName": "Pagination",
     "description": "Page navigation: a labelled nav landmark with previous/next controls, the current page marked, and ellipses collapsing long ranges.",
-    "version": "0.1.0",
+    "since": "0.1.0",
     "manifestVersion": "1.0",
     "type": "compound",
     "status": "beta",

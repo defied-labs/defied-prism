@@ -1,3 +1,5 @@
+"use client";
+
 import {
   createContext,
   forwardRef,
@@ -52,6 +54,8 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
     };
     return (
       <CardContext.Provider value={variants}>
+        {/* biome-ignore lint/a11y/noStaticElementInteractions: block-link pattern; the click only forwards to the card's own link, which keyboard users reach directly */}
+        {/* biome-ignore lint/a11y/useKeyWithClickEvents: keyboard activation belongs to the focusable card link, not the container */}
         <div
           {...props}
           ref={ref}

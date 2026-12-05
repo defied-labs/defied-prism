@@ -14,7 +14,7 @@
     "lint": "turbo lint",
     "dev:web": "turbo -F web dev",
     "test": "turbo test",
-    "version": "changeset version",
+    "version": "changeset version && pnpm --filter @defied/prism-core registry:since",
     "release": "pnpm build && changeset publish"
   },
   "devDependencies": {

@@ -3,7 +3,7 @@
     "name": "textarea",
     "displayName": "Textarea",
     "description": "A multi-line text field with resize control, optional auto-grow and Field integration.",
-    "version": "0.1.0",
+    "since": "0.1.0",
     "manifestVersion": "1.0",
     "type": "primitive",
     "status": "beta",

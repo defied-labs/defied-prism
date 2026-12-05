@@ -3,7 +3,7 @@
     "name": "visually-hidden",
     "displayName": "VisuallyHidden",
     "description": "Content available to screen readers but hidden visually; optionally revealed on focus.",
-    "version": "0.1.0",
+    "since": "0.1.0",
     "manifestVersion": "1.0",
     "type": "primitive",
     "status": "beta",

@@ -3,11 +3,15 @@
  * must have a Vue twin at `apps/vue-demos/src/docs/<component>/<demo>.vue`
  * (and vice versa), so the two frameworks can't drift apart unnoticed.
  *
- * Writes src/generated/docs-demos.ts (lazy React loaders) and
- * src/generated/docs-sources.json (both sources, shown under each preview).
+ * Writes src/generated/docs-demos.ts (lazy React loaders),
+ * src/generated/docs-sources.json (both sources, shown under each preview) and
+ * src/generated/new-components.json (registry components whose manifest
+ * `metadata.since` is in the current CLI minor, badged "New" in the sidebar).
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
+
+import { isNewComponent } from "../../../packages/core/scripts/component-since-lib";
 
 const reactDir = path.resolve(import.meta.dirname, "../src/components/docs/demos");
 const vueDir = path.resolve(import.meta.dirname, "../../vue-demos/src/docs");
@@ -55,3 +59,18 @@ writeFileSync(
     `\n};\n`,
 );
 console.log(`docs: ${react.length} demos, each in React and Vue`);
+
+const core = path.resolve(import.meta.dirname, "../../../packages/core");
+const { version: cliVersion } = JSON.parse(
+  readFileSync(path.resolve(core, "../cli/package.json"), "utf8"),
+) as { version: string };
+const newComponents = readdirSync(path.join(core, "components"), { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => entry.name)
+  .filter((name) => {
+    const manifest = JSON.parse(readFileSync(path.join(core, "components", name, "manifest.json"), "utf8"));
+    return isNewComponent((manifest as { metadata: { since?: string } }).metadata.since, cliVersion);
+  })
+  .sort();
+writeFileSync(path.join(out, "new-components.json"), `${JSON.stringify(newComponents)}\n`);
+console.log(`docs: ${newComponents.length} new in this minor release (CLI ${cliVersion})`);

@@ -3,7 +3,7 @@
     "name": "data-table",
     "displayName": "DataTable",
     "description": "A data table with column definitions, sortable headers (aria-sort) and optional row selection with a select-all checkbox.",
-    "version": "0.1.0",
+    "since": "0.1.0",
     "manifestVersion": "1.0",
     "type": "compound",
     "status": "beta",

@@ -3,7 +3,7 @@
     "name": "code",
     "displayName": "Code",
     "description": "Inline code in the monospace font on a subtle background.",
-    "version": "0.1.0",
+    "since": "0.1.0",
     "manifestVersion": "1.0",
     "type": "primitive",
     "status": "beta",

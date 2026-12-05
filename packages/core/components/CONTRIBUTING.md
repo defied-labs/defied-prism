@@ -89,6 +89,11 @@ Copy `tabs/manifest.json` and change `metadata`, `contract`, the
 as `[]`: the build fills it. Add `react-dom` as a peerDependency only if the
 template imports it.
 
+Delete `metadata.since` from the copy. It records the release a component
+first shipped in, and `pnpm version` stamps it on every manifest without one.
+Until then the component counts as unreleased and the docs badge it "New",
+as they do for the whole minor release it ships in.
+
 The `contract`:
 
 | field | meaning |

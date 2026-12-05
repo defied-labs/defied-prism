@@ -11,11 +11,11 @@ export interface DividerProps extends HTMLAttributes<HTMLElement> {
 // Filled in by `prism add` from the component's recipe.
 const slots: StyleSlots = tailwindSlots({
   "root": {
-    "base": "shrink-0 m-0 [border-width:0] bg-prism-border",
+    "base": "shrink-0 m-0 border-0 bg-prism-border",
     "variants": {
       "orientation": {
-        "horizontal": "w-full [height:1px] [align-self:auto]",
-        "vertical": "[width:1px] [height:auto] [align-self:stretch]"
+        "horizontal": "w-full h-[1px] [align-self:auto]",
+        "vertical": "w-[1px] [height:auto] [align-self:stretch]"
       }
     }
   }

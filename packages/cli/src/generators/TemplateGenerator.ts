@@ -167,6 +167,12 @@ export class TemplateGenerator implements Generator {
       const at = last.index + last[0].length;
       return content.slice(0, at) + importStatement + content.slice(at);
     }
+    // Directives ("use client") must stay the first statement
+    const directive = content.match(/^\s*["']use (?:client|server)["'];?[^\S\r\n]*\r?\n/);
+    if (directive) {
+      const at = directive[0].length;
+      return content.slice(0, at) + importStatement + content.slice(at);
+    }
     return importStatement + content;
   }
 }

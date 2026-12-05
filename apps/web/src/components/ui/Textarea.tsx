@@ -1,3 +1,5 @@
+"use client";
+
 import {
   forwardRef,
   useEffect,
@@ -24,16 +26,16 @@ export interface TextareaProps
 // Filled in by `prism add` from the component's recipe.
 const slots: StyleSlots = tailwindSlots({
   "root": {
-    "base": "block box-border [min-width:0] text-prism-fg font-prism-sans leading-prism-normal [border-width:1px] border-solid border-prism-border-strong [transition:border-color_var(--prism-duration-fast)_var(--prism-easing-standard)] placeholder:text-prism-muted-fg enabled:not-aria-disabled:hover:border-prism-fg focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:0] aria-invalid:border-prism-danger-solid disabled:opacity-(--prism-opacity-disabled) disabled:cursor-not-allowed",
+    "base": "block box-border [min-width:0] text-prism-fg font-prism-sans leading-prism-normal border border-solid border-prism-border-strong [transition:border-color_var(--prism-duration-fast)_var(--prism-easing-standard)] placeholder:text-prism-muted-fg enabled:not-aria-disabled:hover:border-prism-fg focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:0] aria-invalid:border-prism-danger-solid disabled:opacity-(--prism-opacity-disabled) disabled:cursor-not-allowed",
     "variants": {
       "variant": {
         "outlined": "bg-prism-bg",
         "filled": "bg-prism-muted"
       },
       "size": {
-        "sm": "[min-height:4rem] px-prism-2 py-prism-1 text-prism-sm rounded-prism-md",
-        "md": "[min-height:5rem] px-prism-3 py-prism-2 text-prism-sm rounded-prism-md",
-        "lg": "[min-height:6rem] px-prism-4 py-prism-3 text-prism-md rounded-prism-lg"
+        "sm": "min-h-[4rem] px-prism-2 py-prism-1 text-prism-sm rounded-prism-md",
+        "md": "min-h-[5rem] px-prism-3 py-prism-2 text-prism-sm rounded-prism-md",
+        "lg": "min-h-[6rem] px-prism-4 py-prism-3 text-prism-md rounded-prism-lg"
       },
       "resize": {
         "none": "[resize:none]",

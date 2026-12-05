@@ -3,7 +3,7 @@
     "name": "badge",
     "displayName": "Badge",
     "description": "A small, non-interactive status label.",
-    "version": "0.1.0",
+    "since": "0.1.0",
     "manifestVersion": "1.0",
     "type": "primitive",
     "status": "beta",
@@ -22,6 +22,7 @@
         "type": "enum",
         "values": [
           "neutral",
+          "primary",
           "info",
           "success",
           "warning",
@@ -193,6 +194,26 @@
     },
     {
       "name": "color.neutral-solid",
+      "required": true
+    },
+    {
+      "name": "color.primary",
+      "required": true
+    },
+    {
+      "name": "color.primary-border",
+      "required": true
+    },
+    {
+      "name": "color.primary-fg",
+      "required": true
+    },
+    {
+      "name": "color.primary-subtle",
+      "required": true
+    },
+    {
+      "name": "color.primary-subtle-fg",
       "required": true
     },
     {

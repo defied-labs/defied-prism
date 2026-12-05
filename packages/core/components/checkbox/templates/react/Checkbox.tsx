@@ -1,3 +1,5 @@
+"use client";
+
 import {
   forwardRef,
   useEffect,
@@ -62,6 +64,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
 
     // `indeterminate` only exists as a DOM property; re-apply it after every
     // toggle because the browser clears it on click.
+    // biome-ignore lint/correctness/useExhaustiveDependencies: `checked` is a deliberate re-run trigger (the browser clears indeterminate on toggle)
     useEffect(() => {
       if (innerRef.current) innerRef.current.indeterminate = indeterminate;
     }, [indeterminate, checked]);
@@ -96,7 +99,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
           />
           {state !== "unchecked" && (
             <span data-part="indicator" aria-hidden="true">
-              <svg viewBox="0 0 16 16" width="75%" height="75%" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <svg aria-hidden="true" viewBox="0 0 16 16" width="75%" height="75%" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                 {state === "indeterminate" ? (
                   <path key="dash" data-part="mark" pathLength={1} d="M3.5 8h9" />
                 ) : (

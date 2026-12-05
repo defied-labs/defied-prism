@@ -1,6 +1,19 @@
 import type { ComponentManifest } from "./ComponentManifest";
 import { validateContract } from "./contract";
 
+const RELEASE_VERSION = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
+
+// Older registries also carry "metadata.version": unused, so it's ignored
+function validateSince(metadata: Record<string, unknown>) {
+  const name = String(metadata.name);
+  const { since } = metadata;
+  if (since !== undefined && (typeof since !== "string" || !RELEASE_VERSION.test(since))) {
+    throw new Error(
+      `[prism] Component "${name}": "metadata.since" must be a release version like "0.3.0", got ${JSON.stringify(since)}.`,
+    );
+  }
+}
+
 export class ManifestValidator {
   static validate(data: unknown, componentName?: string): ComponentManifest {
     if (!data || typeof data !== "object") {
@@ -22,6 +35,8 @@ export class ManifestValidator {
         `[prism] Malformed manifest for component "${componentName ?? "unknown"}": missing "metadata.name".`,
       );
     }
+
+    validateSince(manifest.metadata as unknown as Record<string, unknown>);
 
     if (
       componentName &&

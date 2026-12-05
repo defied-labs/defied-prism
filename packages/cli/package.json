@@ -1,6 +1,6 @@
 {
   "name": "@defied/prism-cli",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Defied Prism CLI: add accessible React and Vue components to your project as source you own, styled with Tailwind CSS, CSS Modules or plain CSS.",
   "license": "MIT",
   "repository": {
@@ -41,6 +41,7 @@
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.10",
     "@defied/prism-config": "workspace:*",
     "@defied/prism-core": "workspace:*",
     "@defied/prism-react": "workspace:*",

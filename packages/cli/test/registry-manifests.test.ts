@@ -39,6 +39,19 @@ describe.each(selectedComponents)("registry component %s", (name) => {
     expect(contract).toBeDefined();
   });
 
+  // Next.js (RSC) rejects hooks, context and handlers in files without the
+  // directive; pure presentational templates stay server-compatible.
+  it("marks React templates that need the client as \"use client\"", () => {
+    const react = manifest.compatibility.frameworks.find((f) => f.framework === "react");
+    for (const file of react?.files.filter((f) => f.source.endsWith(".tsx")) ?? []) {
+      const source = readFileSync(path.join(dir, file.source), "utf8");
+      const needsClient =
+        /\buse[A-Z]\w*\(|@defied\/prism-react|createContext|\bon[A-Z]\w*=\{/.test(source);
+      const hasDirective = /^"use client";\r?\n/.test(source);
+      expect(hasDirective, `${file.source} "use client"`).toBe(needsClient);
+    }
+  });
+
   it("keeps each framework's packages in its own target", () => {
     const own: Record<string, string[]> = {
       react: ["react", "react-dom", "@defied/prism-react"],

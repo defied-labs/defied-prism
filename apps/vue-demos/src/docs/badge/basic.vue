@@ -5,6 +5,7 @@ import { Badge } from "../../components/ui/badge";
 <template>
   <div style="display: flex; gap: 0.5rem; flex-wrap: wrap">
     <Badge>Draft</Badge>
+    <Badge status="primary">Actively maintained</Badge>
     <Badge status="info">In review</Badge>
     <Badge status="success">Paid</Badge>
     <Badge status="warning">Expiring</Badge>

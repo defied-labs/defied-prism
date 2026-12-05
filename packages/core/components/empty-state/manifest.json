@@ -3,7 +3,7 @@
     "name": "empty-state",
     "displayName": "Empty State",
     "description": "A placeholder for empty lists and searches: icon, heading, description and actions.",
-    "version": "0.1.0",
+    "since": "0.1.0",
     "manifestVersion": "1.0",
     "type": "compound",
     "status": "beta",

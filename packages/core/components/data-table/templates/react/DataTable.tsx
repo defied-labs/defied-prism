@@ -1,3 +1,5 @@
+"use client";
+
 import {
   forwardRef,
   useMemo,
@@ -130,6 +132,7 @@ function DataTableInner<Row>(
   });
   const selected = useMemo(() => new Set(selectedList), [selectedList]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: getRowId is usually an inline function; depending on it would re-sort every render (see below)
   const rows = useMemo(() => {
     const keyed = data.map((row, index) => ({ row, index, key: getRowId(row, index) }));
     if (manualSorting) return keyed;

@@ -1,3 +1,5 @@
+"use client";
+
 import { createContext, forwardRef, useContext, type HTMLAttributes } from "react";
 import { slotClass, variantData, type StyleSlots } from "@defied/prism-core";
 

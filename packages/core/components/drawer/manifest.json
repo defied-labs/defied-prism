@@ -3,7 +3,7 @@
     "name": "drawer",
     "displayName": "Drawer",
     "description": "A modal side sheet anchored to a viewport edge: focus trapped and restored, background inert, scroll locked, dismissable with Escape or an outside click.",
-    "version": "0.1.0",
+    "since": "0.1.0",
     "manifestVersion": "1.0",
     "type": "compound",
     "status": "beta",

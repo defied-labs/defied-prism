@@ -3,7 +3,7 @@
     "name": "surface",
     "displayName": "Surface",
     "description": "Themed panel with background, border, radius and elevation.",
-    "version": "0.1.0",
+    "since": "0.1.0",
     "manifestVersion": "1.0",
     "type": "primitive",
     "status": "beta",

@@ -3,7 +3,7 @@
     "name": "command-palette",
     "displayName": "Command Palette",
     "description": "A modal command palette: compound input, list, groups and items (registered through context) with filtering, keyboard navigation, an empty state and an optional global shortcut.",
-    "version": "0.1.0",
+    "since": "0.1.0",
     "manifestVersion": "1.0",
     "type": "compound",
     "status": "beta",

@@ -1,7 +1,13 @@
 // @vitest-environment jsdom
 import { rmSync } from "node:fs";
 import path from "node:path";
-import { createElement as h, type MouseEvent } from "react";
+import {
+  createElement as h,
+  createRef,
+  forwardRef,
+  type AnchorHTMLAttributes,
+  type MouseEvent,
+} from "react";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
@@ -66,5 +72,30 @@ describe("Link", () => {
     render(h(m.Link, { href: "/docs" }, "Docs"));
     await user.tab();
     expect(document.activeElement).toBe(screen.getByRole("link"));
+  });
+});
+
+describe("Link asChild + external", () => {
+  it("keeps the new-tab announcement inside an element child", () => {
+    render(h(m.Link, { asChild: true, external: true }, h("a", { href: "https://example.com" }, "Example")));
+    const link = screen.getByRole("link", { name: "Example (opens in a new tab)" });
+    expect(link.getAttribute("target")).toBe("_blank");
+    expect(link.querySelector('[data-part="external-hint"]')).not.toBeNull();
+  });
+
+  it("keeps it inside a component child (router link) and forwards the ref", () => {
+    const RouterLink = forwardRef<HTMLAnchorElement, AnchorHTMLAttributes<HTMLAnchorElement>>(
+      (props, ref) => h("a", { ...props, ref, "data-router": "" }),
+    );
+    const ref = createRef<HTMLAnchorElement>();
+    render(h(m.Link, { asChild: true, external: true, ref }, h(RouterLink, { href: "/x" }, "Docs")));
+    const link = screen.getByRole("link", { name: "Docs (opens in a new tab)" });
+    expect(link.hasAttribute("data-router")).toBe(true);
+    expect(ref.current).toBe(link);
+  });
+
+  it("adds nothing when not external", () => {
+    render(h(m.Link, { asChild: true }, h("a", { href: "/x" }, "Docs")));
+    expect(screen.getByRole("link").textContent).toBe("Docs");
   });
 });

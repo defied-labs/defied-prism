@@ -42,6 +42,8 @@ export interface InitOptions {
 const STYLESHEET_CANDIDATES = [
   "src/app/globals.css",
   "app/globals.css",
+  "src/app/index.css",
+  "app/index.css",
   "src/styles/globals.css",
   "styles/globals.css",
   "src/index.css",
@@ -136,13 +138,55 @@ export function runtimePackages(framework: PrismConfig["framework"]) {
   return ["@defied/prism-tokens", `@defied/prism-${framework}`, "@defied/prism-core"];
 }
 
-/** The project's global stylesheet: the one importing Tailwind, else a conventional path. */
-export async function findGlobalStylesheet(cwd: string): Promise<string | undefined> {
-  const existing = STYLESHEET_CANDIDATES.map((rel) => path.join(cwd, rel)).filter((file) => existsSync(file));
-  for (const file of existing) {
+/** App entry files whose stylesheet imports name the global stylesheet. */
+const ENTRY_FILES = [
+  "src/app/layout",
+  "app/layout",
+  "src/pages/_app",
+  "pages/_app",
+  "src/main",
+  "src/index",
+  "app/root",
+].flatMap((base) => [".tsx", ".jsx", ".ts", ".js"].map((ext) => `${base}${ext}`));
+
+const CSS_IMPORT = /^\s*import\s+["'](\.{1,2}\/[^"']+\.css)["'];?/gm;
+
+/** True if `file` is `root` or inside it. */
+const isInside = (root: string, file: string) => {
+  const rel = path.relative(root, file);
+  return rel !== "" && !rel.startsWith("..") && !path.isAbsolute(rel);
+};
+
+/** Existing stylesheets imported (relatively) by the app's entry files, inside the project. */
+async function entryStylesheets(cwd: string): Promise<string[]> {
+  const root = path.resolve(cwd);
+  const entries = ENTRY_FILES.map((rel) => path.join(root, rel)).filter((file) => existsSync(file));
+  const imported = await Promise.all(
+    entries.map(async (entry) => {
+      const source = await fs.readFile(entry, "utf8");
+      return [...source.matchAll(CSS_IMPORT)].map((m) => path.resolve(path.dirname(entry), m[1]!));
+    }),
+  );
+  return [...new Set(imported.flat())].filter((file) => isInside(root, file) && existsSync(file));
+}
+
+/** The first stylesheet that imports Tailwind, else the first one. */
+async function preferTailwind(files: string[]): Promise<string | undefined> {
+  for (const file of files) {
     if (TAILWIND_IMPORT.test(await fs.readFile(file, "utf8"))) return file;
   }
-  return existing[0];
+  return files[0];
+}
+
+/**
+ * The project's global stylesheet: one the app entry (Next layout/_app, Vite
+ * main) imports, else a conventional path; Tailwind-importing ones first.
+ */
+export async function findGlobalStylesheet(cwd: string): Promise<string | undefined> {
+  const imported = await preferTailwind(await entryStylesheets(cwd));
+  if (imported) return imported;
+  const existing = STYLESHEET_CANDIDATES.map((rel) => path.join(cwd, rel)).filter((file) => existsSync(file));
+  return preferTailwind(existing);
 }
 
 /**

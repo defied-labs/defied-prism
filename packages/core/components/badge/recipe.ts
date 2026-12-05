@@ -9,7 +9,18 @@ const status = (s: Status) => ({
   "--badge-fg": t(`color.${s}-fg`),
   "--badge-border": t(`color.${s}-border`),
   "--badge-solid": t(`color.${s}-solid`),
+  "--badge-solid-fg": t("color.solid-fg"),
 });
+
+// The brand color: tinted surface tokens, and its own text on solid
+// (white fails contrast on light brand colors such as teal).
+const primary = {
+  "--badge-bg": t("color.primary-subtle"),
+  "--badge-fg": t("color.primary-subtle-fg"),
+  "--badge-border": t("color.primary-border"),
+  "--badge-solid": t("color.primary"),
+  "--badge-solid-fg": t("color.primary-fg"),
+};
 
 const size = (fontSize: "xs" | "sm", paddingInline: "1-5" | "2", minHeight: string) => ({
   fontSize: t(`text.${fontSize}`),
@@ -41,6 +52,7 @@ export default defineRecipe({
   variants: {
     status: {
       neutral: status("neutral"),
+      primary,
       info: status("info"),
       success: status("success"),
       warning: status("warning"),
@@ -54,7 +66,7 @@ export default defineRecipe({
       },
       solid: {
         background: "var(--badge-solid)",
-        color: t("color.solid-fg"),
+        color: "var(--badge-solid-fg)",
         borderColor: "transparent",
       },
       outline: {

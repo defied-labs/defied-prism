@@ -1,3 +1,5 @@
+"use client";
+
 import {
   createContext,
   forwardRef,
@@ -11,7 +13,7 @@ import { tailwindSlots } from "@defied/prism-core/tailwind";
 // Filled in by `prism add` from the component's recipe.
 const slots: StyleSlots = tailwindSlots({
   "root": {
-    "base": "flex items-start gap-prism-3 py-prism-3 px-prism-4 [border-width:1px] border-solid rounded-prism-lg font-prism-sans text-prism-sm leading-prism-normal",
+    "base": "flex items-start gap-prism-3 py-prism-3 px-prism-4 border border-solid rounded-prism-lg font-prism-sans text-prism-sm leading-prism-normal",
     "variants": {
       "status": {
         "neutral": "bg-prism-neutral-bg text-prism-neutral-fg border-prism-neutral-border",
@@ -23,7 +25,7 @@ const slots: StyleSlots = tailwindSlots({
     }
   },
   "icon": {
-    "base": "inline-flex shrink-0 [width:1.25em] [height:1.25em] [margin-top:0.125em]",
+    "base": "inline-flex shrink-0 w-[1.25em] h-[1.25em] mt-[0.125em]",
     "variants": {}
   },
   "content": {

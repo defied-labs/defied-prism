@@ -41,7 +41,8 @@
     "check:registry": "tsx scripts/build-registry.ts --check",
     "build": "tsup",
     "check-types": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "registry:since": "tsx scripts/stamp-since.ts"
   },
   "files": [
     "dist",

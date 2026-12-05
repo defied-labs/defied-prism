@@ -3,7 +3,7 @@
     "name": "divider",
     "displayName": "Divider",
     "description": "Horizontal or vertical separator, semantic or decorative.",
-    "version": "0.1.0",
+    "since": "0.1.0",
     "manifestVersion": "1.0",
     "type": "primitive",
     "status": "beta",

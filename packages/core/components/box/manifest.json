@@ -3,7 +3,7 @@
     "name": "box",
     "displayName": "Box",
     "description": "Generic layout element with a typed `as` prop and token-based padding and background.",
-    "version": "0.1.0",
+    "since": "0.1.0",
     "manifestVersion": "1.0",
     "type": "primitive",
     "status": "beta",

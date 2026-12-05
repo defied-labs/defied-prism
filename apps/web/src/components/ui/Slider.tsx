@@ -1,3 +1,5 @@
+"use client";
+
 import {
   forwardRef,
   useRef,
@@ -52,11 +54,11 @@ export interface SliderProps
 // Filled in by `prism add` from the component's recipe.
 const slots: StyleSlots = tailwindSlots({
   "root": {
-    "base": "relative flex items-center justify-center box-border shrink-0 [touch-action:none] select-none cursor-pointer focus-visible:[outline:none] focus-visible:[&_[data-part=thumb]]:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[&_[data-part=thumb]]:[outline-offset:var(--prism-focus-ring-offset)] aria-disabled:opacity-(--prism-opacity-disabled) aria-disabled:cursor-not-allowed [&_[data-part=thumb]]:absolute [&_[data-part=thumb]]:box-border [&_[data-part=thumb]]:[width:var(--prism-slider-thumb)] [&_[data-part=thumb]]:[height:var(--prism-slider-thumb)] [&_[data-part=thumb]]:rounded-prism-full [&_[data-part=thumb]]:[border-width:2px] [&_[data-part=thumb]]:border-solid [&_[data-part=thumb]]:border-prism-primary [&_[data-part=thumb]]:bg-prism-bg [&_[data-part=thumb]]:shadow-prism-sm [&_[data-part=thumb]]:pointer-events-none",
+    "base": "relative flex items-center justify-center box-border shrink-0 [touch-action:none] select-none cursor-pointer focus-visible:[outline:none] focus-visible:[&_[data-part=thumb]]:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[&_[data-part=thumb]]:[outline-offset:var(--prism-focus-ring-offset)] aria-disabled:opacity-(--prism-opacity-disabled) aria-disabled:cursor-not-allowed [&_[data-part=thumb]]:absolute [&_[data-part=thumb]]:box-border [&_[data-part=thumb]]:w-(--prism-slider-thumb) [&_[data-part=thumb]]:h-(--prism-slider-thumb) [&_[data-part=thumb]]:rounded-prism-full [&_[data-part=thumb]]:border-2 [&_[data-part=thumb]]:border-solid [&_[data-part=thumb]]:border-prism-primary [&_[data-part=thumb]]:bg-prism-bg [&_[data-part=thumb]]:shadow-prism-sm [&_[data-part=thumb]]:pointer-events-none",
     "variants": {
       "orientation": {
-        "horizontal": "flex-row w-full [min-width:8rem] [height:var(--prism-slider-thumb)] [padding-block:calc((var(--prism-slider-thumb)_-_var(--prism-slider-track))_/_2)] [padding-inline:0] [&_[data-part=thumb]]:[left:calc(var(--prism-slider-fraction,_0)_*_(100%_-_var(--prism-slider-thumb)))] [&_[data-part=thumb]]:[top:0]",
-        "vertical": "flex-col [width:var(--prism-slider-thumb)] [min-width:0] [height:8rem] [padding-inline:calc((var(--prism-slider-thumb)_-_var(--prism-slider-track))_/_2)] [padding-block:0] [&_[data-part=thumb]]:[top:calc((1_-_var(--prism-slider-fraction,_0))_*_(100%_-_var(--prism-slider-thumb)))] [&_[data-part=thumb]]:[left:0]"
+        "horizontal": "flex-row w-full min-w-[8rem] h-(--prism-slider-thumb) [padding-block:calc((var(--prism-slider-thumb)_-_var(--prism-slider-track))_/_2)] [padding-inline:0] [&_[data-part=thumb]]:[left:calc(var(--prism-slider-fraction,_0)_*_(100%_-_var(--prism-slider-thumb)))] [&_[data-part=thumb]]:[top:0]",
+        "vertical": "flex-col w-(--prism-slider-thumb) [min-width:0] h-[8rem] [padding-inline:calc((var(--prism-slider-thumb)_-_var(--prism-slider-track))_/_2)] [padding-block:0] [&_[data-part=thumb]]:[top:calc((1_-_var(--prism-slider-fraction,_0))_*_(100%_-_var(--prism-slider-thumb)))] [&_[data-part=thumb]]:[left:0]"
       },
       "size": {
         "sm": "[--prism-slider-thumb:1rem] [--prism-slider-track:0.25rem]",

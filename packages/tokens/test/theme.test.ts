@@ -41,6 +41,26 @@ describe("resolveTheme", () => {
     }
   });
 
+  it("defaults match what the brand color derives (primary tint)", () => {
+    for (const theme of ["light", "dark"] as const) {
+      const derived = resolveTheme(theme, { primary: themes[theme].primary });
+      for (const key of ["primary-subtle", "primary-subtle-fg", "primary-border"] as const) {
+        expect(derived[key], `${theme} ${key}`).toBe(themes[theme][key]);
+      }
+    }
+  });
+
+  it("derives a readable primary tint from any brand color", () => {
+    for (const primary of ["#facc15", "#1e3a8a", "#ec4899"]) {
+      for (const theme of ["light", "dark"] as const) {
+        const colors = resolveTheme(theme, { primary });
+        expect(colors["primary-subtle"]).not.toBe(themes[theme]["primary-subtle"]);
+        expect(contrast(colors["primary-subtle-fg"], colors["primary-subtle"])).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(colors["primary-fg"], colors.primary)).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
   it("keeps explicit values", () => {
     const colors = resolveTheme("light", { primary: "#0d9488", "primary-hover": "#123456" });
     expect(colors["primary-hover"]).toBe("#123456");

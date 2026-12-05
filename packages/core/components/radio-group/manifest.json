@@ -3,7 +3,7 @@
     "name": "radio-group",
     "displayName": "Radio Group",
     "description": "A group of native radio buttons sharing a name, with roving arrow-key selection and Field integration.",
-    "version": "0.1.0",
+    "since": "0.1.0",
     "manifestVersion": "1.0",
     "type": "compound",
     "status": "beta",

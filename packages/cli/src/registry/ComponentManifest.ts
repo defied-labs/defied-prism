@@ -15,7 +15,11 @@ export interface ComponentMetadata {
 
   description: string;
 
-  version: string;
+  /**
+   * CLI version the component first shipped in. Stamped at release time
+   * (`pnpm version`); absent while unreleased. Drives the "New" badge.
+   */
+  since?: string;
 
   manifestVersion: typeof MANIFEST_VERSION;
 

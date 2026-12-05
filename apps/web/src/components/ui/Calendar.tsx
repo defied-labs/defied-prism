@@ -1,3 +1,5 @@
+"use client";
+
 import {
   forwardRef,
   useEffect,
@@ -98,7 +100,7 @@ const slots: StyleSlots = tailwindSlots({
     "variants": {}
   },
   "cell": {
-    "base": "relative text-center rounded-prism-md cursor-pointer [animation:prism-float-in_var(--prism-duration-slow)_var(--prism-easing-emphasized)_calc(min(var(--prism-day-index,_0),_24)_*_var(--prism-duration-fast)_/_12)_both] not-aria-disabled:hover:bg-prism-ghost-hover focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:var(--prism-focus-ring-offset)] aria-selected:bg-prism-primary aria-selected:text-prism-primary-fg aria-disabled:opacity-(--prism-opacity-disabled) aria-disabled:cursor-not-allowed aria-disabled:[text-decoration:line-through] [&_[data-part=today]]:absolute [&_[data-part=today]]:[inset-inline:0] [&_[data-part=today]]:[bottom:2px] [&_[data-part=today]]:[margin-inline:auto] [&_[data-part=today]]:[width:4px] [&_[data-part=today]]:[height:4px] [&_[data-part=today]]:rounded-prism-full [&_[data-part=today]]:[background:currentColor]",
+    "base": "relative text-center rounded-prism-md cursor-pointer [animation:prism-float-in_var(--prism-duration-slow)_var(--prism-easing-emphasized)_calc(min(var(--prism-day-index,_0),_24)_*_var(--prism-duration-fast)_/_12)_both] not-aria-disabled:hover:bg-prism-ghost-hover focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:var(--prism-focus-ring-offset)] aria-selected:bg-prism-primary aria-selected:text-prism-primary-fg aria-disabled:opacity-(--prism-opacity-disabled) aria-disabled:cursor-not-allowed aria-disabled:[text-decoration:line-through] [&_[data-part=today]]:absolute [&_[data-part=today]]:[inset-inline:0] [&_[data-part=today]]:bottom-[2px] [&_[data-part=today]]:[margin-inline:auto] [&_[data-part=today]]:w-[4px] [&_[data-part=today]]:h-[4px] [&_[data-part=today]]:rounded-prism-full [&_[data-part=today]]:[background:currentColor]",
     "variants": {
       "size": {
         "sm": "w-(--prism-control-sm) h-(--prism-control-sm) text-prism-xs",
@@ -220,6 +222,7 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(
     const navClass = slotClass(slots, "navButton", variants);
 
     return (
+      // biome-ignore lint/a11y/useSemanticElements: groups the calendar widget (heading, nav, grid); <fieldset> is for form-control groups
       <div
         {...props}
         ref={ref}
@@ -267,6 +270,7 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(
         </div>
         <table
           ref={gridRef}
+          // biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: APG date picker grid: a table with role="grid", keyboard handled on the grid
           role="grid"
           aria-labelledby={headingId}
           data-slot="calendar-grid"
@@ -298,16 +302,22 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(
                 : undefined
             }
           >
-            {weeks.map((week) => (
-              <tr key={toISO(week[0]!)}>
+            {weeks.map((week, row) => (
+              <tr key={week[0] ? toISO(week[0]) : row}>
                 {week.map((date) => {
                   const iso = toISO(date);
-                  if (!isSameMonth(date, month)) return <td key={iso} role="gridcell" />;
+                  if (!isSameMonth(date, month)) {
+                    // biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: APG grid: outside-month placeholder cells keep the grid rectangular
+                    // biome-ignore lint/a11y/useFocusableInteractive: placeholder cells are deliberately not focusable (no date to pick)
+                    return <td key={iso} role="gridcell" />;
+                  }
                   const isToday = isSameDay(date, now);
                   const unavailable = isUnavailable(date, constraints);
                   return (
+                    // biome-ignore lint/a11y/useKeyWithClickEvents: the grid's onKeyDown handles arrows/Enter/Space for the focused cell
                     <td
                       key={iso}
+                      // biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: APG date picker grid: day cells are gridcells with a roving tabindex
                       role="gridcell"
                       tabIndex={!disabled && isSameDay(date, focused) ? 0 : -1}
                       aria-label={formatFullDate(date, locale)}

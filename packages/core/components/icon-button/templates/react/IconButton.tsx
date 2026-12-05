@@ -1,3 +1,5 @@
+"use client";
+
 import { forwardRef, type ButtonHTMLAttributes, type MouseEvent } from "react";
 import { slotClass, variantData, type StyleSlots } from "@defied/prism-core";
 

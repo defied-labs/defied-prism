@@ -1,3 +1,5 @@
+"use client";
+
 import {
   createContext,
   forwardRef,
@@ -39,10 +41,10 @@ const slots: StyleSlots = tailwindSlots({
     "base": "fixed z-(--prism-z-modal) box-border overflow-y-auto flex flex-col gap-prism-4 p-prism-6 border-solid border-prism-border bg-prism-bg text-prism-fg shadow-prism-lg font-prism-sans [animation:prism-slide-in_var(--prism-duration-normal)_var(--prism-easing-emphasized)] data-[state=closed]:[animation:prism-slide-out_var(--prism-duration-fast)_var(--prism-easing-exit)_forwards] data-[state=closed]:pointer-events-none focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:calc(-1_*_var(--prism-focus-ring-width))]",
     "variants": {
       "side": {
-        "left": "[--prism-slide-x:-100%] [inset:0_auto_0_0] [width:var(--prism-drawer-size)] [max-width:100vw] [border-width:0_1px_0_0]",
-        "right": "[--prism-slide-x:100%] [inset:0_0_0_auto] [width:var(--prism-drawer-size)] [max-width:100vw] [border-width:0_0_0_1px]",
-        "top": "[--prism-slide-y:-100%] [inset:0_0_auto_0] [height:var(--prism-drawer-size)] [max-height:100dvh] [border-width:0_0_1px_0]",
-        "bottom": "[--prism-slide-y:100%] [inset:auto_0_0_0] [height:var(--prism-drawer-size)] [max-height:100dvh] [border-width:1px_0_0_0]"
+        "left": "[--prism-slide-x:-100%] [inset:0_auto_0_0] w-(--prism-drawer-size) max-w-[100vw] [border-width:0_1px_0_0]",
+        "right": "[--prism-slide-x:100%] [inset:0_0_0_auto] w-(--prism-drawer-size) max-w-[100vw] [border-width:0_0_0_1px]",
+        "top": "[--prism-slide-y:-100%] [inset:0_0_auto_0] h-(--prism-drawer-size) max-h-[100dvh] [border-width:0_0_1px_0]",
+        "bottom": "[--prism-slide-y:100%] [inset:auto_0_0_0] h-(--prism-drawer-size) max-h-[100dvh] [border-width:1px_0_0_0]"
       },
       "size": {
         "sm": "[--prism-drawer-size:20rem]",

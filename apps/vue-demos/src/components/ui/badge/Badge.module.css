@@ -25,6 +25,15 @@
   --badge-fg: var(--prism-color-neutral-fg);
   --badge-border: var(--prism-color-neutral-border);
   --badge-solid: var(--prism-color-neutral-solid);
+  --badge-solid-fg: var(--prism-color-solid-fg);
+}
+
+.root[data-status="primary"] {
+  --badge-bg: var(--prism-color-primary-subtle);
+  --badge-fg: var(--prism-color-primary-subtle-fg);
+  --badge-border: var(--prism-color-primary-border);
+  --badge-solid: var(--prism-color-primary);
+  --badge-solid-fg: var(--prism-color-primary-fg);
 }
 
 .root[data-status="info"] {
@@ -32,6 +41,7 @@
   --badge-fg: var(--prism-color-info-fg);
   --badge-border: var(--prism-color-info-border);
   --badge-solid: var(--prism-color-info-solid);
+  --badge-solid-fg: var(--prism-color-solid-fg);
 }
 
 .root[data-status="success"] {
@@ -39,6 +49,7 @@
   --badge-fg: var(--prism-color-success-fg);
   --badge-border: var(--prism-color-success-border);
   --badge-solid: var(--prism-color-success-solid);
+  --badge-solid-fg: var(--prism-color-solid-fg);
 }
 
 .root[data-status="warning"] {
@@ -46,6 +57,7 @@
   --badge-fg: var(--prism-color-warning-fg);
   --badge-border: var(--prism-color-warning-border);
   --badge-solid: var(--prism-color-warning-solid);
+  --badge-solid-fg: var(--prism-color-solid-fg);
 }
 
 .root[data-status="danger"] {
@@ -53,6 +65,7 @@
   --badge-fg: var(--prism-color-danger-fg);
   --badge-border: var(--prism-color-danger-border);
   --badge-solid: var(--prism-color-danger-solid);
+  --badge-solid-fg: var(--prism-color-solid-fg);
 }
 
 .root[data-variant="subtle"] {
@@ -63,7 +76,7 @@
 
 .root[data-variant="solid"] {
   background: var(--badge-solid);
-  color: var(--prism-color-solid-fg);
+  color: var(--badge-solid-fg);
   border-color: transparent;
 }
 

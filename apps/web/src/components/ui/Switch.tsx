@@ -1,3 +1,5 @@
+"use client";
+
 import {
   forwardRef,
   type ButtonHTMLAttributes,
@@ -26,7 +28,7 @@ export interface SwitchProps
 // Filled in by `prism add` from the component's recipe.
 const slots: StyleSlots = tailwindSlots({
   "root": {
-    "base": "inline-flex items-center gap-prism-2 p-0 [border-width:0] rounded-prism-full bg-transparent text-prism-fg font-prism-sans leading-prism-tight cursor-pointer [--prism-switch-on:0] [&:is(:checked,[aria-checked=true])]:[--prism-switch-on:1] focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:var(--prism-focus-ring-offset)] disabled:opacity-(--prism-opacity-disabled) disabled:cursor-not-allowed",
+    "base": "inline-flex items-center gap-prism-2 p-0 border-0 rounded-prism-full bg-transparent text-prism-fg font-prism-sans leading-prism-tight cursor-pointer [--prism-switch-on:0] [&:is(:checked,[aria-checked=true])]:[--prism-switch-on:1] focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:var(--prism-focus-ring-offset)] disabled:opacity-(--prism-opacity-disabled) disabled:cursor-not-allowed",
     "variants": {
       "size": {
         "sm": "text-prism-sm",
@@ -35,11 +37,11 @@ const slots: StyleSlots = tailwindSlots({
     }
   },
   "track": {
-    "base": "relative inline-flex items-center shrink-0 box-border [padding:2px] rounded-prism-full [background:color-mix(in_srgb,_var(--prism-color-primary)_calc(var(--prism-switch-on,_0)_*_100%),_var(--prism-color-border-strong))] [transition:background-color_var(--prism-duration-fast)_var(--prism-easing-standard)]",
+    "base": "relative inline-flex items-center shrink-0 box-border p-[2px] rounded-prism-full [background:color-mix(in_srgb,_var(--prism-color-primary)_calc(var(--prism-switch-on,_0)_*_100%),_var(--prism-color-border-strong))] [transition:background-color_var(--prism-duration-fast)_var(--prism-easing-standard)]",
     "variants": {
       "size": {
-        "sm": "[width:2rem] [height:1.125rem]",
-        "md": "[width:2.75rem] [height:1.5rem]"
+        "sm": "w-[2rem] h-[1.125rem]",
+        "md": "w-[2.75rem] h-[1.5rem]"
       }
     }
   },
@@ -47,8 +49,8 @@ const slots: StyleSlots = tailwindSlots({
     "base": "block rounded-prism-full bg-prism-bg shadow-prism-sm [transform:translateX(calc(var(--prism-switch-on,_0)_*_var(--prism-switch-travel)))] [transition:transform_var(--prism-duration-fast)_var(--prism-easing-standard)]",
     "variants": {
       "size": {
-        "sm": "[width:0.875rem] [height:0.875rem] [--prism-switch-travel:0.875rem]",
-        "md": "[width:1.25rem] [height:1.25rem] [--prism-switch-travel:1.25rem]"
+        "sm": "w-[0.875rem] h-[0.875rem] [--prism-switch-travel:0.875rem]",
+        "md": "w-[1.25rem] h-[1.25rem] [--prism-switch-travel:1.25rem]"
       }
     }
   }

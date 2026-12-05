@@ -3,7 +3,7 @@
     "name": "heading",
     "displayName": "Heading",
     "description": "Section heading: `level` sets the h1-h6 element, `size` its look.",
-    "version": "0.1.0",
+    "since": "0.1.0",
     "manifestVersion": "1.0",
     "type": "primitive",
     "status": "beta",

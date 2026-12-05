@@ -10,6 +10,7 @@ export const TEXT_PAIRS: [ColorToken, ColorToken][] = [
   ["primary-fg", "primary"],
   ["primary-fg", "primary-hover"],
   ["primary-fg", "primary-active"],
+  ["primary-subtle-fg", "primary-subtle"],
   ["secondary-fg", "secondary"],
   ["secondary-fg", "secondary-hover"],
   ["secondary-fg", "secondary-active"],
@@ -76,6 +77,18 @@ function onColor(background: string): string {
 
 const ACTIONS = ["primary", "secondary", "destructive"] as const;
 
+/** Tinted brand surface: subtle background, border and AA text on it. */
+function primaryTint(colors: ThemeColors, given: (key: ColorToken) => boolean): ThemeOverrides {
+  const subtle = given("primary-subtle") ? colors["primary-subtle"] : mix(colors.primary, colors.bg, 0.88);
+  return {
+    "primary-subtle": subtle,
+    "primary-border": given("primary-border") ? colors["primary-border"] : mix(colors.primary, colors.bg, 0.6),
+    "primary-subtle-fg": given("primary-subtle-fg")
+      ? colors["primary-subtle-fg"]
+      : ensureContrast(colors.primary, subtle, 4.5),
+  };
+}
+
 /**
  * A full theme from Prism's defaults plus your overrides. Set only the
  * brand color and the rest follows: hover/active shades, readable text on
@@ -107,6 +120,7 @@ export function resolveTheme(theme: ThemeName, overrides: ThemeOverrides = {}): 
     // Hover always moves visibly, away from the page background
     const away = contrast("#ffffff", bg) > contrast("#000000", bg) ? "#ffffff" : "#000000";
     if (!given("link-hover")) colors["link-hover"] = ensureContrast(mix(colors.link, away, 0.25), bg, 4.5);
+    Object.assign(colors, primaryTint(colors, given));
   }
   return colors;
 }

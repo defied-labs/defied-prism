@@ -5,7 +5,7 @@ import { slotClass, variantData, type StyleSlots } from "@defied/prism-core";
 const slots: StyleSlots = {{STYLE_SLOTS}};
 
 export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
-  status?: "neutral" | "info" | "success" | "warning" | "danger";
+  status?: "neutral" | "primary" | "info" | "success" | "warning" | "danger";
   variant?: "subtle" | "solid" | "outline";
   size?: "sm" | "md";
 }

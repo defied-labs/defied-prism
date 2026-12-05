@@ -1,13 +1,22 @@
+"use client";
+
 import {
+  Children,
+  cloneElement,
   forwardRef,
+  isValidElement,
   useEffect,
   type ButtonHTMLAttributes,
+  type FocusEvent,
   type HTMLAttributes,
   type KeyboardEvent,
   type MouseEvent,
   type PointerEvent,
+  type ReactElement,
+  type ReactNode,
+  type Ref,
 } from "react";
-import { useMachine } from "@defied/prism-react";
+import { Slot, useMachine } from "@defied/prism-react";
 import {
   buttonMachineDefinition,
   ButtonEvents,
@@ -20,12 +29,27 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   fullWidth?: boolean;
   /** Shows a spinner and ignores activation while staying focusable. */
   loading?: boolean;
+  /**
+   * Merge onto the single child instead of rendering a `<button>`, e.g. a
+   * link that looks like a button: `<Button asChild><a href="/docs">Docs</a></Button>`.
+   * `disabled` and `loading` become `aria-disabled` and block activation.
+   */
+  asChild?: boolean;
 }
 
 // Filled in by `prism add` from the component's recipe.
 const slots: StyleSlots = {{STYLE_SLOTS}};
 
 const isPressKey = (key: string) => key === " " || key === "Enter";
+// Space doesn't activate links: only Enter shows the pressed state
+const isLinkPressKey = (key: string) => key === "Enter";
+
+/** The single child with `before` prepended to its own children. */
+function withLeading(child: ReactNode, before: ReactNode): ReactElement | null {
+  const only = Children.only(child);
+  if (!isValidElement<{ children?: ReactNode }>(only)) return null;
+  return before ? cloneElement(only, undefined, before, only.props.children) : only;
+}
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   (
@@ -35,6 +59,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       fullWidth = false,
       loading = false,
       disabled = false,
+      asChild = false,
       type = "button",
       className,
       children,
@@ -63,64 +88,73 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     const inert = disabled || loading;
     const state = disabled ? "disabled" : loading ? "loading" : status;
 
+    const pressKey = asChild ? isLinkPressKey : isPressKey;
+    const spinner = loading && <span data-part="spinner" aria-hidden="true" />;
+    const shared = {
+      ...props,
+      // Loading stays focusable (aria-disabled) so focus isn't lost mid-action
+      "aria-disabled": (asChild ? inert : loading) || undefined,
+      "aria-busy": loading || undefined,
+      // A component composing this one (e.g. a dialog trigger) may name the
+      // slot and own the state attribute
+      "data-state": (props as { "data-state"?: string })["data-state"] ?? state,
+      "data-slot": (props as { "data-slot"?: string })["data-slot"] ?? "button",
+      ...variantData(variants),
+      className: slotClass(slots, "root", variants, className),
+      onClick: (event: MouseEvent<HTMLButtonElement>) => {
+        if (inert) {
+          event.preventDefault();
+          return;
+        }
+        onClick?.(event);
+      },
+      onPointerDown: (event: PointerEvent<HTMLButtonElement>) => {
+        if (!inert && event.button === 0) {
+          // Capture so the release is seen even if the pointer leaves the button
+          event.currentTarget.setPointerCapture?.(event.pointerId);
+          send(ButtonEvents.press());
+        }
+        onPointerDown?.(event);
+      },
+      onPointerUp: (event: PointerEvent<HTMLButtonElement>) => {
+        send(ButtonEvents.release());
+        onPointerUp?.(event);
+      },
+      onPointerCancel: (event: PointerEvent<HTMLButtonElement>) => {
+        send(ButtonEvents.release());
+        onPointerCancel?.(event);
+      },
+      onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => {
+        if (!inert && !event.repeat && pressKey(event.key)) send(ButtonEvents.press());
+        onKeyDown?.(event);
+      },
+      onKeyUp: (event: KeyboardEvent<HTMLButtonElement>) => {
+        if (pressKey(event.key)) send(ButtonEvents.release());
+        onKeyUp?.(event);
+      },
+      onFocus: (event: FocusEvent<HTMLButtonElement>) => {
+        send(ButtonEvents.focus());
+        onFocus?.(event);
+      },
+      onBlur: (event: FocusEvent<HTMLButtonElement>) => {
+        send(ButtonEvents.blur());
+        onBlur?.(event);
+      },
+    };
+
+    if (asChild) {
+      const child = withLeading(children, spinner);
+      if (!child) return null;
+      // No `type`/`disabled`: links don't support them; aria-disabled does the job
+      return (
+        <Slot {...(shared as HTMLAttributes<HTMLElement>)} ref={ref as Ref<HTMLElement>}>
+          {child}
+        </Slot>
+      );
+    }
     return (
-      <button
-        {...props}
-        ref={ref}
-        type={type}
-        // Loading stays focusable (aria-disabled) so focus isn't lost mid-action
-        disabled={disabled}
-        aria-disabled={loading || undefined}
-        aria-busy={loading || undefined}
-        // A component composing this one (e.g. a dialog trigger) may name the
-        // slot and own the state attribute
-        data-state={(props as { "data-state"?: string })["data-state"] ?? state}
-        data-slot={(props as { "data-slot"?: string })["data-slot"] ?? "button"}
-        {...variantData(variants)}
-        className={slotClass(slots, "root", variants, className)}
-        onClick={(event: MouseEvent<HTMLButtonElement>) => {
-          if (inert) {
-            event.preventDefault();
-            return;
-          }
-          onClick?.(event);
-        }}
-        onPointerDown={(event: PointerEvent<HTMLButtonElement>) => {
-          if (!inert && event.button === 0) {
-            // Capture so the release is seen even if the pointer leaves the button
-            event.currentTarget.setPointerCapture?.(event.pointerId);
-            send(ButtonEvents.press());
-          }
-          onPointerDown?.(event);
-        }}
-        onPointerUp={(event: PointerEvent<HTMLButtonElement>) => {
-          send(ButtonEvents.release());
-          onPointerUp?.(event);
-        }}
-        onPointerCancel={(event: PointerEvent<HTMLButtonElement>) => {
-          send(ButtonEvents.release());
-          onPointerCancel?.(event);
-        }}
-        onKeyDown={(event: KeyboardEvent<HTMLButtonElement>) => {
-          if (!inert && !event.repeat && isPressKey(event.key)) {
-            send(ButtonEvents.press());
-          }
-          onKeyDown?.(event);
-        }}
-        onKeyUp={(event: KeyboardEvent<HTMLButtonElement>) => {
-          if (isPressKey(event.key)) send(ButtonEvents.release());
-          onKeyUp?.(event);
-        }}
-        onFocus={(event) => {
-          send(ButtonEvents.focus());
-          onFocus?.(event);
-        }}
-        onBlur={(event) => {
-          send(ButtonEvents.blur());
-          onBlur?.(event);
-        }}
-      >
-        {loading && <span data-part="spinner" aria-hidden="true" />}
+      <button {...shared} ref={ref} type={type} disabled={disabled}>
+        {spinner}
         {children}
       </button>
     );

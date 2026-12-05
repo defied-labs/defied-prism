@@ -3,7 +3,7 @@
     "name": "inline",
     "displayName": "Inline",
     "description": "Horizontal, wrapping flex layout with token-based gap, alignment and justification.",
-    "version": "0.1.0",
+    "since": "0.1.0",
     "manifestVersion": "1.0",
     "type": "primitive",
     "status": "beta",

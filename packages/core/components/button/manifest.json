@@ -2,8 +2,8 @@
   "metadata": {
     "name": "button",
     "displayName": "Button",
-    "description": "A versatile button component with state-driven interactions",
-    "version": "0.1.0",
+    "description": "A versatile button component with state-driven interactions, and asChild to style a link as a button.",
+    "since": "0.1.0",
     "manifestVersion": "1.0",
     "type": "primitive",
     "status": "stable",

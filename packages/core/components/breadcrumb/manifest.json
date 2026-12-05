@@ -3,7 +3,7 @@
     "name": "breadcrumb",
     "displayName": "Breadcrumb",
     "description": "A breadcrumb trail: a labelled nav landmark with an ordered list, decorative separators, the current page marked, and optional collapsing of middle items.",
-    "version": "0.1.0",
+    "since": "0.1.0",
     "manifestVersion": "1.0",
     "type": "compound",
     "status": "beta",

@@ -3,7 +3,7 @@
     "name": "tabs",
     "displayName": "Tabs",
     "description": "Tabbed panels with roving focus, automatic or manual activation, and horizontal or vertical orientation.",
-    "version": "0.1.0",
+    "since": "0.1.0",
     "manifestVersion": "1.0",
     "type": "compound",
     "status": "beta",

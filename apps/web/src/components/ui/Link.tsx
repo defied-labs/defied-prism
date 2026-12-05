@@ -1,4 +1,13 @@
-import { forwardRef, type AnchorHTMLAttributes, type ReactElement } from "react";
+"use client";
+
+import {
+  Children,
+  cloneElement,
+  forwardRef,
+  isValidElement,
+  type AnchorHTMLAttributes,
+  type ReactNode,
+} from "react";
 import { Slot } from "@defied/prism-react";
 import { slotClass, variantData, type StyleSlots } from "@defied/prism-core";
 import { tailwindSlots } from "@defied/prism-core/tailwind";
@@ -17,7 +26,7 @@ export interface LinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
 // Filled in by `prism add` from the component's recipe.
 const slots: StyleSlots = tailwindSlots({
   "root": {
-    "base": "rounded-prism-sm [text-underline-offset:0.2em] cursor-pointer [transition:color_var(--prism-duration-fast)_var(--prism-easing-standard)] focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:var(--prism-focus-ring-offset)] [&_[data-part=external-hint]]:absolute [&_[data-part=external-hint]]:[width:1px] [&_[data-part=external-hint]]:[height:1px] [&_[data-part=external-hint]]:p-0 [&_[data-part=external-hint]]:[margin:-1px] [&_[data-part=external-hint]]:overflow-hidden [&_[data-part=external-hint]]:[clip-path:inset(50%)] [&_[data-part=external-hint]]:whitespace-nowrap [&_[data-part=external-hint]]:[border-width:0]",
+    "base": "rounded-prism-sm [text-underline-offset:0.2em] cursor-pointer [transition:color_var(--prism-duration-fast)_var(--prism-easing-standard)] focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:var(--prism-focus-ring-offset)] [&_[data-part=external-hint]]:absolute [&_[data-part=external-hint]]:w-[1px] [&_[data-part=external-hint]]:h-[1px] [&_[data-part=external-hint]]:p-0 [&_[data-part=external-hint]]:m-[-1px] [&_[data-part=external-hint]]:overflow-hidden [&_[data-part=external-hint]]:[clip-path:inset(50%)] [&_[data-part=external-hint]]:whitespace-nowrap [&_[data-part=external-hint]]:border-0",
     "variants": {
       "tone": {
         "primary": "text-prism-link not-aria-disabled:hover:text-prism-link-hover",
@@ -32,6 +41,13 @@ const slots: StyleSlots = tailwindSlots({
     }
   }
 });
+
+/** The single child with `after` appended to its own children. */
+function withTrailing(child: ReactNode, after: ReactNode) {
+  const only = Children.only(child);
+  if (!isValidElement<{ children?: ReactNode }>(only)) return null;
+  return after ? cloneElement(only, undefined, only.props.children, " ", after) : only;
+}
 
 export const Link = forwardRef<HTMLAnchorElement, LinkProps>(
   (
@@ -66,9 +82,12 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(
     );
 
     if (asChild) {
+      // The hint goes inside the child so it stays part of the link's name
+      const child = withTrailing(children, hint);
+      if (!child) return null;
       return (
         <Slot {...props} {...own} ref={ref}>
-          {children as ReactElement}
+          {child}
         </Slot>
       );
     }
