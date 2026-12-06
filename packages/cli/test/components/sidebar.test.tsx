@@ -7,6 +7,7 @@ import userEvent from "@testing-library/user-event";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { generatedRoot, loadGenerated } from "../support/generated";
+import { lazyElement } from "../support/lazy";
 
 const NAMESPACE = "sidebar";
 let m: Record<string, any>;
@@ -223,6 +224,21 @@ describe("Sidebar", () => {
     expect(anchor.querySelector('[data-part="label"]')!.textContent).toBe("Router");
     expect(anchor.querySelector('[data-part="badge"]')!.textContent).toBe("2");
     expect(document.getElementById(anchor.getAttribute("aria-describedby")!)!.textContent).toBe("Router");
+  });
+
+  it("accepts a lazy asChild link from a server component: one link, not a link inside a link", () => {
+    const { node } = lazyElement(h("a", { href: "#router", "data-router": "" }, "Router"));
+    render(
+      h(
+        m.SidebarLayout,
+        {},
+        h(m.Sidebar, {}, h(m.SidebarContent, {}, h(m.SidebarMenu, {}, h(m.SidebarItem, {}, h(m.SidebarLink, { asChild: true }, node))))),
+      ),
+    );
+    const anchor = screen.getByRole("link", { name: "Router", hidden: true });
+    expect(anchor.hasAttribute("data-router")).toBe(true);
+    expect(anchor.getAttribute("data-slot")).toBe("sidebar-link");
+    expect(anchor.querySelector('[data-part="label"]')!.textContent).toBe("Router");
   });
 
   it("discloses a submenu with Enter and Space; content unmounts while closed", async () => {

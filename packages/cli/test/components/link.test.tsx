@@ -7,12 +7,14 @@ import {
   forwardRef,
   type AnchorHTMLAttributes,
   type MouseEvent,
+  Suspense,
 } from "react";
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 
 import { generatedRoot, loadGenerated } from "../support/generated";
+import { lazyElement } from "../support/lazy";
 
 const NAMESPACE = "link";
 let m: Record<string, any>;
@@ -92,6 +94,26 @@ describe("Link asChild + external", () => {
     const link = screen.getByRole("link", { name: "Docs (opens in a new tab)" });
     expect(link.hasAttribute("data-router")).toBe(true);
     expect(ref.current).toBe(link);
+  });
+
+  it("accepts a lazy child from a server component (resolved)", () => {
+    const { node } = lazyElement(h("a", { href: "/x" }, "Docs"));
+    render(h(m.Link, { asChild: true, external: true }, node));
+    const link = screen.getByRole("link", { name: "Docs (opens in a new tab)" });
+    expect(link.getAttribute("data-slot")).toBe("link");
+    expect(link.getAttribute("target")).toBe("_blank");
+  });
+
+  it("accepts a lazy child from a server component (still loading: suspends)", async () => {
+    const { node, resolve } = lazyElement(h("a", { href: "/x" }, "Docs"), true);
+    // Rendered inside an async act so React can retry once the chunk resolves
+    await act(async () => {
+      render(h(Suspense, { fallback: h("p", {}, "loading") }, h(m.Link, { asChild: true }, node)));
+    });
+    expect(screen.getByText("loading")).toBeTruthy();
+    resolve();
+    await act(async () => {});
+    expect((await screen.findByRole("link", { name: "Docs" })).getAttribute("data-slot")).toBe("link");
   });
 
   it("adds nothing when not external", () => {

@@ -98,6 +98,8 @@ export default defineRecipe({
     _open: {
       position: "fixed",
       inset: "var(--prism-sidebar-inset)",
+      // Undo the sticky column's flex-start: it shrinks a fixed box to its content
+      alignSelf: "stretch",
       zIndex: t("z.modal"),
       width: `min(${width}, 85vw)`,
       height: "auto",
@@ -109,6 +111,7 @@ export default defineRecipe({
     _closed: {
       position: "fixed",
       inset: "var(--prism-sidebar-inset)",
+      alignSelf: "stretch",
       zIndex: t("z.modal"),
       width: `min(${width}, 85vw)`,
       height: "auto",

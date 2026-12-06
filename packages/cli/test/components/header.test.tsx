@@ -7,6 +7,7 @@ import userEvent from "@testing-library/user-event";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { generatedRoot, loadGenerated } from "../support/generated";
+import { lazyElement } from "../support/lazy";
 
 const NAMESPACE = "header";
 let m: Record<string, any>;
@@ -288,6 +289,33 @@ describe("Header", () => {
       expect(toggle.getAttribute("aria-expanded")).toBe("false");
       expect(onOpenChange).toHaveBeenLastCalledWith(false);
     });
+  });
+
+  it("accepts lazy asChild children from a server component (brand and link)", () => {
+    const brand = lazyElement(h("a", { href: "/", "data-router": "" }, "Home"));
+    const item = lazyElement(h("a", { href: "/prism", "data-router": "" }, "Prism"));
+    render(
+      h(
+        m.Header,
+        {},
+        h(m.HeaderBrand, { asChild: true }, brand.node),
+        h(
+          m.HeaderNav,
+          { defaultValue: "p" },
+          h(
+            m.HeaderMenu,
+            { value: "p" },
+            h(m.HeaderMenuTrigger, {}, "Products"),
+            h(m.HeaderMenuContent, {}, h(m.HeaderLink, { asChild: true, description: "Pick your stack." }, item.node)),
+          ),
+        ),
+      ),
+    );
+    expect(screen.getByRole("link", { name: "Home" }).getAttribute("data-slot")).toBe("header-brand");
+    const prism = link("Prism")!;
+    expect(prism.hasAttribute("data-router")).toBe(true);
+    expect(prism.getAttribute("data-slot")).toBe("header-link");
+    expect(prism.querySelector('[data-part="description"]')!.textContent).toBe("Pick your stack.");
   });
 
   it("renders the consumer's link with asChild, keeping title and description", async () => {

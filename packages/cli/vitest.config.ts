@@ -1,9 +1,12 @@
 import vue from "@vitejs/plugin-vue";
 import { defineConfig } from "vitest/config";
 
+import { runtimeVersionsDefine } from "./runtime-versions.config";
+
 export default defineConfig({
   // Compiles generated Vue SFCs for the Vue contract tests
   plugins: [vue()],
+  define: runtimeVersionsDefine(),
   resolve: {
     dedupe: ["react", "react-dom", "vue"],
   },

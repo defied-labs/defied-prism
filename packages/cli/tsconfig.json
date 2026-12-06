@@ -4,6 +4,6 @@
     "lib": ["ESNext", "DOM"],
     "jsx": "react-jsx"
   },
-  "include": ["src", "test", "vitest.config.ts"],
+  "include": ["src", "test", "vitest.config.ts", "runtime-versions.config.ts"],
   "exclude": ["test/.generated"]
 }

@@ -21,7 +21,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
-import { Slot, useCollapse, useComposedRefs, useControllableState } from "@defied/prism-react";
+import { resolveSlotChild, Slot, useCollapse, useComposedRefs, useControllableState } from "@defied/prism-react";
 import { lockScroll, onDismiss, slotClass, trapFocus, variantData, type StyleSlots } from "@defied/prism-core";
 import { IconButton, type IconButtonProps } from "./IconButton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./Tooltip";
@@ -30,7 +30,7 @@ import { tailwindSlots } from "@defied/prism-core/tailwind";
 // Filled in by `prism add` from the component's recipe.
 const slots: StyleSlots = tailwindSlots({
   "root": {
-    "base": "box-border sticky [top:0] [align-self:flex-start] flex flex-col shrink-0 [width:var(--prism-sidebar-width,_16rem)] h-[100dvh] z-(--prism-z-sticky) overflow-hidden border-solid border-prism-border bg-prism-bg-subtle text-prism-fg font-prism-sans leading-prism-normal [visibility:visible] [transform:none] [transition:width_var(--prism-duration-normal)_var(--prism-easing-emphasized),_transform_var(--prism-duration-normal)_var(--prism-easing-emphasized),_visibility_0s_linear_var(--prism-sidebar-hide-delay,_0s)] data-[state=open]:fixed data-[state=open]:inset-(--prism-sidebar-inset) data-[state=open]:z-(--prism-z-modal) data-[state=open]:[width:min(var(--prism-sidebar-width,_16rem),_85vw)] data-[state=open]:[height:auto] data-[state=open]:[transform:none] data-[state=open]:[visibility:visible] data-[state=open]:shadow-prism-lg data-[state=closed]:fixed data-[state=closed]:inset-(--prism-sidebar-inset) data-[state=closed]:z-(--prism-z-modal) data-[state=closed]:[width:min(var(--prism-sidebar-width,_16rem),_85vw)] data-[state=closed]:[height:auto] data-[state=closed]:[transform:translateX(var(--prism-sidebar-offscreen))] data-[state=closed]:[visibility:hidden] data-[state=closed]:[--prism-sidebar-hide-delay:var(--prism-duration-normal)]",
+    "base": "box-border sticky [top:0] [align-self:flex-start] flex flex-col shrink-0 [width:var(--prism-sidebar-width,_16rem)] h-[100dvh] z-(--prism-z-sticky) overflow-hidden border-solid border-prism-border bg-prism-bg-subtle text-prism-fg font-prism-sans leading-prism-normal [visibility:visible] [transform:none] [transition:width_var(--prism-duration-normal)_var(--prism-easing-emphasized),_transform_var(--prism-duration-normal)_var(--prism-easing-emphasized),_visibility_0s_linear_var(--prism-sidebar-hide-delay,_0s)] data-[state=open]:fixed data-[state=open]:inset-(--prism-sidebar-inset) data-[state=open]:[align-self:stretch] data-[state=open]:z-(--prism-z-modal) data-[state=open]:[width:min(var(--prism-sidebar-width,_16rem),_85vw)] data-[state=open]:[height:auto] data-[state=open]:[transform:none] data-[state=open]:[visibility:visible] data-[state=open]:shadow-prism-lg data-[state=closed]:fixed data-[state=closed]:inset-(--prism-sidebar-inset) data-[state=closed]:[align-self:stretch] data-[state=closed]:z-(--prism-z-modal) data-[state=closed]:[width:min(var(--prism-sidebar-width,_16rem),_85vw)] data-[state=closed]:[height:auto] data-[state=closed]:[transform:translateX(var(--prism-sidebar-offscreen))] data-[state=closed]:[visibility:hidden] data-[state=closed]:[--prism-sidebar-hide-delay:var(--prism-duration-normal)]",
     "variants": {
       "side": {
         "left": "[order:0] [border-width:0_1px_0_0] [--prism-sidebar-inset:0_auto_0_0] [--prism-sidebar-offscreen:-100%]",
@@ -543,8 +543,9 @@ export const SidebarLink = forwardRef<HTMLAnchorElement, SidebarLinkProps>(
       },
     };
     const end = badge != null ? <span data-part="badge">{badge}</span> : null;
-    if (asChild && isValidElement(children)) {
-      const child = children as ReactElement<{ children?: ReactNode }>;
+    const slotted = asChild ? resolveSlotChild(children) : null;
+    if (isValidElement(slotted)) {
+      const child = slotted as ReactElement<{ children?: ReactNode }>;
       const label = child.props.children;
       return railTooltip(
         panel,

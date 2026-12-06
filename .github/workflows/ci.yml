@@ -93,6 +93,15 @@ jobs:
       - name: Verify packed packages
         run: node scripts/verify-packs.mjs
 
+      # Versions the pending changesets would release, then checks every
+      # import/token a package or CLI template needs exists in the versions
+      # npm users would get. Throwaway: this job never commits.
+      - name: Check release dependencies (as the next release would version them)
+        run: |
+          pnpm changeset version
+          pnpm build
+          node scripts/check-release-deps.mjs
+
   changesets:
     name: Changesets
     runs-on: ubuntu-latest

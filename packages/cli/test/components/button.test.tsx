@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
 import { rmSync } from "node:fs";
 import path from "node:path";
-import { createElement as h, createRef } from "react";
-import { cleanup, render, screen } from "@testing-library/react";
+import { createElement as h, createRef, Suspense } from "react";
+import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 
 import { generatedRoot, loadGenerated } from "../support/generated";
+import { lazyElement } from "../support/lazy";
 
 const NAMESPACE = "button";
 let m: Record<string, any>;
@@ -69,6 +70,26 @@ describe("Button asChild", () => {
     link().dispatchEvent(event);
     expect(event.defaultPrevented).toBe(true);
     expect(clicked).toBe(false);
+  });
+
+  it("accepts a lazy child from a server component (resolved)", () => {
+    const { node } = lazyElement(h("a", { href: "/docs" }, "Docs"));
+    render(h(m.Button, { asChild: true, loading: true }, node));
+    expect(link().getAttribute("href")).toBe("/docs");
+    expect(link().getAttribute("data-slot")).toBe("button");
+    expect(link().firstElementChild?.getAttribute("data-part")).toBe("spinner");
+  });
+
+  it("accepts a lazy child from a server component (still loading: suspends)", async () => {
+    const { node, resolve } = lazyElement(h("a", { href: "/docs" }, "Docs"), true);
+    // Rendered inside an async act so React can retry once the chunk resolves
+    await act(async () => {
+      render(h(Suspense, { fallback: h("p", {}, "loading") }, h(m.Button, { asChild: true }, node)));
+    });
+    expect(screen.getByText("loading")).toBeTruthy();
+    resolve();
+    await act(async () => {});
+    expect((await screen.findByRole("link")).getAttribute("data-slot")).toBe("button");
   });
 
   it("loading: spinner inside the child, busy and blocked", () => {

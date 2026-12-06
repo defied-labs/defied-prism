@@ -8,7 +8,7 @@ import {
   type AnchorHTMLAttributes,
   type ReactNode,
 } from "react";
-import { Slot } from "@defied/prism-react";
+import { resolveSlotChild, Slot } from "@defied/prism-react";
 import { slotClass, variantData, type StyleSlots } from "@defied/prism-core";
 import { tailwindSlots } from "@defied/prism-core/tailwind";
 
@@ -44,7 +44,7 @@ const slots: StyleSlots = tailwindSlots({
 
 /** The single child with `after` appended to its own children. */
 function withTrailing(child: ReactNode, after: ReactNode) {
-  const only = Children.only(child);
+  const only = Children.only(resolveSlotChild(child));
   if (!isValidElement<{ children?: ReactNode }>(only)) return null;
   return after ? cloneElement(only, undefined, only.props.children, " ", after) : only;
 }

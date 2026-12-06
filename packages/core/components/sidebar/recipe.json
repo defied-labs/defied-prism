@@ -24,6 +24,7 @@
     "_open": {
       "position": "fixed",
       "inset": "var(--prism-sidebar-inset)",
+      "alignSelf": "stretch",
       "zIndex": "{z.modal}",
       "width": "min(var(--prism-sidebar-width, 16rem), 85vw)",
       "height": "auto",
@@ -34,6 +35,7 @@
     "_closed": {
       "position": "fixed",
       "inset": "var(--prism-sidebar-inset)",
+      "alignSelf": "stretch",
       "zIndex": "{z.modal}",
       "width": "min(var(--prism-sidebar-width, 16rem), 85vw)",
       "height": "auto",

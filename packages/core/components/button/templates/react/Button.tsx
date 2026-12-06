@@ -16,7 +16,7 @@ import {
   type ReactNode,
   type Ref,
 } from "react";
-import { Slot, useMachine } from "@defied/prism-react";
+import { resolveSlotChild, Slot, useMachine } from "@defied/prism-react";
 import {
   buttonMachineDefinition,
   ButtonEvents,
@@ -46,7 +46,7 @@ const isLinkPressKey = (key: string) => key === "Enter";
 
 /** The single child with `before` prepended to its own children. */
 function withLeading(child: ReactNode, before: ReactNode): ReactElement | null {
-  const only = Children.only(child);
+  const only = Children.only(resolveSlotChild(child));
   if (!isValidElement<{ children?: ReactNode }>(only)) return null;
   return before ? cloneElement(only, undefined, before, only.props.children) : only;
 }

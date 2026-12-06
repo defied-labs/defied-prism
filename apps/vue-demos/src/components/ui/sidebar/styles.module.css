@@ -25,6 +25,7 @@
 .root[data-state="open"] {
   position: fixed;
   inset: var(--prism-sidebar-inset);
+  align-self: stretch;
   z-index: var(--prism-z-modal);
   width: min(var(--prism-sidebar-width, 16rem), 85vw);
   height: auto;
@@ -36,6 +37,7 @@
 .root[data-state="closed"] {
   position: fixed;
   inset: var(--prism-sidebar-inset);
+  align-self: stretch;
   z-index: var(--prism-z-modal);
   width: min(var(--prism-sidebar-width, 16rem), 85vw);
   height: auto;

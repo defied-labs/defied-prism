@@ -21,7 +21,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
-import { Slot, useComposedRefs, useControllableState } from "@defied/prism-react";
+import { resolveSlotChild, Slot, useComposedRefs, useControllableState } from "@defied/prism-react";
 import { lockScroll, onDismiss, slotClass, trapFocus, variantData, type StyleSlots } from "@defied/prism-core";
 import { IconButton, type IconButtonProps } from "./IconButton";
 import { tailwindSlots } from "@defied/prism-core/tailwind";
@@ -630,8 +630,9 @@ export const HeaderLink = forwardRef<HTMLAnchorElement, HeaderLinkProps>(
         header.setOpen(false);
       },
     };
-    if (asChild && isValidElement(children)) {
-      const child = children as ReactElement<{ children?: ReactNode }>;
+    const slotted = asChild ? resolveSlotChild(children) : null;
+    if (isValidElement(slotted)) {
+      const child = slotted as ReactElement<{ children?: ReactNode }>;
       return (
         <Slot {...(shared as HTMLAttributes<HTMLElement>)} ref={ref as never}>
           {cloneElement(child, {}, linkContent(child.props.children, image, description))}

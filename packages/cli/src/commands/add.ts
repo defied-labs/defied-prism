@@ -3,6 +3,7 @@ import {
   recordInstalledComponent,
 } from "../config/loadConfig";
 import type { PrismConfig } from "../config/types";
+import { warnOutdatedRuntimePackages } from "./runtime-check";
 import { warnMissingStylesheetImports } from "./stylesheet-check";
 
 import { createRegistryClient } from "../registry/RegistryClient";
@@ -24,6 +25,8 @@ export interface AddOptions {
   /** Styling engine for this run only; `prism.json` is not modified. */
   style?: Styling;
   registry?: string;
+  /** Warn when installed runtime packages are older than the templates need. Default true. */
+  checkRuntime?: boolean;
 }
 
 type CompiledStyles = Pick<GeneratorOptions, "slotsExpression" | "styleFile">;
@@ -145,6 +148,7 @@ export async function addCommand(components: string[], options: AddOptions) {
     }
   }
   await warnMissingStylesheetImports(styling);
+  if (options.checkRuntime !== false && added.size > 0) await warnOutdatedRuntimePackages(config.framework);
 
   if (options.style && options.style !== config.styling) {
     console.log(

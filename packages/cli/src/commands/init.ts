@@ -8,6 +8,7 @@ import { checkbox, confirm, input, select } from "@inquirer/prompts";
 
 import type { PrismConfig } from "../config/types";
 import { defaultRegistryPath } from "../registry/defaultRegistry";
+import { runtimeFloor, runtimePackageNames } from "../runtime-versions";
 import { addCommand } from "./add";
 
 export type PackageManager = "npm" | "pnpm" | "yarn" | "bun";
@@ -134,8 +135,9 @@ async function resolvePackageManager(
   });
 }
 
+/** Install specs, each floored at the version the templates were built against. */
 export function runtimePackages(framework: PrismConfig["framework"]) {
-  return ["@defied/prism-tokens", `@defied/prism-${framework}`, "@defied/prism-core"];
+  return runtimePackageNames(framework).map((name) => `${name}@^${runtimeFloor(name)}`);
 }
 
 /** App entry files whose stylesheet imports name the global stylesheet. */
@@ -397,7 +399,8 @@ export async function initCommand(options: InitOptions = {}) {
     const previous = process.cwd();
     if (cwd !== previous) process.chdir(cwd);
     try {
-      await addCommand(plan.add, {});
+      // init installs (or lists) the floored runtime packages itself
+      await addCommand(plan.add, { checkRuntime: false });
     } finally {
       if (cwd !== previous) process.chdir(previous);
     }

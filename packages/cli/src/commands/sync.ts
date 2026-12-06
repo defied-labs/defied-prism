@@ -1,6 +1,7 @@
 import { loadConfig, recordInstalledComponent, saveConfig } from "../config/loadConfig";
 
 import { regenerateComponent, resolveInstallOrder, resolveRegistryPath } from "./add";
+import { warnOutdatedRuntimePackages } from "./runtime-check";
 import { warnMissingStylesheetImports } from "./stylesheet-check";
 
 interface SyncOptions {
@@ -81,5 +82,8 @@ export async function syncCommand(options: SyncOptions) {
 
   if (failed > 0) process.exitCode = 1;
 
-  if (succeeded > 0) await warnMissingStylesheetImports(styling);
+  if (succeeded > 0) {
+    await warnMissingStylesheetImports(styling);
+    await warnOutdatedRuntimePackages(config.framework);
+  }
 }

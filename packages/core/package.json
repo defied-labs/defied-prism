@@ -1,6 +1,6 @@
 {
   "name": "@defied/prism-core",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Defied Prism core: framework-agnostic state machines, DOM primitives and styling helpers used by generated components.",
   "license": "MIT",
   "repository": {

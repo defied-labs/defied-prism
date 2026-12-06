@@ -2,7 +2,13 @@ import { createRef, createElement as h } from "react";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { Slot, mergeProps } from "../src";
+import { Slot, mergeProps, resolveSlotChild } from "../src";
+
+/** A settled lazy reference, the shape React Server Components pass to client components. */
+const lazy = (value: unknown) => {
+  const chunk = Object.assign(Promise.resolve(value), { status: "fulfilled", value });
+  return { $$typeof: Symbol.for("react.lazy"), _payload: chunk, _init: () => value } as any;
+};
 
 describe("mergeProps", () => {
   it("chains handlers child-first and respects preventDefault", () => {
@@ -48,5 +54,29 @@ describe("Slot", () => {
     expect(childRef.current).toBe(button);
     button.focus();
     expect(onFocus).toHaveBeenCalled();
+  });
+
+  it("renders a lazy child (server component reference) instead of dropping it", () => {
+    render(h(Slot, { "data-x": "1" } as any, lazy(h("a", { href: "/x" }, "Docs"))));
+    expect(screen.getByRole("link", { name: "Docs" }).getAttribute("data-x")).toBe("1");
+  });
+});
+
+describe("resolveSlotChild", () => {
+  it("returns non-lazy children unchanged", () => {
+    const el = h("a", { href: "/x" });
+    expect(resolveSlotChild(el)).toBe(el);
+    expect(resolveSlotChild("text")).toBe("text");
+    expect(resolveSlotChild(null)).toBeNull();
+  });
+
+  it("unwraps nested lazy references, and ones whose payload isn't a thenable", () => {
+    const el = h("a", { href: "/x" });
+    function Probe() {
+      const inner = { $$typeof: Symbol.for("react.lazy"), _payload: el, _init: (p: unknown) => p };
+      return resolveSlotChild(lazy(inner)) === el ? "ok" : "wrong";
+    }
+    render(h(Probe));
+    expect(screen.getByText("ok")).toBeTruthy();
   });
 });
