@@ -20,11 +20,13 @@
   color: var(--prism-color-fg);
   box-shadow: var(--prism-shadow-lg);
   font-family: var(--prism-font-sans);
-  animation: prism-zoom-in var(--prism-duration-normal) var(--prism-easing-emphasized);
+  --prism-animation-value: prism-zoom-in var(--prism-duration-normal) var(--prism-easing-emphasized);
+  animation: var(--prism-animation-value);
 }
 
 .content[data-state="closed"] {
-  animation: prism-zoom-out var(--prism-duration-fast) var(--prism-easing-exit) forwards;
+  --prism-animation-value: prism-zoom-out var(--prism-duration-fast) var(--prism-easing-exit) forwards;
+  animation: var(--prism-animation-value);
   pointer-events: none;
 }
 

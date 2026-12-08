@@ -48,6 +48,31 @@ describe("recipe compilers", () => {
     expect(tokens).toContain("color.primary-hover");
   });
 
+  it("CSS Modules: keyframe names reach the global tokens.css keyframes", () => {
+    // Vite/webpack (postcss-modules) and Turbopack (lightningcss) rename a bare
+    // `animation: prism-fade-in …` to a hashed local name with no keyframes.
+    // A custom property value is left alone by both.
+    const animated = defineRecipe({
+      name: "pop",
+      base: {
+        animation: `prism-fade-in ${token("duration.fast")} ${token("easing.standard")}`,
+        _closed: { animationName: "prism-fade-out" },
+      },
+    });
+    const modules = compileRecipeCss(animated, "modules").css;
+    expect(modules).toContain(
+      ".root {\n  --prism-animation-value: prism-fade-in var(--prism-duration-fast) var(--prism-easing-standard);\n  animation: var(--prism-animation-value);",
+    );
+    expect(modules).toContain(
+      '.root[data-state="closed"] {\n  --prism-animation-name-value: prism-fade-out;\n  animation-name: var(--prism-animation-name-value);',
+    );
+    expect(modules).not.toMatch(/^\s*animation(-name)?: prism-/m);
+    // Vanilla CSS isn't renamed, so it keeps the plain declaration
+    expect(compileRecipeCss(animated).css).toContain(
+      "animation: prism-fade-in var(--prism-duration-fast) var(--prism-easing-standard);",
+    );
+  });
+
   it("defaults the root to a vanilla prism-<name> class", () => {
     expect(compileRecipeCss(recipe).css).toContain(".prism-chip {");
   });

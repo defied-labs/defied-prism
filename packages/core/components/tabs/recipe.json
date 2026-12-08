@@ -3,13 +3,7 @@
   "base": {
     "display": "grid",
     "gap": "{space.3}",
-    "fontFamily": "{font.sans}",
-    "--prism-tabs-ring": "calc({focus.ring-width} + {focus.ring-offset})",
-    "_sliding": {
-      "overflowX": "clip",
-      "overflowY": "clip",
-      "overflowClipMargin": "var(--prism-tabs-ring)"
-    }
+    "fontFamily": "{font.sans}"
   },
   "slots": {
     "list": {
@@ -71,15 +65,6 @@
     },
     "panel": {
       "minWidth": "0",
-      "--prism-tabs-ring": "calc({focus.ring-width} + {focus.ring-offset})",
-      "--prism-swap-outset": "var(--prism-tabs-ring)",
-      "clipPath": "inset(calc(var(--prism-tabs-ring) * -1))",
-      "_entering": {
-        "animation": "prism-swap-in {duration.slow} {easing.standard}"
-      },
-      "_exiting": {
-        "animation": "prism-swap-out {duration.slow} {easing.standard}"
-      },
       "borderRadius": "{radius.sm}",
       "_focusVisible": {
         "outline": "{focus.ring-width} solid {color.ring}",
@@ -177,11 +162,40 @@
           "fontSize": "{text.sm}"
         }
       }
+    },
+    "motion": {
+      "cross-fade": {
+        "slot:panel": {
+          "transition": "opacity {duration.normal} {easing.standard}",
+          "_inactive": {
+            "opacity": "0",
+            "transition": "opacity {duration.normal} {easing.standard}, visibility {duration.normal} {easing.standard}"
+          }
+        }
+      },
+      "slide": {
+        "_sliding": {
+          "overflowX": "clip",
+          "overflowY": "clip",
+          "overflowClipMargin": "4px"
+        },
+        "slot:panel": {
+          "--prism-swap-outset": "calc({focus.ring-width} + {focus.ring-offset})",
+          "_entering": {
+            "animation": "prism-swap-in {duration.slow} {easing.standard}"
+          },
+          "_exiting": {
+            "animation": "prism-swap-out {duration.slow} {easing.standard}"
+          }
+        }
+      },
+      "none": {}
     }
   },
   "defaultVariants": {
     "orientation": "horizontal",
     "variant": "line",
-    "size": "md"
+    "size": "md",
+    "motion": "cross-fade"
   }
 }

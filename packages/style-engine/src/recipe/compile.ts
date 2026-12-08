@@ -243,6 +243,21 @@ export interface CssCompileResult {
   tokens: TokenPath[];
 }
 
+/** Properties whose values name @keyframes (defined globally in tokens.css). */
+const KEYFRAME_PROPERTIES = new Set(["animation", "animation-name"]);
+
+/**
+ * One recipe declaration as CSS. CSS Modules tooling (postcss-modules in
+ * Vite/webpack, lightningcss in Turbopack) renames keyframe names in
+ * `animation` to hashed local ones that have no keyframes, so in that target
+ * the value travels through a custom property, which both leave alone
+ * (its name must not end in "animation": postcss-modules localizes those).
+ */
+function declare(property: string, value: string, target: CssTarget): string[] {
+  if (target !== "modules" || !KEYFRAME_PROPERTIES.has(property)) return [`${property}: ${value};`];
+  return [`--prism-${property}-value: ${value};`, `${property}: var(--prism-${property}-value);`];
+}
+
 /** Plain CSS for CSS Modules or vanilla CSS; variants select on `data-*` attributes. */
 export function compileRecipeCss(
   recipe: Recipe,
@@ -258,7 +273,7 @@ export function compileRecipeCss(
   for (const rule of rules) {
     const selector = `.${classNames[rule.slot]}` + rule.chain.map((s) => s.css).join("");
     const list = blocks.get(selector) ?? [];
-    list.push(`${rule.property}: ${rule.value};`);
+    list.push(...declare(rule.property, rule.value, target));
     blocks.set(selector, list);
   }
 

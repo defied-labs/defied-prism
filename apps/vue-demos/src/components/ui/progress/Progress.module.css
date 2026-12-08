@@ -48,5 +48,6 @@
 }
 
 .indicator[data-indeterminate="true"] {
-  animation: prism-indeterminate calc(var(--prism-duration-slow) * 4) var(--prism-easing-standard) infinite;
+  --prism-animation-value: prism-indeterminate calc(var(--prism-duration-slow) * 4) var(--prism-easing-standard) infinite;
+  animation: var(--prism-animation-value);
 }

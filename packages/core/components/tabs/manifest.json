@@ -68,6 +68,15 @@
         ],
         "default": "md"
       },
+      "motion": {
+        "type": "enum",
+        "values": [
+          "cross-fade",
+          "slide",
+          "none"
+        ],
+        "default": "cross-fade"
+      },
       "activationMode": {
         "type": "enum",
         "values": [

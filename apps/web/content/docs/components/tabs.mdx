@@ -23,6 +23,17 @@ Only the selected tab is in the tab order. Focus it, then use the arrow keys to 
 
 <Demo id="tabs/pills" />
 
+## Motion
+
+`motion` sets how panels change:
+- `"cross-fade"` (default): the old panel fades out as the new one fades in. An interrupted fade reverses from where it is.
+- `"slide"`: the new panel slides in from the side of the tab you picked, and the old one slides out the other way. While they move, Tabs clips its own box, so a tooltip or menu rendered inside Tabs (not portaled) is clipped for that moment. If your theme's focus ring is wider than the default 4px (width plus offset), set `overflow-clip-margin` on `[data-sliding]` to match.
+- `"none"`: switches instantly.
+
+Every mode respects `prefers-reduced-motion`. Panels share one grid cell, so the panel region always takes the height of the tallest panel and switching never shifts the layout.
+
+<Demo id="tabs/motion" />
+
 ## API reference
 
 <ApiReference component="tabs" />

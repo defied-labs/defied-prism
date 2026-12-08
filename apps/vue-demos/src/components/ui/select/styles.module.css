@@ -79,12 +79,14 @@
   background: var(--prism-color-bg);
   box-shadow: var(--prism-shadow-lg);
   transform-origin: top;
-  animation: prism-roll-in var(--prism-duration-normal) var(--prism-easing-emphasized);
+  --prism-animation-value: prism-roll-in var(--prism-duration-normal) var(--prism-easing-emphasized);
+  animation: var(--prism-animation-value);
 }
 
 .listbox[data-state="closed"] {
   pointer-events: none;
-  animation: prism-roll-out var(--prism-duration-fast) var(--prism-easing-exit) forwards;
+  --prism-animation-value: prism-roll-out var(--prism-duration-fast) var(--prism-easing-exit) forwards;
+  animation: var(--prism-animation-value);
 }
 
 .option {

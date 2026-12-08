@@ -3,6 +3,9 @@ import type { Collection, CollectionRecord } from "@defied/prism-vue";
 
 export type Orientation = "horizontal" | "vertical";
 
+/** cross-fade: panels fade; slide: they slide toward the new tab; none: instant. */
+export type Motion = "cross-fade" | "slide" | "none";
+
 export type TabEntry = CollectionRecord<{ id: string; value: string; disabled?: boolean }>;
 
 export interface TabsContextValue {
@@ -11,7 +14,7 @@ export interface TabsContextValue {
   baseId: string;
   orientation: ComputedRef<Orientation>;
   activationMode: ComputedRef<"automatic" | "manual">;
-  variants: ComputedRef<{ orientation: Orientation; variant: string; size: string }>;
+  variants: ComputedRef<{ orientation: Orientation; variant: string; size: string; motion: Motion }>;
   /** Registered tabs in DOM order. */
   tabs: Collection<TabEntry>;
   /** Which way the last change moved: forward = to a later tab. */
@@ -22,9 +25,9 @@ export interface TabsContextValue {
 
 export type Direction = "forward" | "backward";
 
-/** A change in progress: the panel sliding out, and which way. */
+/** A slide in progress: the panel sliding out (none if it interrupted another), and which way. */
 export interface Slide {
-  from: string;
+  from: string | null;
   direction: Direction;
 }
 

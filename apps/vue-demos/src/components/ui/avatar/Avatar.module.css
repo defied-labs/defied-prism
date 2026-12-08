@@ -22,7 +22,8 @@
 }
 
 .image[data-state="open"] {
-  animation: prism-fade-in var(--prism-duration-normal) var(--prism-easing-standard);
+  --prism-animation-value: prism-fade-in var(--prism-duration-normal) var(--prism-easing-standard);
+  animation: var(--prism-animation-value);
 }
 
 .fallback {

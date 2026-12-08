@@ -242,9 +242,11 @@ ${colorDeclarations("dark", "    ")}
  * Content swapping in from, or out to, one side (tab panels). Set
  * --prism-swap-x per run: 1 = the right, -1 = the left (one width). The clip
  * moves against the slide, so the element only paints inside its own box,
- * outset by --prism-swap-outset (e.g. a focus ring). Neither keyframe holds:
- * at rest the element is untranslated, so it never adds scrollable overflow.
- * prism-swap-out keeps the element visible while it plays.
+ * outset by --prism-swap-outset (e.g. a focus ring). Both ends are spelled
+ * out, so the element needs no resting clip-path, and neither keyframe holds:
+ * at rest the element is untranslated and unclipped, so it never adds
+ * scrollable overflow. Visibility is left alone (inherited), so a hidden
+ * ancestor still hides the element while it plays.
  */
 @keyframes prism-swap-in {
   from {
@@ -256,14 +258,18 @@ ${colorDeclarations("dark", "    ")}
       calc(max(0, var(--prism-swap-x, 1) * -1) * 100% - var(--prism-swap-outset, 0px))
     );
   }
+  to {
+    transform: translateX(0);
+    clip-path: inset(calc(var(--prism-swap-outset, 0px) * -1));
+  }
 }
 
 @keyframes prism-swap-out {
   from {
-    visibility: visible;
+    transform: translateX(0);
+    clip-path: inset(calc(var(--prism-swap-outset, 0px) * -1));
   }
   to {
-    visibility: visible;
     transform: translateX(calc(var(--prism-swap-x, -1) * 100%));
     clip-path: inset(
       calc(var(--prism-swap-outset, 0px) * -1)

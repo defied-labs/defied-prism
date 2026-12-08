@@ -75,8 +75,7 @@ describe("Tabs", () => {
     expect(screen.queryByText("billing panel")).not.toBeVisible();
   });
 
-  it("keeps inactive panels in layout, inert, and slides only the two panels a change moves", async () => {
-    const user = userEvent.setup();
+  it("keeps inactive panels in layout, inert and hidden", () => {
     renderTabs({ defaultValue: "billing" });
     const panel = (v: string) => screen.getByText(`${v} panel`);
     // Mounted (so the region sizes to the largest) but not shown or reachable
@@ -84,37 +83,142 @@ describe("Tabs", () => {
       expect(panel(v).hidden).toBe(false);
       expect(panel(v).hasAttribute("inert")).toBe(true);
       expect(panel(v).getAttribute("aria-hidden")).toBe("true");
+      expect(panel(v).style.visibility).toBe("hidden");
     }
     expect(panel("billing").hasAttribute("inert")).toBe(false);
     expect(panel("billing").hasAttribute("aria-hidden")).toBe(false);
-    const root = () => panel("billing").closest('[data-slot="tabs"]') as HTMLElement;
-    const motion = (v: string) => [panel(v).getAttribute("data-motion"), panel(v).style.getPropertyValue("--prism-swap-x")];
-    // At rest nothing is translated: waiting panels beside the selected one
-    // would count as scrollable overflow and widen the page
-    for (const v of ["account", "billing", "team", "danger"]) expect(motion(v)).toEqual([null, ""]);
-    expect(root().hasAttribute("data-sliding")).toBe(false);
+    expect(panel("billing").style.visibility).toBe("");
+  });
 
-    // A change slides the new panel in from the side the tabs moved toward and
-    // the old one out the other way; the root clips only while they move
-    await user.click(tab("danger"));
-    expect(root().getAttribute("data-direction")).toBe("forward");
-    expect(root().hasAttribute("data-sliding")).toBe(true);
-    expect(motion("danger")).toEqual(["enter", "1"]);
-    expect(motion("billing")).toEqual(["exit", "-1"]);
-    expect(motion("account")).toEqual([null, ""]);
+  describe("motion", () => {
+    const panel = (v: string) => screen.getByText(`${v} panel`);
+    const root = () => panel("account").closest('[data-slot="tabs"]') as HTMLElement;
+    const swap = (v: string) => [panel(v).getAttribute("data-swap"), panel(v).style.getPropertyValue("--prism-swap-x")];
+    const VALUES = ["account", "billing", "team", "danger"];
 
-    // The entering panel's animation ending settles everything back at rest
-    endSlide(panel("danger"));
-    for (const v of ["account", "billing", "team", "danger"]) expect(motion(v)).toEqual([null, ""]);
-    expect(root().hasAttribute("data-sliding")).toBe(false);
+    it("defaults to cross-fade: every slot carries data-motion, and nothing slides", async () => {
+      const user = userEvent.setup();
+      renderTabs({ defaultValue: "billing" });
+      expect(root().getAttribute("data-motion")).toBe("cross-fade");
+      expect(panel("billing").getAttribute("data-motion")).toBe("cross-fade");
+      await user.click(tab("danger"));
+      // The fade is a CSS transition on the panels' own state: no slide state
+      expect(root().getAttribute("data-direction")).toBe("forward");
+      expect(root().hasAttribute("data-sliding")).toBe(false);
+      for (const v of VALUES) expect(swap(v)).toEqual([null, ""]);
+      expect(panel("billing").style.visibility).toBe("hidden");
+      expect(panel("danger").style.visibility).toBe("");
+    });
 
-    await user.click(tab("account"));
-    expect(root().getAttribute("data-direction")).toBe("backward");
-    expect(motion("account")).toEqual(["enter", "-1"]);
-    expect(motion("danger")).toEqual(["exit", "1"]);
-    // Another animation ending (not the entering panel's slide) settles nothing
-    endSlide(panel("danger"), "prism-swap-out");
-    expect(root().hasAttribute("data-sliding")).toBe(true);
+    it("none: switches instantly", async () => {
+      const user = userEvent.setup();
+      renderTabs({ motion: "none" });
+      expect(root().getAttribute("data-motion")).toBe("none");
+      await user.click(tab("team"));
+      expect(root().hasAttribute("data-sliding")).toBe(false);
+      for (const v of VALUES) expect(swap(v)).toEqual([null, ""]);
+      expect(panel("account").style.visibility).toBe("hidden");
+    });
+
+    it("slide: moves only the two panels a change swaps, and only until the slide ends", async () => {
+      const user = userEvent.setup();
+      renderTabs({ defaultValue: "billing", motion: "slide" });
+      expect(root().getAttribute("data-motion")).toBe("slide");
+      // At rest nothing is translated: waiting panels beside the selected one
+      // would count as scrollable overflow and widen the page
+      for (const v of VALUES) expect(swap(v)).toEqual([null, ""]);
+      expect(root().hasAttribute("data-sliding")).toBe(false);
+
+      // The new panel slides in from the side the tabs moved toward and the
+      // old one out the other way; the root clips only while they move
+      await user.click(tab("danger"));
+      expect(root().getAttribute("data-direction")).toBe("forward");
+      expect(root().hasAttribute("data-sliding")).toBe(true);
+      expect(swap("danger")).toEqual(["enter", "1"]);
+      expect(swap("billing")).toEqual(["exit", "-1"]);
+      expect(swap("account")).toEqual([null, ""]);
+      // The exiting panel inherits visibility (not forced visible, so a hidden
+      // ancestor still hides it) while it is inert and leaving
+      expect(panel("billing").style.visibility).toBe("");
+      expect(panel("billing").hasAttribute("inert")).toBe(true);
+
+      // The entering panel's slide ending settles everything back at rest
+      endSlide(panel("danger"));
+      for (const v of VALUES) expect(swap(v)).toEqual([null, ""]);
+      expect(root().hasAttribute("data-sliding")).toBe(false);
+      expect(panel("billing").style.visibility).toBe("hidden");
+
+      await user.click(tab("account"));
+      expect(root().getAttribute("data-direction")).toBe("backward");
+      expect(swap("account")).toEqual(["enter", "-1"]);
+      expect(swap("danger")).toEqual(["exit", "1"]);
+      // Another animation ending (not the entering panel's slide) settles nothing
+      endSlide(panel("danger"), "prism-swap-out");
+      expect(root().hasAttribute("data-sliding")).toBe(true);
+    });
+
+    it("slide: a change mid-slide slides the new panel in without restarting the half-entered one", async () => {
+      const user = userEvent.setup();
+      renderTabs({ motion: "slide" });
+      await user.click(tab("team"));
+      expect(swap("team")).toEqual(["enter", "1"]);
+      await user.click(tab("billing"));
+      // Restarting team's keyframes from the far side would make it jump
+      expect(swap("billing")).toEqual(["enter", "-1"]);
+      expect(swap("team")).toEqual([null, ""]);
+      expect(swap("account")).toEqual([null, ""]);
+      expect(panel("team").style.visibility).toBe("hidden");
+      expect(root().hasAttribute("data-sliding")).toBe(true);
+    });
+
+    it("slide: settles at once when the entering panel runs no slide (animations reset, keyframes missing)", async () => {
+      const user = userEvent.setup();
+      const proto = HTMLElement.prototype as unknown as { getAnimations?: () => unknown[] };
+      proto.getAnimations = () => [];
+      try {
+        renderTabs({ motion: "slide" });
+        await user.click(tab("team"));
+        expect(root().hasAttribute("data-sliding")).toBe(false);
+        expect(swap("team")).toEqual([null, ""]);
+        expect(panel("account").style.visibility).toBe("hidden");
+      } finally {
+        delete proto.getAnimations;
+      }
+    });
+
+    it("slide: switching motion away mid-slide drops the slide for good", () => {
+      const values = ["account", "billing", "team", "danger"];
+      const ui = (motion: string, value: string) =>
+        h(
+          m.Tabs,
+          { value, motion },
+          h(m.TabList, { "aria-label": "Settings" }, ...values.map((v) => h(m.Tab, { key: v, value: v }, v))),
+          ...values.map((v) => h(m.TabPanel, { key: v, value: v }, `${v} panel`)),
+        );
+      const { rerender } = render(ui("slide", "account"));
+      rerender(ui("slide", "team"));
+      expect(root().hasAttribute("data-sliding")).toBe(true);
+      rerender(ui("cross-fade", "team"));
+      expect(root().hasAttribute("data-sliding")).toBe(false);
+      // Back to slide with no change in between: nothing replays
+      rerender(ui("slide", "team"));
+      expect(root().hasAttribute("data-sliding")).toBe(false);
+      for (const v of values) expect(swap(v)).toEqual([null, ""]);
+      expect(panel("account").style.visibility).toBe("hidden");
+    });
+
+    it("slide: a fallback ends a slide whose animationend never arrives", () => {
+      vi.useFakeTimers();
+      try {
+        renderTabs({ motion: "slide" });
+        act(() => tab("team").click());
+        expect(root().hasAttribute("data-sliding")).toBe(true);
+        act(() => vi.advanceTimersByTime(2000));
+        expect(root().hasAttribute("data-sliding")).toBe(false);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
   });
 
   it("uses a roving tabindex", async () => {

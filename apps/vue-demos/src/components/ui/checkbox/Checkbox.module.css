@@ -57,13 +57,15 @@
   background: var(--prism-color-primary);
   color: var(--prism-color-primary-fg);
   pointer-events: none;
-  animation: prism-scale-in var(--prism-duration-fast) var(--prism-easing-emphasized);
+  --prism-animation-value: prism-scale-in var(--prism-duration-fast) var(--prism-easing-emphasized);
+  animation: var(--prism-animation-value);
 }
 
 .control [data-part="mark"] {
   --prism-draw-length: 1;
   stroke-dasharray: 1;
-  animation: prism-draw var(--prism-duration-normal) var(--prism-easing-emphasized) var(--prism-duration-fast) both;
+  --prism-animation-value: prism-draw var(--prism-duration-normal) var(--prism-easing-emphasized) var(--prism-duration-fast) both;
+  animation: var(--prism-animation-value);
 }
 
 .label[data-size="sm"] {

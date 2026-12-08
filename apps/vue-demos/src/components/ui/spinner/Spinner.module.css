@@ -12,7 +12,8 @@
   border-width: 2px;
   border-style: solid;
   border-color: currentColor transparent currentColor currentColor;
-  animation: prism-spin 0.7s linear infinite;
+  --prism-animation-value: prism-spin 0.7s linear infinite;
+  animation: var(--prism-animation-value);
 }
 
 .label {

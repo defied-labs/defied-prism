@@ -1,7 +1,15 @@
 import { defineRecipe, token as t } from "@defied/prism-style-engine";
 
-/** Focus ring extent: how far a panel or the sliding clip may paint outside. */
+/** Focus ring extent: how far a sliding panel may paint outside its cell. */
 const ring = `calc(${t("focus.ring-width")} + ${t("focus.ring-offset")})`;
+
+/**
+ * The same extent for the sliding root's clip margin. Chrome drops calc()
+ * (and a var() holding one) in overflow-clip-margin, so the default ring
+ * (2px width + 2px offset) is spelled out; a theme with a larger ring sets
+ * overflow-clip-margin on [data-sliding] itself.
+ */
+const RING_LITERAL = "4px";
 
 export default defineRecipe({
   name: "tabs",
@@ -11,17 +19,6 @@ export default defineRecipe({
     display: "grid",
     gap: t("space.3"),
     fontFamily: t("font.sans"),
-    "--prism-tabs-ring": ring,
-    // Panels are translated only while they slide (data-sliding, ~one slow
-    // duration). A translated box counts as scrollable overflow, so the root
-    // clips during the slide and nowhere else: at rest nothing sticks out, and
-    // nothing (tab lists, tooltips, menus) is clipped. Both axes, so the clip
-    // margin applies and focus rings stay visible.
-    _sliding: {
-      overflowX: "clip",
-      overflowY: "clip",
-      overflowClipMargin: "var(--prism-tabs-ring)",
-    },
   },
   slots: {
     list: {
@@ -90,20 +87,10 @@ export default defineRecipe({
         cursor: "not-allowed",
       },
     },
-    // Inactive panels rest untranslated in the shared cell (hidden and inert).
-    // On a change the new panel slides in and the old one out
-    // (data-motion="enter"/"exit", --prism-swap-x set inline to the side);
-    // the clip moves against the slide, so a panel never paints outside its
-    // cell. Duration tokens collapse to 0ms under reduced motion.
+    // Inactive panels rest untranslated and unclipped in the shared cell
+    // (hidden and inert); the motion variant decides how a change looks.
     panel: {
       minWidth: "0",
-      // Re-declared here so ring tokens overridden on a panel reach its clip
-      "--prism-tabs-ring": ring,
-      "--prism-swap-outset": "var(--prism-tabs-ring)",
-      // Outset by the focus ring so the selected panel's ring isn't clipped
-      clipPath: "inset(calc(var(--prism-tabs-ring) * -1))",
-      _entering: { animation: `prism-swap-in ${t("duration.slow")} ${t("easing.standard")}` },
-      _exiting: { animation: `prism-swap-out ${t("duration.slow")} ${t("easing.standard")}` },
       borderRadius: t("radius.sm"),
       _focusVisible: {
         outline: `${t("focus.ring-width")} solid ${t("color.ring")}`,
@@ -177,6 +164,47 @@ export default defineRecipe({
         },
       },
     },
+    // How panels change. Duration tokens collapse to 0ms under reduced motion.
+    motion: {
+      // Opacity transitions: paint only (no overflow, no clip), and an
+      // interrupted fade reverses from where it is. Only a panel fading out
+      // transitions visibility (visible until it has faded, then hidden): on
+      // the active panel a visibility transition would keep it showing for a
+      // moment after a hidden ancestor (an outer tab, a closed sidebar) hides it.
+      "cross-fade": {
+        "slot:panel": {
+          transition: `opacity ${t("duration.normal")} ${t("easing.standard")}`,
+          _inactive: {
+            opacity: "0",
+            transition: [
+              `opacity ${t("duration.normal")} ${t("easing.standard")}`,
+              `visibility ${t("duration.normal")} ${t("easing.standard")}`,
+            ].join(", "),
+          },
+        },
+      },
+      // The new panel slides in and the old one out (data-swap="enter"/"exit",
+      // --prism-swap-x set inline to the side); the panel clip moves against
+      // the slide, so a panel never paints outside its cell. A translated box
+      // still counts as scrollable overflow, so the root clips while panels
+      // slide (data-sliding) and nowhere else. Both axes, so the clip margin
+      // applies and focus rings stay visible. Tooltips and menus rendered
+      // inside Tabs are clipped for that moment too.
+      slide: {
+        _sliding: {
+          overflowX: "clip",
+          overflowY: "clip",
+          overflowClipMargin: RING_LITERAL,
+        },
+        "slot:panel": {
+          // Declared on the panel so ring tokens overridden there reach its clip
+          "--prism-swap-outset": ring,
+          _entering: { animation: `prism-swap-in ${t("duration.slow")} ${t("easing.standard")}` },
+          _exiting: { animation: `prism-swap-out ${t("duration.slow")} ${t("easing.standard")}` },
+        },
+      },
+      none: {},
+    },
   },
-  defaultVariants: { orientation: "horizontal", variant: "line", size: "md" },
+  defaultVariants: { orientation: "horizontal", variant: "line", size: "md", motion: "cross-fade" },
 });

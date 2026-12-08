@@ -28,7 +28,8 @@
   border-radius: var(--prism-radius-full);
   background: var(--prism-color-primary-fg);
   pointer-events: none;
-  animation: prism-fade-in var(--prism-duration-normal) var(--prism-easing-standard);
+  --prism-animation-value: prism-fade-in var(--prism-duration-normal) var(--prism-easing-standard);
+  animation: var(--prism-animation-value);
 }
 
 .radio {

@@ -44,7 +44,8 @@
   text-align: center;
   border-radius: var(--prism-radius-md);
   cursor: pointer;
-  animation: prism-float-in var(--prism-duration-slow) var(--prism-easing-emphasized) calc(min(var(--prism-day-index, 0), 24) * var(--prism-duration-fast) / 12) both;
+  --prism-animation-value: prism-float-in var(--prism-duration-slow) var(--prism-easing-emphasized) calc(min(var(--prism-day-index, 0), 24) * var(--prism-duration-fast) / 12) both;
+  animation: var(--prism-animation-value);
 }
 
 .cell:hover:not([aria-disabled="true"]) {

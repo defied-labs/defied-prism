@@ -22,11 +22,14 @@ import { tailwindSlots } from "@defied/prism-core/tailwind";
 // Filled in by `prism add` from the component's recipe.
 const slots: StyleSlots = tailwindSlots({
   "root": {
-    "base": "grid gap-prism-3 font-prism-sans [--prism-tabs-ring:calc(var(--prism-focus-ring-width)_+_var(--prism-focus-ring-offset))] data-sliding:[overflow-x:clip] data-sliding:[overflow-y:clip] data-sliding:[overflow-clip-margin:var(--prism-tabs-ring)]",
+    "base": "grid gap-prism-3 font-prism-sans",
     "variants": {
       "orientation": {
         "horizontal": "[grid-template-columns:minmax(0,_1fr)] [grid-template-rows:auto_1fr]",
         "vertical": "[grid-template-columns:auto_minmax(0,_1fr)] [grid-template-rows:minmax(0,_1fr)]"
+      },
+      "motion": {
+        "slide": "data-sliding:[overflow-x:clip] data-sliding:[overflow-y:clip] data-sliding:[overflow-clip-margin:4px]"
       }
     }
   },
@@ -83,11 +86,15 @@ const slots: StyleSlots = tailwindSlots({
     }
   },
   "panel": {
-    "base": "[min-width:0] [--prism-tabs-ring:calc(var(--prism-focus-ring-width)_+_var(--prism-focus-ring-offset))] [--prism-swap-outset:var(--prism-tabs-ring)] [clip-path:inset(calc(var(--prism-tabs-ring)_*_-1))] data-[motion=enter]:[animation:prism-swap-in_var(--prism-duration-slow)_var(--prism-easing-standard)] data-[motion=exit]:[animation:prism-swap-out_var(--prism-duration-slow)_var(--prism-easing-standard)] rounded-prism-sm focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:var(--prism-focus-ring-offset)]",
+    "base": "[min-width:0] rounded-prism-sm focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:var(--prism-focus-ring-offset)]",
     "variants": {
       "orientation": {
         "horizontal": "[grid-area:2_/_1]",
         "vertical": "[grid-area:1_/_2]"
+      },
+      "motion": {
+        "cross-fade": "[transition:opacity_var(--prism-duration-normal)_var(--prism-easing-standard)] data-[state=inactive]:[opacity:0] data-[state=inactive]:[transition:opacity_var(--prism-duration-normal)_var(--prism-easing-standard),_visibility_var(--prism-duration-normal)_var(--prism-easing-standard)]",
+        "slide": "[--prism-swap-outset:calc(var(--prism-focus-ring-width)_+_var(--prism-focus-ring-offset))] data-[swap=enter]:[animation:prism-swap-in_var(--prism-duration-slow)_var(--prism-easing-standard)] data-[swap=exit]:[animation:prism-swap-out_var(--prism-duration-slow)_var(--prism-easing-standard)]"
       }
     }
   }
@@ -95,13 +102,16 @@ const slots: StyleSlots = tailwindSlots({
 
 type Orientation = "horizontal" | "vertical";
 
+/** cross-fade: panels fade; slide: they slide toward the new tab; none: instant. */
+type Motion = "cross-fade" | "slide" | "none";
+
 interface TabsContextValue {
   value: string | undefined;
   select: (value: string) => void;
   baseId: string;
   orientation: Orientation;
   activationMode: "automatic" | "manual";
-  variants: { orientation: Orientation; variant: string; size: string };
+  variants: { orientation: Orientation; variant: string; size: string; motion: Motion };
   /** Which way the last change moved: forward = to a later tab. */
   direction: Direction | undefined;
   /** The change whose panels are sliding right now (null at rest). */
@@ -110,14 +120,26 @@ interface TabsContextValue {
 
 type Direction = "forward" | "backward";
 
-/** A change in progress: the panel sliding out, and which way. */
+/** A slide in progress: the panel sliding out (none if it interrupted another), and which way. */
 interface Slide {
-  from: string;
+  from: string | null;
   direction: Direction;
 }
 
 /** Ends a slide if its animationend never arrives (e.g. inside a hidden ancestor). */
 const SLIDE_FALLBACK_MS = 2000;
+
+/** This Tabs' entering panel, unless it runs no slide (animations reset, keyframes missing). */
+function enteringPanel(root: HTMLElement): HTMLElement | undefined {
+  const panel = Array.from(root.querySelectorAll<HTMLElement>('[data-swap="enter"]')).find(
+    (el) => el.closest('[data-slot="tabs"]') === root,
+  );
+  if (!panel || typeof panel.getAnimations !== "function") return panel;
+  const slides = panel
+    .getAnimations()
+    .some((animation) => (animation as { animationName?: string }).animationName === "prism-swap-in");
+  return slides ? panel : undefined;
+}
 
 const TabsContext = createContext<TabsContextValue | null>(null);
 
@@ -143,6 +165,8 @@ export interface TabsProps extends Omit<HTMLAttributes<HTMLDivElement>, "default
   activationMode?: "automatic" | "manual";
   variant?: "line" | "pills";
   size?: "sm" | "md";
+  /** How panels change: cross-fade (default), slide toward the selected tab, or none. */
+  motion?: Motion;
 }
 
 export const Tabs = forwardRef<HTMLDivElement, TabsProps>(
@@ -155,6 +179,7 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(
       activationMode = "automatic",
       variant = "line",
       size = "md",
+      motion = "cross-fade",
       className,
       children,
       onAnimationEnd,
@@ -167,15 +192,17 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(
       defaultValue,
       onChange: (next) => next !== undefined && onValueChange?.(next),
     });
-    const variants = { orientation, variant, size };
+    const variants = { orientation, variant, size, motion };
     const rootRef = useRef<HTMLDivElement>(null);
     const composedRef = useComposedRefs(ref, rootRef);
 
-    // Tab order says which way a change moved, so the panels slide that way.
-    // Only the two panels a change moves are translated, and only until the
-    // new one's slide ends: at rest nothing sticks out of the root.
+    // Tab order says which way a change moved (data-direction), so slide
+    // motion moves the panels that way. Only the two panels a change swaps
+    // are translated, and only until the new one's slide ends: at rest
+    // nothing sticks out of the root.
     const [direction, setDirection] = useState<Direction>();
-    const [slide, setSlide] = useState<Slide | null>(null);
+    const [slideState, setSlide] = useState<Slide | null>(null);
+    const slide = motion === "slide" ? slideState : null;
     const previous = useRef(value);
     useIsomorphicLayoutEffect(() => {
       const root = rootRef.current;
@@ -190,10 +217,22 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(
       if (last == null || from === -1 || to === -1 || from === to) return;
       const moved: Direction = to > from ? "forward" : "backward";
       setDirection(moved);
-      setSlide({ from: last, direction: moved });
+      if (motion !== "slide") return;
+      // Interrupting a slide: the half-entered panel just goes (restarting its
+      // keyframes from the far side would make it jump); the new one slides in
+      setSlide({ from: slide ? null : last, direction: moved });
     });
+    // Leaving slide motion drops a slide in progress, so it can't replay later
+    useEffect(() => {
+      if (motion !== "slide") setSlide(null);
+    }, [motion]);
     useEffect(() => {
       if (!slide) return;
+      const root = rootRef.current;
+      if (root && !enteringPanel(root)) {
+        setSlide(null);
+        return;
+      }
       const timer = setTimeout(() => setSlide(null), SLIDE_FALLBACK_MS);
       return () => clearTimeout(timer);
     }, [slide]);
@@ -204,7 +243,7 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(
       // The entering panel of this Tabs (not a nested one) finished sliding in
       if (
         event.animationName === "prism-swap-in" &&
-        panel.getAttribute("data-motion") === "enter" &&
+        panel.getAttribute("data-swap") === "enter" &&
         panel.closest('[data-slot="tabs"]') === rootRef.current
       ) {
         setSlide(null);
@@ -406,8 +445,8 @@ export const TabPanel = forwardRef<HTMLDivElement, TabPanelProps>(
 
     // Sliding in from the side the tabs moved toward, or out the other way
     const forward = tabs.slide?.direction === "forward";
-    const motion = !tabs.slide ? undefined : selected ? "enter" : tabs.slide.from === value ? "exit" : undefined;
-    const slideX = motion === "enter" ? (forward ? 1 : -1) : motion === "exit" ? (forward ? -1 : 1) : undefined;
+    const swap = !tabs.slide ? undefined : selected ? "enter" : tabs.slide.from === value ? "exit" : undefined;
+    const slideX = swap === "enter" ? (forward ? 1 : -1) : swap === "exit" ? (forward ? -1 : 1) : undefined;
 
     return (
       <div
@@ -421,12 +460,14 @@ export const TabPanel = forwardRef<HTMLDivElement, TabPanelProps>(
         aria-hidden={selected ? undefined : true}
         data-state={selected ? "active" : "inactive"}
         data-direction={tabs.direction}
-        data-motion={motion}
+        data-swap={swap}
         data-slot="tabs-panel"
         style={{
           ...style,
           ...(slideX === undefined ? null : { "--prism-swap-x": slideX }),
-          ...(selected ? null : { visibility: "hidden" }),
+          // The exiting panel inherits visibility while it slides out, so a
+          // hidden ancestor still hides it
+          ...(selected || swap === "exit" ? null : { visibility: "hidden" }),
         } as CSSProperties}
         {...variantData(tabs.variants)}
         className={slotClass(slots, "panel", tabs.variants, className)}

@@ -15,7 +15,8 @@
 .item {
   display: grid;
   grid-template-rows: 1fr;
-  animation: prism-slide-in var(--prism-duration-normal) var(--prism-easing-emphasized);
+  --prism-animation-value: prism-slide-in var(--prism-duration-normal) var(--prism-easing-emphasized);
+  animation: var(--prism-animation-value);
   transition: grid-template-rows var(--prism-duration-normal) var(--prism-easing-exit), margin var(--prism-duration-normal) var(--prism-easing-exit);
 }
 
@@ -23,7 +24,8 @@
   grid-template-rows: 0fr;
   margin-block-start: calc(-1 * var(--prism-space-2));
   --prism-toast-events: none;
-  animation: prism-slide-out var(--prism-duration-normal) var(--prism-easing-exit) forwards, prism-fade-out var(--prism-duration-normal) var(--prism-easing-exit) forwards;
+  --prism-animation-value: prism-slide-out var(--prism-duration-normal) var(--prism-easing-exit) forwards, prism-fade-out var(--prism-duration-normal) var(--prism-easing-exit) forwards;
+  animation: var(--prism-animation-value);
 }
 
 .toast {
@@ -44,7 +46,8 @@
   font-size: var(--prism-text-sm);
   line-height: var(--prism-leading-normal);
   pointer-events: var(--prism-toast-events, auto);
-  animation: prism-scale-in var(--prism-duration-normal) var(--prism-easing-emphasized);
+  --prism-animation-value: prism-scale-in var(--prism-duration-normal) var(--prism-easing-emphasized);
+  animation: var(--prism-animation-value);
 }
 
 .toast:focus-visible {
@@ -78,7 +81,8 @@
   background: currentColor;
   opacity: 0.4;
   transform-origin: left;
-  animation-name: prism-countdown;
+  --prism-animation-name-value: prism-countdown;
+  animation-name: var(--prism-animation-name-value);
   animation-timing-function: linear;
   animation-fill-mode: forwards;
 }

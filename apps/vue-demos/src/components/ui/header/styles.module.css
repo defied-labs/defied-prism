@@ -129,7 +129,8 @@
   z-index: var(--prism-z-dropdown);
   translate: -50% 0;
   padding-top: var(--prism-space-8);
-  animation: prism-fade-in var(--prism-duration-normal) var(--prism-easing-emphasized);
+  --prism-animation-value: prism-fade-in var(--prism-duration-normal) var(--prism-easing-emphasized);
+  animation: var(--prism-animation-value);
 }
 
 .content[data-orientation="vertical"] {

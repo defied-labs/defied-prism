@@ -17,7 +17,7 @@ const lora = Lora({
 });
 
 export const metadata: Metadata = {
-  title: "Defied Prism: pick your stack",
+  title: "Defied Prism",
   description:
     "Accessible components generated for React or Vue, styled with Tailwind or CSS Modules, written into your repo as code you own.",
 };

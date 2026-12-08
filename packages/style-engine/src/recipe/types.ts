@@ -67,9 +67,11 @@ export const RECIPE_STATES = {
   _highlighted: { css: "[data-highlighted]", tailwind: "data-highlighted:" },
   /** A pointer is dragging the control (slider thumbs). */
   _dragging: { css: "[data-dragging]", tailwind: "data-dragging:" },
-  /** An element animating in or out of view (a tab panel sliding in or out). */
-  _entering: { css: '[data-motion="enter"]', tailwind: "data-[motion=enter]:" },
-  _exiting: { css: '[data-motion="exit"]', tailwind: "data-[motion=exit]:" },
+  /** An element swapping into or out of view (a tab panel sliding in or out). */
+  _entering: { css: '[data-swap="enter"]', tailwind: "data-[swap=enter]:" },
+  _exiting: { css: '[data-swap="exit"]', tailwind: "data-[swap=exit]:" },
+  /** One of a set that isn't the current one (an unselected tab panel). */
+  _inactive: { css: '[data-state="inactive"]', tailwind: "data-[state=inactive]:" },
   /** A container whose children are mid-slide (tabs while panels move). */
   _sliding: { css: "[data-sliding]", tailwind: "data-sliding:" },
   _invalid: { css: '[aria-invalid="true"]', tailwind: "aria-invalid:" },

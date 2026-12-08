@@ -22,8 +22,8 @@ const rootAttrs = () => {
   // Sliding in from the side the tabs moved toward, or out the other way
   const slide = ctx.slide.value;
   const forward = slide?.direction === "forward";
-  const motion = !slide ? undefined : selected ? "enter" : slide.from === props.value ? "exit" : undefined;
-  const slideX = motion === "enter" ? (forward ? 1 : -1) : motion === "exit" ? (forward ? -1 : 1) : undefined;
+  const swap = !slide ? undefined : selected ? "enter" : slide.from === props.value ? "exit" : undefined;
+  const slideX = swap === "enter" ? (forward ? 1 : -1) : swap === "exit" ? (forward ? -1 : 1) : undefined;
   return {
     ...rest,
     // Inactive panels stay in layout (all panels share one grid cell, so the
@@ -32,7 +32,9 @@ const rootAttrs = () => {
       normalizeStyle(style),
       {
         ...(slideX === undefined ? null : { "--prism-swap-x": slideX }),
-        ...(selected ? null : { visibility: "hidden" }),
+        // The exiting panel inherits visibility while it slides out, so a
+        // hidden ancestor still hides it
+        ...(selected || swap === "exit" ? null : { visibility: "hidden" }),
       },
     ],
     role: "tabpanel",
@@ -43,7 +45,7 @@ const rootAttrs = () => {
     inert: selected ? undefined : true,
     "data-state": selected ? "active" : "inactive",
     "data-direction": ctx.direction.value,
-    "data-motion": motion,
+    "data-swap": swap,
     "data-slot": "tabs-panel",
     ...variantData(variants),
     class: slotClass(slots, "panel", variants, normalizeClass(className)),

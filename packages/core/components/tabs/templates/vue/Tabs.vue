@@ -2,7 +2,7 @@
 import { computed, normalizeClass, provide, ref, useAttrs, useId, watch } from "vue";
 import { useCollection, useControllableState } from "@defied/prism-vue";
 import { slotClass, variantData } from "@defied/prism-core";
-import { TabsContext, type Direction, type Orientation, type Slide, type TabEntry } from "./context";
+import { TabsContext, type Direction, type Motion, type Orientation, type Slide, type TabEntry } from "./context";
 import { slots } from "./styles";
 
 export interface TabsProps {
@@ -17,6 +17,8 @@ export interface TabsProps {
   activationMode?: "automatic" | "manual";
   variant?: "line" | "pills";
   size?: "sm" | "md";
+  /** How panels change: cross-fade (default), slide toward the selected tab, or none. */
+  motion?: Motion;
 }
 
 defineOptions({ inheritAttrs: false });
@@ -29,6 +31,7 @@ const props = withDefaults(defineProps<TabsProps>(), {
   activationMode: "automatic",
   variant: "line",
   size: "md",
+  motion: "cross-fade",
 });
 
 const emit = defineEmits<{
@@ -50,15 +53,18 @@ const variants = computed(() => ({
   orientation: props.orientation,
   variant: props.variant,
   size: props.size,
+  motion: props.motion,
 }));
 
 const tabs = useCollection<TabEntry>();
 
-// Tab order says which way a change moved, so the panels slide that way.
-// Only the two panels a change moves are translated, and only until the new
-// one's slide ends: at rest nothing sticks out of the root.
+// Tab order says which way a change moved (data-direction), so slide motion
+// moves the panels that way. Only the two panels a change swaps are
+// translated, and only until the new one's slide ends: at rest nothing sticks
+// out of the root.
 const direction = ref<Direction>();
-const slide = ref<Slide | null>(null);
+const slideState = ref<Slide | null>(null);
+const slide = computed(() => (props.motion === "slide" ? slideState.value : null));
 watch(value, (to, from) => {
   const values = tabs.items.value.map((tab) => tab.value);
   const a = from == null ? -1 : values.indexOf(from);
@@ -66,28 +72,63 @@ watch(value, (to, from) => {
   if (from == null || a === -1 || b === -1 || a === b) return;
   const moved: Direction = b > a ? "forward" : "backward";
   direction.value = moved;
-  slide.value = { from, direction: moved };
+  if (props.motion !== "slide") return;
+  // Interrupting a slide: the half-entered panel just goes (restarting its
+  // keyframes from the far side would make it jump); the new one slides in
+  slideState.value = { from: slide.value ? null : from, direction: moved };
 });
+
+// Leaving slide motion drops a slide in progress, so it can't replay later
+watch(
+  () => props.motion,
+  (motion) => {
+    if (motion !== "slide") slideState.value = null;
+  },
+);
+
+const root = ref<HTMLElement | null>(null);
+
+/** This Tabs' entering panel, unless it runs no slide (animations reset, keyframes missing). */
+function enteringPanel(el: HTMLElement): HTMLElement | undefined {
+  const panel = Array.from(el.querySelectorAll<HTMLElement>('[data-swap="enter"]')).find(
+    (candidate) => candidate.closest('[data-slot="tabs"]') === el,
+  );
+  if (!panel || typeof panel.getAnimations !== "function") return panel;
+  const slides = panel
+    .getAnimations()
+    .some((animation) => (animation as { animationName?: string }).animationName === "prism-swap-in");
+  return slides ? panel : undefined;
+}
+
 // Ends a slide if its animationend never arrives (e.g. inside a hidden ancestor)
 const SLIDE_FALLBACK_MS = 2000;
-watch(slide, (current, _previous, onCleanup) => {
-  if (!current) return;
-  const timer = setTimeout(() => {
-    slide.value = null;
-  }, SLIDE_FALLBACK_MS);
-  onCleanup(() => clearTimeout(timer));
-});
+watch(
+  slide,
+  (current, _previous, onCleanup) => {
+    if (!current) return;
+    if (root.value && !enteringPanel(root.value)) {
+      slideState.value = null;
+      return;
+    }
+    const timer = setTimeout(() => {
+      slideState.value = null;
+    }, SLIDE_FALLBACK_MS);
+    onCleanup(() => clearTimeout(timer));
+  },
+  // After the render, so the entering panel is marked
+  { flush: "post" },
+);
 
 function settle(event: AnimationEvent) {
   const panel = event.target as HTMLElement;
-  const root = event.currentTarget as HTMLElement;
+  const self = event.currentTarget as HTMLElement;
   // The entering panel of this Tabs (not a nested one) finished sliding in
   if (
     event.animationName === "prism-swap-in" &&
-    panel.getAttribute("data-motion") === "enter" &&
-    panel.closest('[data-slot="tabs"]') === root
+    panel.getAttribute("data-swap") === "enter" &&
+    panel.closest('[data-slot="tabs"]') === self
   ) {
-    slide.value = null;
+    slideState.value = null;
   }
 }
 
@@ -127,5 +168,5 @@ const rootAttrs = () => {
 </script>
 
 <template>
-  <div v-bind="rootAttrs()"><slot /></div>
+  <div ref="root" v-bind="rootAttrs()"><slot /></div>
 </template>

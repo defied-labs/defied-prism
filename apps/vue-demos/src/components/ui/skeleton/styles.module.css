@@ -8,7 +8,8 @@
 .shape {
   display: block;
   background: var(--prism-color-muted);
-  animation: prism-pulse calc(var(--prism-duration-slow) * 5) var(--prism-easing-standard) infinite;
+  --prism-animation-value: prism-pulse calc(var(--prism-duration-slow) * 5) var(--prism-easing-standard) infinite;
+  animation: var(--prism-animation-value);
 }
 
 .label {
