@@ -1,5 +1,12 @@
 # @defied/prism-react
 
+## 0.3.1
+
+### Patch Changes
+
+- Updated dependencies [fd3a70e]
+  - @defied/prism-core@0.4.0
+
 ## 0.3.0
 
 ### Minor Changes
