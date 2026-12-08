@@ -1,5 +1,8 @@
 import { defineRecipe, token as t } from "@defied/prism-style-engine";
 
+/** Focus ring extent: how far a panel or the sliding clip may paint outside. */
+const ring = `calc(${t("focus.ring-width")} + ${t("focus.ring-offset")})`;
+
 export default defineRecipe({
   name: "tabs",
   base: {
@@ -8,6 +11,17 @@ export default defineRecipe({
     display: "grid",
     gap: t("space.3"),
     fontFamily: t("font.sans"),
+    "--prism-tabs-ring": ring,
+    // Panels are translated only while they slide (data-sliding, ~one slow
+    // duration). A translated box counts as scrollable overflow, so the root
+    // clips during the slide and nowhere else: at rest nothing sticks out, and
+    // nothing (tab lists, tooltips, menus) is clipped. Both axes, so the clip
+    // margin applies and focus rings stay visible.
+    _sliding: {
+      overflowX: "clip",
+      overflowY: "clip",
+      overflowClipMargin: "var(--prism-tabs-ring)",
+    },
   },
   slots: {
     list: {
@@ -76,27 +90,20 @@ export default defineRecipe({
         cursor: "not-allowed",
       },
     },
-    // Inactive panels wait beside the selected one (--prism-tabs-offset: -1
-    // before, 1 after; set inline) and slide in or out on a change. The clip
-    // moves against the slide, so a panel never paints outside its own cell.
-    // Duration tokens collapse to 0ms under reduced motion.
+    // Inactive panels rest untranslated in the shared cell (hidden and inert).
+    // On a change the new panel slides in and the old one out
+    // (data-motion="enter"/"exit", --prism-swap-x set inline to the side);
+    // the clip moves against the slide, so a panel never paints outside its
+    // cell. Duration tokens collapse to 0ms under reduced motion.
     panel: {
       minWidth: "0",
-      transform: "translateX(calc(var(--prism-tabs-offset, 0) * 100%))",
+      // Re-declared here so ring tokens overridden on a panel reach its clip
+      "--prism-tabs-ring": ring,
+      "--prism-swap-outset": "var(--prism-tabs-ring)",
       // Outset by the focus ring so the selected panel's ring isn't clipped
-      "--prism-tabs-ring": `calc(${t("focus.ring-width")} + ${t("focus.ring-offset")})`,
-      clipPath: [
-        "inset(calc(var(--prism-tabs-ring) * -1)",
-        "calc(max(0, var(--prism-tabs-offset, 0)) * 100% - var(--prism-tabs-ring))",
-        "calc(var(--prism-tabs-ring) * -1)",
-        "calc(max(0, var(--prism-tabs-offset, 0) * -1) * 100% - var(--prism-tabs-ring)))",
-      ].join(" "),
-      transition: [
-        `transform ${t("duration.slow")} ${t("easing.standard")}`,
-        `clip-path ${t("duration.slow")} ${t("easing.standard")}`,
-        // Visible for the whole slide, in either direction
-        `visibility ${t("duration.slow")} linear`,
-      ].join(", "),
+      clipPath: "inset(calc(var(--prism-tabs-ring) * -1))",
+      _entering: { animation: `prism-swap-in ${t("duration.slow")} ${t("easing.standard")}` },
+      _exiting: { animation: `prism-swap-out ${t("duration.slow")} ${t("easing.standard")}` },
       borderRadius: t("radius.sm"),
       _focusVisible: {
         outline: `${t("focus.ring-width")} solid ${t("color.ring")}`,

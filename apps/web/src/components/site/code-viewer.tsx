@@ -20,8 +20,10 @@ export function CodeViewer({ files, root }: { files: Snippet[]; root: string }) 
       key={files.map((f) => f.path).join("|")}
       defaultValue={first.path}
       size="sm"
-      // Always dark: scoping the class re-themes the Prism tabs and buttons inside
-      className="dark code-viewer flex min-h-0 flex-col overflow-hidden rounded-xl border border-white/10 bg-[oklch(0.17_0.012_250)] text-[oklch(0.92_0.01_250)]"
+      // Always dark: scoping the class re-themes the Prism tabs and buttons inside.
+      // No display override: Tabs is a grid whose panels share one cell, so
+      // `flex` would stack every (invisible) file panel under the selected one.
+      className="dark code-viewer overflow-hidden rounded-xl border border-white/10 bg-[oklch(0.17_0.012_250)] text-[oklch(0.92_0.01_250)]"
     >
       <TabList aria-label="Generated files" className="overflow-x-auto px-2">
         {files.map((f) => (

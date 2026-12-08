@@ -9,6 +9,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type AnimationEvent,
   type ButtonHTMLAttributes,
   type CSSProperties,
   type HTMLAttributes,
@@ -21,7 +22,7 @@ import { tailwindSlots } from "@defied/prism-core/tailwind";
 // Filled in by `prism add` from the component's recipe.
 const slots: StyleSlots = tailwindSlots({
   "root": {
-    "base": "grid gap-prism-3 font-prism-sans",
+    "base": "grid gap-prism-3 font-prism-sans [--prism-tabs-ring:calc(var(--prism-focus-ring-width)_+_var(--prism-focus-ring-offset))] data-sliding:[overflow-x:clip] data-sliding:[overflow-y:clip] data-sliding:[overflow-clip-margin:var(--prism-tabs-ring)]",
     "variants": {
       "orientation": {
         "horizontal": "[grid-template-columns:minmax(0,_1fr)] [grid-template-rows:auto_1fr]",
@@ -82,7 +83,7 @@ const slots: StyleSlots = tailwindSlots({
     }
   },
   "panel": {
-    "base": "[min-width:0] [transform:translateX(calc(var(--prism-tabs-offset,_0)_*_100%))] [--prism-tabs-ring:calc(var(--prism-focus-ring-width)_+_var(--prism-focus-ring-offset))] [clip-path:inset(calc(var(--prism-tabs-ring)_*_-1)_calc(max(0,_var(--prism-tabs-offset,_0))_*_100%_-_var(--prism-tabs-ring))_calc(var(--prism-tabs-ring)_*_-1)_calc(max(0,_var(--prism-tabs-offset,_0)_*_-1)_*_100%_-_var(--prism-tabs-ring)))] [transition:transform_var(--prism-duration-slow)_var(--prism-easing-standard),_clip-path_var(--prism-duration-slow)_var(--prism-easing-standard),_visibility_var(--prism-duration-slow)_linear] rounded-prism-sm focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:var(--prism-focus-ring-offset)]",
+    "base": "[min-width:0] [--prism-tabs-ring:calc(var(--prism-focus-ring-width)_+_var(--prism-focus-ring-offset))] [--prism-swap-outset:var(--prism-tabs-ring)] [clip-path:inset(calc(var(--prism-tabs-ring)_*_-1))] data-[motion=enter]:[animation:prism-swap-in_var(--prism-duration-slow)_var(--prism-easing-standard)] data-[motion=exit]:[animation:prism-swap-out_var(--prism-duration-slow)_var(--prism-easing-standard)] rounded-prism-sm focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:var(--prism-focus-ring-offset)]",
     "variants": {
       "orientation": {
         "horizontal": "[grid-area:2_/_1]",
@@ -101,11 +102,22 @@ interface TabsContextValue {
   orientation: Orientation;
   activationMode: "automatic" | "manual";
   variants: { orientation: Orientation; variant: string; size: string };
-  /** Tab values in DOM order; empty until measured. */
-  order: string[];
   /** Which way the last change moved: forward = to a later tab. */
-  direction: "forward" | "backward" | undefined;
+  direction: Direction | undefined;
+  /** The change whose panels are sliding right now (null at rest). */
+  slide: Slide | null;
 }
+
+type Direction = "forward" | "backward";
+
+/** A change in progress: the panel sliding out, and which way. */
+interface Slide {
+  from: string;
+  direction: Direction;
+}
+
+/** Ends a slide if its animationend never arrives (e.g. inside a hidden ancestor). */
+const SLIDE_FALLBACK_MS = 2000;
 
 const TabsContext = createContext<TabsContextValue | null>(null);
 
@@ -145,6 +157,7 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(
       size = "md",
       className,
       children,
+      onAnimationEnd,
       ...props
     },
     ref,
@@ -158,33 +171,57 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(
     const rootRef = useRef<HTMLDivElement>(null);
     const composedRef = useComposedRefs(ref, rootRef);
 
-    // Tab order drives where inactive panels wait (before or after the
-    // selected one), so a change slides the panels the way the tabs moved
-    const [order, setOrder] = useState<string[]>([]);
-    const [direction, setDirection] = useState<"forward" | "backward">();
+    // Tab order says which way a change moved, so the panels slide that way.
+    // Only the two panels a change moves are translated, and only until the
+    // new one's slide ends: at rest nothing sticks out of the root.
+    const [direction, setDirection] = useState<Direction>();
+    const [slide, setSlide] = useState<Slide | null>(null);
     const previous = useRef(value);
     useIsomorphicLayoutEffect(() => {
       const root = rootRef.current;
       if (!root) return;
-      const next = Array.from(root.querySelectorAll<HTMLElement>('[role="tab"]'))
+      const order = Array.from(root.querySelectorAll<HTMLElement>('[role="tab"]'))
         .filter((tab) => tab.closest('[data-slot="tabs"]') === root)
         .map((tab) => tab.dataset.value ?? "");
-      setOrder((current) => (current.length === next.length && current.every((v, i) => v === next[i]) ? current : next));
-      const from = previous.current == null ? -1 : next.indexOf(previous.current);
-      const to = value == null ? -1 : next.indexOf(value);
+      const last = previous.current;
+      const from = last == null ? -1 : order.indexOf(last);
+      const to = value == null ? -1 : order.indexOf(value);
       previous.current = value;
-      if (from !== -1 && to !== -1 && from !== to) setDirection(to > from ? "forward" : "backward");
+      if (last == null || from === -1 || to === -1 || from === to) return;
+      const moved: Direction = to > from ? "forward" : "backward";
+      setDirection(moved);
+      setSlide({ from: last, direction: moved });
     });
+    useEffect(() => {
+      if (!slide) return;
+      const timer = setTimeout(() => setSlide(null), SLIDE_FALLBACK_MS);
+      return () => clearTimeout(timer);
+    }, [slide]);
+
+    const settle = (event: AnimationEvent<HTMLDivElement>) => {
+      onAnimationEnd?.(event);
+      const panel = event.target as HTMLElement;
+      // The entering panel of this Tabs (not a nested one) finished sliding in
+      if (
+        event.animationName === "prism-swap-in" &&
+        panel.getAttribute("data-motion") === "enter" &&
+        panel.closest('[data-slot="tabs"]') === rootRef.current
+      ) {
+        setSlide(null);
+      }
+    };
 
     return (
       <TabsContext.Provider
-        value={{ value, select, baseId: useId(), orientation, activationMode, variants, order, direction }}
+        value={{ value, select, baseId: useId(), orientation, activationMode, variants, direction, slide }}
       >
         <div
           {...props}
           ref={composedRef}
           data-slot="tabs"
           data-direction={direction}
+          data-sliding={slide ? "" : undefined}
+          onAnimationEnd={settle}
           {...variantData(variants)}
           className={slotClass(slots, "root", variants, className)}
         >
@@ -367,10 +404,10 @@ export const TabPanel = forwardRef<HTMLDivElement, TabPanelProps>(
       panelRef.current?.toggleAttribute("inert", !selected);
     }, [selected]);
 
-    // -1 waits before the selected panel, 1 after it
-    const self = tabs.order.indexOf(value);
-    const active = tabs.value == null ? -1 : tabs.order.indexOf(tabs.value);
-    const offset = selected ? 0 : self !== -1 && active !== -1 && self < active ? -1 : 1;
+    // Sliding in from the side the tabs moved toward, or out the other way
+    const forward = tabs.slide?.direction === "forward";
+    const motion = !tabs.slide ? undefined : selected ? "enter" : tabs.slide.from === value ? "exit" : undefined;
+    const slideX = motion === "enter" ? (forward ? 1 : -1) : motion === "exit" ? (forward ? -1 : 1) : undefined;
 
     return (
       <div
@@ -384,10 +421,11 @@ export const TabPanel = forwardRef<HTMLDivElement, TabPanelProps>(
         aria-hidden={selected ? undefined : true}
         data-state={selected ? "active" : "inactive"}
         data-direction={tabs.direction}
+        data-motion={motion}
         data-slot="tabs-panel"
         style={{
           ...style,
-          "--prism-tabs-offset": offset,
+          ...(slideX === undefined ? null : { "--prism-swap-x": slideX }),
           ...(selected ? null : { visibility: "hidden" }),
         } as CSSProperties}
         {...variantData(tabs.variants)}

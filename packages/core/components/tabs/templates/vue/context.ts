@@ -15,7 +15,17 @@ export interface TabsContextValue {
   /** Registered tabs in DOM order. */
   tabs: Collection<TabEntry>;
   /** Which way the last change moved: forward = to a later tab. */
-  direction: Readonly<Ref<"forward" | "backward" | undefined>>;
+  direction: Readonly<Ref<Direction | undefined>>;
+  /** The change whose panels are sliding right now (null at rest). */
+  slide: Readonly<Ref<Slide | null>>;
+}
+
+export type Direction = "forward" | "backward";
+
+/** A change in progress: the panel sliding out, and which way. */
+export interface Slide {
+  from: string;
+  direction: Direction;
 }
 
 export const TabsContext: InjectionKey<TabsContextValue> = Symbol("PrismTabs");

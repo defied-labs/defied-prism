@@ -238,6 +238,42 @@ ${colorDeclarations("dark", "    ")}
   }
 }
 
+/*
+ * Content swapping in from, or out to, one side (tab panels). Set
+ * --prism-swap-x per run: 1 = the right, -1 = the left (one width). The clip
+ * moves against the slide, so the element only paints inside its own box,
+ * outset by --prism-swap-outset (e.g. a focus ring). Neither keyframe holds:
+ * at rest the element is untranslated, so it never adds scrollable overflow.
+ * prism-swap-out keeps the element visible while it plays.
+ */
+@keyframes prism-swap-in {
+  from {
+    transform: translateX(calc(var(--prism-swap-x, 1) * 100%));
+    clip-path: inset(
+      calc(var(--prism-swap-outset, 0px) * -1)
+      calc(max(0, var(--prism-swap-x, 1)) * 100% - var(--prism-swap-outset, 0px))
+      calc(var(--prism-swap-outset, 0px) * -1)
+      calc(max(0, var(--prism-swap-x, 1) * -1) * 100% - var(--prism-swap-outset, 0px))
+    );
+  }
+}
+
+@keyframes prism-swap-out {
+  from {
+    visibility: visible;
+  }
+  to {
+    visibility: visible;
+    transform: translateX(calc(var(--prism-swap-x, -1) * 100%));
+    clip-path: inset(
+      calc(var(--prism-swap-outset, 0px) * -1)
+      calc(max(0, var(--prism-swap-x, -1)) * 100% - var(--prism-swap-outset, 0px))
+      calc(var(--prism-swap-outset, 0px) * -1)
+      calc(max(0, var(--prism-swap-x, -1) * -1) * 100% - var(--prism-swap-outset, 0px))
+    );
+  }
+}
+
 /* Content drifting into focus; set --prism-float-x / --prism-float-y */
 @keyframes prism-float-in {
   from {

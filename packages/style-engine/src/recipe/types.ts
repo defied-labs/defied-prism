@@ -67,6 +67,11 @@ export const RECIPE_STATES = {
   _highlighted: { css: "[data-highlighted]", tailwind: "data-highlighted:" },
   /** A pointer is dragging the control (slider thumbs). */
   _dragging: { css: "[data-dragging]", tailwind: "data-dragging:" },
+  /** An element animating in or out of view (a tab panel sliding in or out). */
+  _entering: { css: '[data-motion="enter"]', tailwind: "data-[motion=enter]:" },
+  _exiting: { css: '[data-motion="exit"]', tailwind: "data-[motion=exit]:" },
+  /** A container whose children are mid-slide (tabs while panels move). */
+  _sliding: { css: "[data-sliding]", tailwind: "data-sliding:" },
   _invalid: { css: '[aria-invalid="true"]', tailwind: "aria-invalid:" },
   _horizontal: {
     css: '[data-orientation="horizontal"]',

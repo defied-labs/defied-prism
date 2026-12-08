@@ -2,7 +2,7 @@
 import { computed, normalizeClass, provide, ref, useAttrs, useId, watch } from "vue";
 import { useCollection, useControllableState } from "@defied/prism-vue";
 import { slotClass, variantData } from "@defied/prism-core";
-import { TabsContext, type Orientation, type TabEntry } from "./context";
+import { TabsContext, type Direction, type Orientation, type Slide, type TabEntry } from "./context";
 import { slots } from "./styles";
 
 export interface TabsProps {
@@ -54,15 +54,42 @@ const variants = computed(() => ({
 
 const tabs = useCollection<TabEntry>();
 
-// Inactive panels wait before or after the selected one by tab order, so a
-// change slides the panels the way the tabs moved
-const direction = ref<"forward" | "backward">();
+// Tab order says which way a change moved, so the panels slide that way.
+// Only the two panels a change moves are translated, and only until the new
+// one's slide ends: at rest nothing sticks out of the root.
+const direction = ref<Direction>();
+const slide = ref<Slide | null>(null);
 watch(value, (to, from) => {
   const values = tabs.items.value.map((tab) => tab.value);
   const a = from == null ? -1 : values.indexOf(from);
   const b = to == null ? -1 : values.indexOf(to);
-  if (a !== -1 && b !== -1 && a !== b) direction.value = b > a ? "forward" : "backward";
+  if (from == null || a === -1 || b === -1 || a === b) return;
+  const moved: Direction = b > a ? "forward" : "backward";
+  direction.value = moved;
+  slide.value = { from, direction: moved };
 });
+// Ends a slide if its animationend never arrives (e.g. inside a hidden ancestor)
+const SLIDE_FALLBACK_MS = 2000;
+watch(slide, (current, _previous, onCleanup) => {
+  if (!current) return;
+  const timer = setTimeout(() => {
+    slide.value = null;
+  }, SLIDE_FALLBACK_MS);
+  onCleanup(() => clearTimeout(timer));
+});
+
+function settle(event: AnimationEvent) {
+  const panel = event.target as HTMLElement;
+  const root = event.currentTarget as HTMLElement;
+  // The entering panel of this Tabs (not a nested one) finished sliding in
+  if (
+    event.animationName === "prism-swap-in" &&
+    panel.getAttribute("data-motion") === "enter" &&
+    panel.closest('[data-slot="tabs"]') === root
+  ) {
+    slide.value = null;
+  }
+}
 
 provide(TabsContext, {
   value,
@@ -75,15 +102,24 @@ provide(TabsContext, {
   variants,
   tabs,
   direction,
+  slide,
 });
 
 // Read in the render, so attribute changes re-render the root
 const rootAttrs = () => {
-  const { class: className, ...rest } = attrs;
+  const { class: className, onAnimationend, ...rest } = attrs;
   return {
     ...rest,
+    // Keeps a consumer's @animationend listener(s) alongside ours
+    onAnimationend: (event: AnimationEvent) => {
+      for (const listener of [onAnimationend].flat()) {
+        if (typeof listener === "function") listener(event);
+      }
+      settle(event);
+    },
     "data-slot": "tabs",
     "data-direction": direction.value,
+    "data-sliding": slide.value ? "" : undefined,
     ...variantData(variants.value),
     class: slotClass(slots, "root", variants.value, normalizeClass(className)),
   };

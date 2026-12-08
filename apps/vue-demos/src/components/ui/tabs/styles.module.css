@@ -3,6 +3,13 @@
   display: grid;
   gap: var(--prism-space-3);
   font-family: var(--prism-font-sans);
+  --prism-tabs-ring: calc(var(--prism-focus-ring-width) + var(--prism-focus-ring-offset));
+}
+
+.root[data-sliding] {
+  overflow-x: clip;
+  overflow-y: clip;
+  overflow-clip-margin: var(--prism-tabs-ring);
 }
 
 .list {
@@ -73,11 +80,18 @@
 
 .panel {
   min-width: 0;
-  transform: translateX(calc(var(--prism-tabs-offset, 0) * 100%));
   --prism-tabs-ring: calc(var(--prism-focus-ring-width) + var(--prism-focus-ring-offset));
-  clip-path: inset(calc(var(--prism-tabs-ring) * -1) calc(max(0, var(--prism-tabs-offset, 0)) * 100% - var(--prism-tabs-ring)) calc(var(--prism-tabs-ring) * -1) calc(max(0, var(--prism-tabs-offset, 0) * -1) * 100% - var(--prism-tabs-ring)));
-  transition: transform var(--prism-duration-slow) var(--prism-easing-standard), clip-path var(--prism-duration-slow) var(--prism-easing-standard), visibility var(--prism-duration-slow) linear;
+  --prism-swap-outset: var(--prism-tabs-ring);
+  clip-path: inset(calc(var(--prism-tabs-ring) * -1));
   border-radius: var(--prism-radius-sm);
+}
+
+.panel[data-motion="enter"] {
+  animation: prism-swap-in var(--prism-duration-slow) var(--prism-easing-standard);
+}
+
+.panel[data-motion="exit"] {
+  animation: prism-swap-out var(--prism-duration-slow) var(--prism-easing-standard);
 }
 
 .panel:focus-visible {

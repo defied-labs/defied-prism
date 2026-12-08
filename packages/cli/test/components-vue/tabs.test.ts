@@ -19,6 +19,13 @@ afterEach(cleanup);
 afterAll(() => rmSync(path.join(generatedRoot, NAMESPACE), { recursive: true, force: true }));
 
 const VALUES = ["account", "billing", "team", "danger"];
+
+/** jsdom runs no CSS animations: dispatch the animationend a browser would. */
+async function endSlide(target: HTMLElement, animationName = "prism-swap-in") {
+  const event = new AnimationEvent("animationend", { bubbles: true, animationName });
+  target.dispatchEvent(event);
+  await nextTick();
+}
 const show = (node: () => unknown) => render({ render: node });
 
 function tabs(props: Record<string, unknown> = {}, disabled: string[] = [], values = VALUES) {
@@ -70,7 +77,7 @@ describe("Tabs (vue)", () => {
     expect(screen.queryByText("billing panel")).not.toBeVisible();
   });
 
-  it("keeps inactive panels in layout, inert, and placed by tab order", async () => {
+  it("keeps inactive panels in layout, inert, and slides only the two panels a change moves", async () => {
     const user = userEvent.setup();
     await renderTabs({ defaultValue: "billing" });
     const panel = (v: string) => screen.getByText(`${v} panel`);
@@ -82,16 +89,34 @@ describe("Tabs (vue)", () => {
     }
     expect(panel("billing").hasAttribute("inert")).toBe(false);
     expect(panel("billing").hasAttribute("aria-hidden")).toBe(false);
-    const offset = (v: string) => panel(v).style.getPropertyValue("--prism-tabs-offset");
-    expect([offset("account"), offset("billing"), offset("team")]).toEqual(["-1", "0", "1"]);
+    const root = () => panel("billing").closest('[data-slot="tabs"]') as HTMLElement;
+    const motion = (v: string) => [panel(v).getAttribute("data-motion"), panel(v).style.getPropertyValue("--prism-swap-x")];
+    // At rest nothing is translated: waiting panels beside the selected one
+    // would count as scrollable overflow and widen the page
+    for (const v of VALUES) expect(motion(v)).toEqual([null, ""]);
+    expect(root().hasAttribute("data-sliding")).toBe(false);
 
+    // A change slides the new panel in from the side the tabs moved toward and
+    // the old one out the other way; the root clips only while they move
     await user.click(tab("danger"));
-    expect(screen.getByText("billing panel").closest('[data-slot="tabs"]')?.getAttribute("data-direction")).toBe("forward");
-    expect(panel("danger").getAttribute("data-direction")).toBe("forward");
-    expect(offset("billing")).toBe("-1");
+    expect(root().getAttribute("data-direction")).toBe("forward");
+    expect(root().hasAttribute("data-sliding")).toBe(true);
+    expect(motion("danger")).toEqual(["enter", "1"]);
+    expect(motion("billing")).toEqual(["exit", "-1"]);
+    expect(motion("account")).toEqual([null, ""]);
+
+    // The entering panel's animation ending settles everything back at rest
+    await endSlide(panel("danger"));
+    for (const v of VALUES) expect(motion(v)).toEqual([null, ""]);
+    expect(root().hasAttribute("data-sliding")).toBe(false);
+
     await user.click(tab("account"));
-    expect(panel("account").getAttribute("data-direction")).toBe("backward");
-    expect(offset("danger")).toBe("1");
+    expect(root().getAttribute("data-direction")).toBe("backward");
+    expect(motion("account")).toEqual(["enter", "-1"]);
+    expect(motion("danger")).toEqual(["exit", "1"]);
+    // Another animation ending (not the entering panel's slide) settles nothing
+    await endSlide(panel("danger"), "prism-swap-out");
+    expect(root().hasAttribute("data-sliding")).toBe(true);
   });
 
   it("uses a roving tabindex", async () => {

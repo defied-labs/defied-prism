@@ -194,6 +194,19 @@ if (missingTokens.length) {
   failures.push(`registry recipes reference tokens missing from ${tokens.origin} tokens.css: ${missingTokens.join(", ")}`);
 }
 
+// Keyframes recipes animate with (`animation: prism-slide-in 300ms …`) ship in tokens.css too
+const keyframeRefs = new Set(
+  filesUnder(registry, (f) => f.endsWith("recipe.json")).flatMap((f) =>
+    [...readFileSync(f, "utf8").matchAll(/"animation(?:Name)?":\s*"([^"]+)"/g)].flatMap((m) =>
+      [...m[1].matchAll(/(?<![\w-])prism-[a-z0-9-]+/g)].map((k) => k[0]),
+    ),
+  ),
+);
+const missingKeyframes = [...keyframeRefs].filter((name) => !tokenCss.includes(`@keyframes ${name} {`));
+if (missingKeyframes.length) {
+  failures.push(`registry recipes animate with keyframes missing from ${tokens.origin} tokens.css: ${missingKeyframes.join(", ")}`);
+}
+
 rmSync(tmp, { recursive: true, force: true });
 if (failures.length) {
   console.error(`✗ Release dependency check failed. Bump (or publish first) the package each line names:\n  ${failures.join("\n  ")}`);

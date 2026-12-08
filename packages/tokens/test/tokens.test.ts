@@ -52,6 +52,12 @@ describe("token references", () => {
 describe("generated CSS", () => {
   const css = buildTokensCss();
 
+  it("defines each keyframes name once (a later @keyframes silently replaces an earlier one)", () => {
+    const names = [...css.matchAll(/@keyframes\s+([\w-]+)/g)].map((m) => m[1]);
+    const duplicates = names.filter((name, i) => names.indexOf(name) !== i);
+    expect(duplicates).toEqual([]);
+  });
+
   it("declares every token", () => {
     for (const path of tokenPaths) {
       expect(css).toContain(cssVar(path).slice(4, -1) + ":");

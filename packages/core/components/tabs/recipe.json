@@ -3,7 +3,13 @@
   "base": {
     "display": "grid",
     "gap": "{space.3}",
-    "fontFamily": "{font.sans}"
+    "fontFamily": "{font.sans}",
+    "--prism-tabs-ring": "calc({focus.ring-width} + {focus.ring-offset})",
+    "_sliding": {
+      "overflowX": "clip",
+      "overflowY": "clip",
+      "overflowClipMargin": "var(--prism-tabs-ring)"
+    }
   },
   "slots": {
     "list": {
@@ -65,10 +71,15 @@
     },
     "panel": {
       "minWidth": "0",
-      "transform": "translateX(calc(var(--prism-tabs-offset, 0) * 100%))",
       "--prism-tabs-ring": "calc({focus.ring-width} + {focus.ring-offset})",
-      "clipPath": "inset(calc(var(--prism-tabs-ring) * -1) calc(max(0, var(--prism-tabs-offset, 0)) * 100% - var(--prism-tabs-ring)) calc(var(--prism-tabs-ring) * -1) calc(max(0, var(--prism-tabs-offset, 0) * -1) * 100% - var(--prism-tabs-ring)))",
-      "transition": "transform {duration.slow} {easing.standard}, clip-path {duration.slow} {easing.standard}, visibility {duration.slow} linear",
+      "--prism-swap-outset": "var(--prism-tabs-ring)",
+      "clipPath": "inset(calc(var(--prism-tabs-ring) * -1))",
+      "_entering": {
+        "animation": "prism-swap-in {duration.slow} {easing.standard}"
+      },
+      "_exiting": {
+        "animation": "prism-swap-out {duration.slow} {easing.standard}"
+      },
       "borderRadius": "{radius.sm}",
       "_focusVisible": {
         "outline": "{focus.ring-width} solid {color.ring}",

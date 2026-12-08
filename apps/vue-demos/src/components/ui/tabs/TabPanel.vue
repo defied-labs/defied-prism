@@ -19,18 +19,21 @@ const rootAttrs = () => {
   const { class: className, style, ...rest } = attrs;
   const selected = ctx.value.value === props.value;
   const variants = ctx.variants.value;
-  // -1 waits before the selected panel, 1 after it
-  const values = ctx.tabs.items.value.map((tab) => tab.value);
-  const self = values.indexOf(props.value);
-  const active = ctx.value.value == null ? -1 : values.indexOf(ctx.value.value);
-  const offset = selected ? 0 : self !== -1 && active !== -1 && self < active ? -1 : 1;
+  // Sliding in from the side the tabs moved toward, or out the other way
+  const slide = ctx.slide.value;
+  const forward = slide?.direction === "forward";
+  const motion = !slide ? undefined : selected ? "enter" : slide.from === props.value ? "exit" : undefined;
+  const slideX = motion === "enter" ? (forward ? 1 : -1) : motion === "exit" ? (forward ? -1 : 1) : undefined;
   return {
     ...rest,
     // Inactive panels stay in layout (all panels share one grid cell, so the
     // region keeps the size of the largest) but are invisible and inert
     style: [
       normalizeStyle(style),
-      { "--prism-tabs-offset": offset, ...(selected ? null : { visibility: "hidden" }) },
+      {
+        ...(slideX === undefined ? null : { "--prism-swap-x": slideX }),
+        ...(selected ? null : { visibility: "hidden" }),
+      },
     ],
     role: "tabpanel",
     id: idFor(ctx.baseId, "panel", props.value),
@@ -40,6 +43,7 @@ const rootAttrs = () => {
     inert: selected ? undefined : true,
     "data-state": selected ? "active" : "inactive",
     "data-direction": ctx.direction.value,
+    "data-motion": motion,
     "data-slot": "tabs-panel",
     ...variantData(variants),
     class: slotClass(slots, "panel", variants, normalizeClass(className)),
