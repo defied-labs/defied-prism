@@ -1,0 +1,26 @@
+{
+  "tokens": [
+    "color.bg",
+    "color.border-strong",
+    "color.fg",
+    "color.primary",
+    "color.ring",
+    "duration.fast",
+    "easing.standard",
+    "focus.ring-offset",
+    "focus.ring-width",
+    "font.sans",
+    "leading.tight",
+    "opacity.disabled",
+    "radius.full",
+    "shadow.sm",
+    "space.2",
+    "text.md",
+    "text.sm"
+  ],
+  "classNames": {
+    "root": "prism-switch",
+    "track": "prism-switch-track",
+    "thumb": "prism-switch-thumb"
+  }
+}

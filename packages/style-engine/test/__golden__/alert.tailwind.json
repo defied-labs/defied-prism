@@ -1,0 +1,38 @@
+{
+  "root": {
+    "base": "flex items-start gap-prism-3 py-prism-3 px-prism-4 border border-solid rounded-prism-lg font-prism-sans text-prism-sm leading-prism-normal data-[state=open]:[animation:prism-expand_var(--prism-duration-normal)_var(--prism-easing-emphasized),_prism-fade-in_var(--prism-duration-normal)_var(--prism-easing-standard)] data-[state=closed]:pointer-events-none data-[state=closed]:[animation:prism-collapse_var(--prism-duration-normal)_var(--prism-easing-exit)_forwards,_prism-fade-out_var(--prism-duration-fast)_var(--prism-easing-exit)_forwards]",
+    "variants": {
+      "status": {
+        "neutral": "bg-prism-neutral-bg text-prism-neutral-fg border-prism-neutral-border",
+        "info": "bg-prism-info-bg text-prism-info-fg border-prism-info-border",
+        "success": "bg-prism-success-bg text-prism-success-fg border-prism-success-border",
+        "warning": "bg-prism-warning-bg text-prism-warning-fg border-prism-warning-border",
+        "danger": "bg-prism-danger-bg text-prism-danger-fg border-prism-danger-border"
+      }
+    }
+  },
+  "icon": {
+    "base": "inline-flex shrink-0 w-[1.25em] h-[1.25em] mt-[0.125em]",
+    "variants": {}
+  },
+  "content": {
+    "base": "flex flex-col gap-prism-1 grow [min-width:0]",
+    "variants": {}
+  },
+  "title": {
+    "base": "font-prism-semibold leading-prism-tight",
+    "variants": {}
+  },
+  "description": {
+    "base": "text-inherit",
+    "variants": {}
+  },
+  "action": {
+    "base": "flex items-center gap-prism-2 shrink-0",
+    "variants": {}
+  },
+  "close": {
+    "base": "shrink-0",
+    "variants": {}
+  }
+}

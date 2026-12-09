@@ -1,0 +1,8 @@
+{
+  "tokens": [
+    "color.border"
+  ],
+  "classNames": {
+    "root": "prism-divider"
+  }
+}

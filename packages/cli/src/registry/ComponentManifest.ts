@@ -1,4 +1,5 @@
 import type { ComponentContract } from "./contract";
+import type { Portability } from "@defied/prism-style-engine";
 
 export const MANIFEST_VERSION = "1.0";
 
@@ -134,6 +135,12 @@ export interface ComponentManifest {
   registryDependencies?: string[];
 
   tokens: TokenRequirement[];
+
+  /**
+   * Derived from the recipe by build-registry (ADR-0001 D5); never
+   * hand-edited. Absent in manifests from older registries.
+   */
+  portability?: Portability;
 
   accessibility: AccessibilitySpec;
 

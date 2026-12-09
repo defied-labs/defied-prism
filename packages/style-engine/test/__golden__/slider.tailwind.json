@@ -1,0 +1,28 @@
+{
+  "root": {
+    "base": "relative flex items-center justify-center box-border shrink-0 [touch-action:none] select-none cursor-pointer focus-visible:[outline:none] focus-visible:[&_[data-part=thumb]]:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[&_[data-part=thumb]]:[outline-offset:var(--prism-focus-ring-offset)] aria-disabled:opacity-(--prism-opacity-disabled) aria-disabled:cursor-not-allowed not-aria-disabled:hover:[&_[data-part=thumb]]:[scale:1.15] data-dragging:[&_[data-part=thumb]]:[box-shadow:var(--prism-shadow-sm),_0_0_0_0.25rem_color-mix(in_srgb,_var(--prism-color-ring)_30%,_transparent)] [&_[data-part=thumb]]:absolute [&_[data-part=thumb]]:box-border [&_[data-part=thumb]]:w-(--prism-slider-thumb) [&_[data-part=thumb]]:h-(--prism-slider-thumb) [&_[data-part=thumb]]:rounded-prism-full [&_[data-part=thumb]]:border-2 [&_[data-part=thumb]]:border-solid [&_[data-part=thumb]]:border-prism-primary [&_[data-part=thumb]]:bg-prism-bg [&_[data-part=thumb]]:shadow-prism-sm [&_[data-part=thumb]]:pointer-events-none [&_[data-part=thumb]]:[transition:scale_var(--prism-duration-fast)_var(--prism-easing-standard),_box-shadow_var(--prism-duration-fast)_var(--prism-easing-standard)]",
+    "variants": {
+      "orientation": {
+        "horizontal": "flex-row w-full min-w-[8rem] h-(--prism-slider-thumb) [padding-block:calc((var(--prism-slider-thumb)_-_var(--prism-slider-track))_/_2)] [padding-inline:0] [&_[data-part=thumb]]:[left:calc(var(--prism-slider-fraction,_0)_*_(100%_-_var(--prism-slider-thumb)))] [&_[data-part=thumb]]:[top:0]",
+        "vertical": "flex-col w-(--prism-slider-thumb) [min-width:0] h-[8rem] [padding-inline:calc((var(--prism-slider-thumb)_-_var(--prism-slider-track))_/_2)] [padding-block:0] [&_[data-part=thumb]]:[top:calc((1_-_var(--prism-slider-fraction,_0))_*_(100%_-_var(--prism-slider-thumb)))] [&_[data-part=thumb]]:[left:0]"
+      },
+      "size": {
+        "sm": "[--prism-slider-thumb:1rem] [--prism-slider-track:0.25rem]",
+        "md": "[--prism-slider-thumb:1.25rem] [--prism-slider-track:0.375rem]"
+      }
+    }
+  },
+  "track": {
+    "base": "relative grow [align-self:stretch] overflow-hidden rounded-prism-full bg-prism-muted",
+    "variants": {}
+  },
+  "range": {
+    "base": "absolute bg-prism-primary",
+    "variants": {
+      "orientation": {
+        "horizontal": "[top:0] [bottom:0] [left:0] [width:calc(var(--prism-slider-fraction,_0)_*_100%)] [height:auto]",
+        "vertical": "[left:0] [right:0] [bottom:0] [height:calc(var(--prism-slider-fraction,_0)_*_100%)] [width:auto]"
+      }
+    }
+  }
+}

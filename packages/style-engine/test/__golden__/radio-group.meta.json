@@ -1,0 +1,29 @@
+{
+  "tokens": [
+    "color.bg",
+    "color.border-strong",
+    "color.danger-solid",
+    "color.fg",
+    "color.primary",
+    "color.primary-fg",
+    "color.ring",
+    "duration.normal",
+    "easing.standard",
+    "focus.ring-offset",
+    "focus.ring-width",
+    "font.sans",
+    "leading.tight",
+    "opacity.disabled",
+    "radius.full",
+    "space.2",
+    "space.3",
+    "text.md",
+    "text.sm"
+  ],
+  "classNames": {
+    "root": "prism-radio-group",
+    "item": "prism-radio-group-item",
+    "control": "prism-radio-group-control",
+    "radio": "prism-radio-group-radio"
+  }
+}

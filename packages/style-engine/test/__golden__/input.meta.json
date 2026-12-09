@@ -1,0 +1,30 @@
+{
+  "tokens": [
+    "color.bg",
+    "color.border-strong",
+    "color.danger-solid",
+    "color.fg",
+    "color.muted",
+    "color.muted-fg",
+    "color.ring",
+    "control.lg",
+    "control.md",
+    "control.sm",
+    "duration.fast",
+    "easing.standard",
+    "focus.ring-width",
+    "font.sans",
+    "leading.normal",
+    "opacity.disabled",
+    "radius.lg",
+    "radius.md",
+    "space.2",
+    "space.3",
+    "space.4",
+    "text.md",
+    "text.sm"
+  ],
+  "classNames": {
+    "root": "prism-input"
+  }
+}

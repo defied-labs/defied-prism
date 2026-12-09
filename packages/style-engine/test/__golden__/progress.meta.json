@@ -1,0 +1,21 @@
+{
+  "tokens": [
+    "color.danger-solid",
+    "color.info-solid",
+    "color.muted",
+    "color.neutral-solid",
+    "color.success-solid",
+    "color.warning-solid",
+    "duration.normal",
+    "duration.slow",
+    "easing.standard",
+    "radius.full",
+    "space.1",
+    "space.2",
+    "space.3"
+  ],
+  "classNames": {
+    "root": "prism-progress",
+    "indicator": "prism-progress-indicator"
+  }
+}

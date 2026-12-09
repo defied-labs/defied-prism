@@ -1,0 +1,27 @@
+{
+  "root": {
+    "base": "relative block w-full overflow-hidden rounded-prism-full bg-prism-muted",
+    "variants": {
+      "size": {
+        "sm": "h-prism-1",
+        "md": "h-prism-2",
+        "lg": "h-prism-3"
+      }
+    }
+  },
+  "indicator": {
+    "base": "block h-full [border-radius:inherit] [transition:width_var(--prism-duration-normal)_var(--prism-easing-standard)]",
+    "variants": {
+      "status": {
+        "neutral": "bg-prism-neutral-solid",
+        "info": "bg-prism-info-solid",
+        "success": "bg-prism-success-solid",
+        "warning": "bg-prism-warning-solid",
+        "danger": "bg-prism-danger-solid"
+      },
+      "indeterminate": {
+        "true": "[animation:prism-indeterminate_calc(var(--prism-duration-slow)_*_4)_var(--prism-easing-standard)_infinite]"
+      }
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "tokens": [
+    "color.bg-subtle",
+    "color.border",
+    "color.fg",
+    "color.muted",
+    "color.muted-fg",
+    "color.ring",
+    "duration.fast",
+    "easing.standard",
+    "focus.ring-offset",
+    "focus.ring-width",
+    "font.sans",
+    "leading.normal",
+    "radius.sm",
+    "space.1",
+    "space.2",
+    "space.3",
+    "space.4",
+    "text.sm",
+    "weight.medium",
+    "weight.semibold"
+  ],
+  "classNames": {
+    "root": "prism-table",
+    "scroll": "prism-table-scroll",
+    "caption": "prism-table-caption",
+    "header": "prism-table-header",
+    "body": "prism-table-body",
+    "footer": "prism-table-footer",
+    "row": "prism-table-row",
+    "head": "prism-table-head",
+    "cell": "prism-table-cell"
+  }
+}

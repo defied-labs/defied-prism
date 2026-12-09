@@ -1,0 +1,21 @@
+{
+  "root": {
+    "base": "inline-flex items-center justify-center",
+    "variants": {}
+  },
+  "indicator": {
+    "base": "inline-block shrink-0 rounded-prism-full border-2 border-solid [border-color:currentColor_transparent_currentColor_currentColor] [animation:prism-spin_0.7s_linear_infinite]",
+    "variants": {
+      "size": {
+        "xs": "w-[0.75rem] h-[0.75rem]",
+        "sm": "w-[1rem] h-[1rem]",
+        "md": "w-[1.5rem] h-[1.5rem]",
+        "lg": "w-[2rem] h-[2rem]"
+      }
+    }
+  },
+  "label": {
+    "base": "absolute w-[1px] h-[1px] p-0 m-[-1px] overflow-hidden [clip:rect(0,_0,_0,_0)] whitespace-nowrap border-0",
+    "variants": {}
+  }
+}

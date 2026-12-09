@@ -346,5 +346,242 @@
     "e2e": false
   },
   "migrations": [],
-  "registryPath": "components/drawer"
+  "registryPath": "components/drawer",
+  "portability": {
+    "native": "blocked",
+    "undecided": [
+      {
+        "slot": "overlay",
+        "origin": "base",
+        "path": "",
+        "property": "position",
+        "reason": "position: fixed"
+      },
+      {
+        "slot": "overlay",
+        "origin": "base",
+        "path": "",
+        "property": "animation",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "overlay",
+        "origin": "base",
+        "path": "_closed",
+        "property": "animation",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "content",
+        "origin": "base",
+        "path": "",
+        "property": "position",
+        "reason": "position: fixed"
+      },
+      {
+        "slot": "content",
+        "origin": "base",
+        "path": "",
+        "property": "overflowY",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "content",
+        "origin": "base",
+        "path": "",
+        "property": "animation",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "content",
+        "origin": "base",
+        "path": "_closed",
+        "property": "animation",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "content",
+        "origin": "base",
+        "path": "_focusVisible",
+        "property": "outline",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "content",
+        "origin": "base",
+        "path": "_focusVisible",
+        "property": "outlineOffset",
+        "reason": "calc()"
+      },
+      {
+        "slot": "content",
+        "origin": "side.left",
+        "path": "slot:content",
+        "property": "--prism-slide-x",
+        "reason": "custom property"
+      },
+      {
+        "slot": "content",
+        "origin": "side.left",
+        "path": "slot:content",
+        "property": "inset",
+        "reason": "multi-value shorthand"
+      },
+      {
+        "slot": "content",
+        "origin": "side.left",
+        "path": "slot:content",
+        "property": "width",
+        "reason": "var()"
+      },
+      {
+        "slot": "content",
+        "origin": "side.left",
+        "path": "slot:content",
+        "property": "maxWidth",
+        "reason": "viewport units"
+      },
+      {
+        "slot": "content",
+        "origin": "side.left",
+        "path": "slot:content",
+        "property": "borderWidth",
+        "reason": "multi-value shorthand"
+      },
+      {
+        "slot": "content",
+        "origin": "side.right",
+        "path": "slot:content",
+        "property": "--prism-slide-x",
+        "reason": "custom property"
+      },
+      {
+        "slot": "content",
+        "origin": "side.right",
+        "path": "slot:content",
+        "property": "inset",
+        "reason": "multi-value shorthand"
+      },
+      {
+        "slot": "content",
+        "origin": "side.right",
+        "path": "slot:content",
+        "property": "width",
+        "reason": "var()"
+      },
+      {
+        "slot": "content",
+        "origin": "side.right",
+        "path": "slot:content",
+        "property": "maxWidth",
+        "reason": "viewport units"
+      },
+      {
+        "slot": "content",
+        "origin": "side.right",
+        "path": "slot:content",
+        "property": "borderWidth",
+        "reason": "multi-value shorthand"
+      },
+      {
+        "slot": "content",
+        "origin": "side.top",
+        "path": "slot:content",
+        "property": "--prism-slide-y",
+        "reason": "custom property"
+      },
+      {
+        "slot": "content",
+        "origin": "side.top",
+        "path": "slot:content",
+        "property": "inset",
+        "reason": "multi-value shorthand"
+      },
+      {
+        "slot": "content",
+        "origin": "side.top",
+        "path": "slot:content",
+        "property": "height",
+        "reason": "var()"
+      },
+      {
+        "slot": "content",
+        "origin": "side.top",
+        "path": "slot:content",
+        "property": "maxHeight",
+        "reason": "viewport units"
+      },
+      {
+        "slot": "content",
+        "origin": "side.top",
+        "path": "slot:content",
+        "property": "borderWidth",
+        "reason": "multi-value shorthand"
+      },
+      {
+        "slot": "content",
+        "origin": "side.bottom",
+        "path": "slot:content",
+        "property": "--prism-slide-y",
+        "reason": "custom property"
+      },
+      {
+        "slot": "content",
+        "origin": "side.bottom",
+        "path": "slot:content",
+        "property": "inset",
+        "reason": "multi-value shorthand"
+      },
+      {
+        "slot": "content",
+        "origin": "side.bottom",
+        "path": "slot:content",
+        "property": "height",
+        "reason": "var()"
+      },
+      {
+        "slot": "content",
+        "origin": "side.bottom",
+        "path": "slot:content",
+        "property": "maxHeight",
+        "reason": "viewport units"
+      },
+      {
+        "slot": "content",
+        "origin": "side.bottom",
+        "path": "slot:content",
+        "property": "borderWidth",
+        "reason": "multi-value shorthand"
+      },
+      {
+        "slot": "content",
+        "origin": "size.sm",
+        "path": "slot:content",
+        "property": "--prism-drawer-size",
+        "reason": "custom property"
+      },
+      {
+        "slot": "content",
+        "origin": "size.md",
+        "path": "slot:content",
+        "property": "--prism-drawer-size",
+        "reason": "custom property"
+      },
+      {
+        "slot": "content",
+        "origin": "size.lg",
+        "path": "slot:content",
+        "property": "--prism-drawer-size",
+        "reason": "custom property"
+      },
+      {
+        "slot": "content",
+        "origin": "size.full",
+        "path": "slot:content",
+        "property": "--prism-drawer-size",
+        "reason": "custom property"
+      }
+    ],
+    "webOnly": {}
+  }
 }

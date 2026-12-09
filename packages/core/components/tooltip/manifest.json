@@ -242,5 +242,95 @@
     "e2e": false
   },
   "migrations": [],
-  "registryPath": "components/tooltip"
+  "registryPath": "components/tooltip",
+  "portability": {
+    "native": "blocked",
+    "undecided": [
+      {
+        "slot": "content",
+        "origin": "base",
+        "path": "",
+        "property": "width",
+        "reason": "intrinsic sizing keyword"
+      },
+      {
+        "slot": "content",
+        "origin": "base",
+        "path": "",
+        "property": "--prism-zoom-scale",
+        "reason": "custom property"
+      },
+      {
+        "slot": "content",
+        "origin": "base",
+        "path": "",
+        "property": "animation",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "content",
+        "origin": "base",
+        "path": "_closed",
+        "property": "animation",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "content",
+        "origin": "side.top",
+        "path": "slot:content",
+        "property": "translate",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "content",
+        "origin": "side.top",
+        "path": "slot:content",
+        "property": "--prism-zoom-y",
+        "reason": "custom property"
+      },
+      {
+        "slot": "content",
+        "origin": "side.bottom",
+        "path": "slot:content",
+        "property": "translate",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "content",
+        "origin": "side.bottom",
+        "path": "slot:content",
+        "property": "--prism-zoom-y",
+        "reason": "custom property"
+      },
+      {
+        "slot": "content",
+        "origin": "side.left",
+        "path": "slot:content",
+        "property": "translate",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "content",
+        "origin": "side.left",
+        "path": "slot:content",
+        "property": "--prism-zoom-x",
+        "reason": "custom property"
+      },
+      {
+        "slot": "content",
+        "origin": "side.right",
+        "path": "slot:content",
+        "property": "translate",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "content",
+        "origin": "side.right",
+        "path": "slot:content",
+        "property": "--prism-zoom-x",
+        "reason": "custom property"
+      }
+    ],
+    "webOnly": {}
+  }
 }

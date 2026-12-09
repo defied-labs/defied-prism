@@ -1,0 +1,10 @@
+{
+  "root": {
+    "base": "absolute w-[1px] h-[1px] p-0 m-[-1px] overflow-hidden [clip-path:inset(50%)] whitespace-nowrap border-0",
+    "variants": {
+      "focusable": {
+        "true": "focus:[position:static] focus:[width:auto] focus:[height:auto] focus:m-0 focus:[overflow:visible] focus:[clip-path:none] focus:[white-space:normal]"
+      }
+    }
+  }
+}

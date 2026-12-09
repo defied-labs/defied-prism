@@ -1,0 +1,19 @@
+{
+  "tokens": [
+    "color.fg",
+    "font.sans",
+    "leading.snug",
+    "leading.tight",
+    "text.2xl",
+    "text.3xl",
+    "text.display",
+    "text.lg",
+    "text.md",
+    "text.xl",
+    "weight.bold",
+    "weight.semibold"
+  ],
+  "classNames": {
+    "root": "prism-heading"
+  }
+}

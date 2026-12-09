@@ -1,0 +1,35 @@
+{
+  "tokens": [
+    "color.bg-subtle",
+    "color.border-strong",
+    "color.fg",
+    "color.ghost-hover",
+    "color.muted-fg",
+    "color.ring",
+    "control.md",
+    "control.sm",
+    "duration.fast",
+    "easing.standard",
+    "focus.ring-offset",
+    "focus.ring-width",
+    "font.sans",
+    "leading.tight",
+    "opacity.disabled",
+    "radius.md",
+    "space.1",
+    "space.2",
+    "space.3",
+    "text.sm",
+    "text.xs",
+    "weight.medium"
+  ],
+  "classNames": {
+    "root": "prism-pagination",
+    "list": "prism-pagination-list",
+    "item": "prism-pagination-item",
+    "link": "prism-pagination-link",
+    "previous": "prism-pagination-previous",
+    "next": "prism-pagination-next",
+    "ellipsis": "prism-pagination-ellipsis"
+  }
+}

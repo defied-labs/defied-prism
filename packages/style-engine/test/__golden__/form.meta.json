@@ -1,0 +1,9 @@
+{
+  "tokens": [
+    "font.sans",
+    "space.6"
+  ],
+  "classNames": {
+    "root": "prism-form"
+  }
+}

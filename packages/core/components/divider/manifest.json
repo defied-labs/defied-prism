@@ -142,5 +142,10 @@
     "e2e": false
   },
   "migrations": [],
-  "registryPath": "components/divider"
+  "registryPath": "components/divider",
+  "portability": {
+    "native": "unverified",
+    "undecided": [],
+    "webOnly": {}
+  }
 }

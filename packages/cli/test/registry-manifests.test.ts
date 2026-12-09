@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { flattenRecipe, type Declarations } from "@defied/prism-style-engine";
+import { flattenRecipe, STRUCTURED_PROPERTIES, type Declarations } from "@defied/prism-style-engine";
 
 import { ManifestValidator } from "../src/registry/ManifestValidator";
 import { RecipeValidator } from "../src/registry/RecipeValidator";
@@ -12,9 +12,9 @@ const componentsDir = path.resolve(__dirname, "../../core/components");
 
 function partsIn(declarations: Declarations, out = new Set<string>()): Set<string> {
   for (const [key, value] of Object.entries(declarations)) {
-    if (typeof value !== "object") continue;
+    if (typeof value !== "object" || STRUCTURED_PROPERTIES.has(key)) continue;
     if (key.startsWith("part:")) out.add(key.slice(5));
-    partsIn(value, out);
+    partsIn(value as Declarations, out);
   }
   return out;
 }

@@ -174,5 +174,10 @@
     "e2e": false
   },
   "migrations": [],
-  "registryPath": "components/stack"
+  "registryPath": "components/stack",
+  "portability": {
+    "native": "unverified",
+    "undecided": [],
+    "webOnly": {}
+  }
 }

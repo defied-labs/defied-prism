@@ -1,0 +1,22 @@
+{
+  "tokens": [
+    "color.danger-fg",
+    "color.fg",
+    "color.muted-fg",
+    "color.success-fg",
+    "color.warning-fg",
+    "font.sans",
+    "leading.normal",
+    "text.lg",
+    "text.md",
+    "text.sm",
+    "text.xs",
+    "weight.bold",
+    "weight.medium",
+    "weight.regular",
+    "weight.semibold"
+  ],
+  "classNames": {
+    "root": "prism-text"
+  }
+}

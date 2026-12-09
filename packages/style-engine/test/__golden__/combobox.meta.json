@@ -1,0 +1,34 @@
+{
+  "tokens": [
+    "color.bg",
+    "color.border",
+    "color.fg",
+    "color.muted",
+    "color.muted-fg",
+    "duration.fast",
+    "duration.normal",
+    "easing.exit",
+    "easing.standard",
+    "font.sans",
+    "opacity.disabled",
+    "radius.md",
+    "radius.sm",
+    "shadow.lg",
+    "space.1",
+    "space.1-5",
+    "space.2",
+    "text.sm",
+    "text.xs",
+    "weight.semibold",
+    "z.dropdown"
+  ],
+  "classNames": {
+    "root": "prism-combobox",
+    "input": "prism-combobox-input",
+    "listbox": "prism-combobox-listbox",
+    "option": "prism-combobox-option",
+    "group": "prism-combobox-group",
+    "label": "prism-combobox-label",
+    "empty": "prism-combobox-empty"
+  }
+}

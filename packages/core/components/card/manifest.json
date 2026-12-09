@@ -301,5 +301,81 @@
     "e2e": false
   },
   "migrations": [],
-  "registryPath": "components/card"
+  "registryPath": "components/card",
+  "portability": {
+    "native": "blocked",
+    "undecided": [
+      {
+        "slot": "link",
+        "origin": "base",
+        "path": "",
+        "property": "color",
+        "reason": "CSS-wide keyword"
+      },
+      {
+        "slot": "link",
+        "origin": "base",
+        "path": "",
+        "property": "textDecoration",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "link",
+        "origin": "base",
+        "path": "_hoverAny",
+        "property": "textDecoration",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "link",
+        "origin": "base",
+        "path": "_focusVisible",
+        "property": "outline",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "root",
+        "origin": "interactive.true",
+        "path": "",
+        "property": "cursor",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "root",
+        "origin": "interactive.true",
+        "path": "",
+        "property": "transitionProperty",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "root",
+        "origin": "interactive.true",
+        "path": "",
+        "property": "transitionDuration",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "root",
+        "origin": "interactive.true",
+        "path": "",
+        "property": "transitionTimingFunction",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "root",
+        "origin": "interactive.true",
+        "path": "_hoverAny",
+        "property": "outline",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "root",
+        "origin": "interactive.true",
+        "path": "_focusWithin",
+        "property": "_focusWithin",
+        "reason": "web-only state"
+      }
+    ],
+    "webOnly": {}
+  }
 }

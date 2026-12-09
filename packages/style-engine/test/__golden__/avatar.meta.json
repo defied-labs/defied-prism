@@ -1,0 +1,25 @@
+{
+  "tokens": [
+    "color.muted",
+    "color.muted-fg",
+    "control.lg",
+    "control.md",
+    "control.xl",
+    "control.xs",
+    "duration.normal",
+    "easing.standard",
+    "font.sans",
+    "radius.full",
+    "radius.md",
+    "text.lg",
+    "text.md",
+    "text.sm",
+    "text.xs",
+    "weight.medium"
+  ],
+  "classNames": {
+    "root": "prism-avatar",
+    "image": "prism-avatar-image",
+    "fallback": "prism-avatar-fallback"
+  }
+}

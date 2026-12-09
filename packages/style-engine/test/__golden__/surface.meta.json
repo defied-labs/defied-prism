@@ -1,0 +1,16 @@
+{
+  "tokens": [
+    "color.bg",
+    "color.bg-subtle",
+    "color.border",
+    "color.fg",
+    "radius.lg",
+    "shadow.md",
+    "space.3",
+    "space.4",
+    "space.6"
+  ],
+  "classNames": {
+    "root": "prism-surface"
+  }
+}

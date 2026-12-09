@@ -323,5 +323,109 @@
     "e2e": false
   },
   "migrations": [],
-  "registryPath": "components/calendar"
+  "registryPath": "components/calendar",
+  "portability": {
+    "native": "blocked",
+    "undecided": [
+      {
+        "slot": "grid",
+        "origin": "base",
+        "path": "",
+        "property": "borderCollapse",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "cell",
+        "origin": "base",
+        "path": "",
+        "property": "cursor",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "cell",
+        "origin": "base",
+        "path": "",
+        "property": "animation",
+        "reason": "min()/max()/clamp()"
+      },
+      {
+        "slot": "cell",
+        "origin": "base",
+        "path": "_focusVisible",
+        "property": "outline",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "cell",
+        "origin": "base",
+        "path": "_ariaDisabled",
+        "property": "cursor",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "cell",
+        "origin": "base",
+        "path": "_ariaDisabled",
+        "property": "textDecoration",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "root",
+        "origin": "enterFrom.bottom",
+        "path": "",
+        "property": "--prism-float-x",
+        "reason": "custom property"
+      },
+      {
+        "slot": "root",
+        "origin": "enterFrom.bottom",
+        "path": "",
+        "property": "--prism-float-y",
+        "reason": "custom property"
+      },
+      {
+        "slot": "root",
+        "origin": "enterFrom.top",
+        "path": "",
+        "property": "--prism-float-x",
+        "reason": "custom property"
+      },
+      {
+        "slot": "root",
+        "origin": "enterFrom.top",
+        "path": "",
+        "property": "--prism-float-y",
+        "reason": "custom property"
+      },
+      {
+        "slot": "root",
+        "origin": "enterFrom.left",
+        "path": "",
+        "property": "--prism-float-x",
+        "reason": "custom property"
+      },
+      {
+        "slot": "root",
+        "origin": "enterFrom.left",
+        "path": "",
+        "property": "--prism-float-y",
+        "reason": "custom property"
+      },
+      {
+        "slot": "root",
+        "origin": "enterFrom.right",
+        "path": "",
+        "property": "--prism-float-x",
+        "reason": "custom property"
+      },
+      {
+        "slot": "root",
+        "origin": "enterFrom.right",
+        "path": "",
+        "property": "--prism-float-y",
+        "reason": "custom property"
+      }
+    ],
+    "webOnly": {}
+  }
 }

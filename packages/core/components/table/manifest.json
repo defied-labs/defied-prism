@@ -301,5 +301,200 @@
     "e2e": false
   },
   "migrations": [],
-  "registryPath": "components/table"
+  "registryPath": "components/table",
+  "portability": {
+    "native": "blocked",
+    "undecided": [
+      {
+        "slot": "root",
+        "origin": "base",
+        "path": "",
+        "property": "borderCollapse",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "root",
+        "origin": "base",
+        "path": "",
+        "property": "captionSide",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "scroll",
+        "origin": "base",
+        "path": "",
+        "property": "overflowX",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "scroll",
+        "origin": "base",
+        "path": "_focusVisible",
+        "property": "outline",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "caption",
+        "origin": "base",
+        "path": "",
+        "property": "textAlign",
+        "reason": "textAlign: start"
+      },
+      {
+        "slot": "row",
+        "origin": "base",
+        "path": "",
+        "property": "transitionProperty",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "row",
+        "origin": "base",
+        "path": "",
+        "property": "transitionDuration",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "row",
+        "origin": "base",
+        "path": "",
+        "property": "transitionTimingFunction",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "row",
+        "origin": "base",
+        "path": "_even",
+        "property": "_even",
+        "reason": "web-only state"
+      },
+      {
+        "slot": "head",
+        "origin": "base",
+        "path": "",
+        "property": "paddingBlock",
+        "reason": "var()"
+      },
+      {
+        "slot": "head",
+        "origin": "base",
+        "path": "",
+        "property": "paddingInline",
+        "reason": "var()"
+      },
+      {
+        "slot": "head",
+        "origin": "base",
+        "path": "",
+        "property": "textAlign",
+        "reason": "textAlign: start"
+      },
+      {
+        "slot": "head",
+        "origin": "base",
+        "path": "",
+        "property": "verticalAlign",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "head",
+        "origin": "base",
+        "path": "",
+        "property": "borderBottomStyle",
+        "reason": "native has one borderStyle for all sides"
+      },
+      {
+        "slot": "head",
+        "origin": "base",
+        "path": "",
+        "property": "whiteSpace",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "cell",
+        "origin": "base",
+        "path": "",
+        "property": "paddingBlock",
+        "reason": "var()"
+      },
+      {
+        "slot": "cell",
+        "origin": "base",
+        "path": "",
+        "property": "paddingInline",
+        "reason": "var()"
+      },
+      {
+        "slot": "cell",
+        "origin": "base",
+        "path": "",
+        "property": "textAlign",
+        "reason": "textAlign: start"
+      },
+      {
+        "slot": "cell",
+        "origin": "base",
+        "path": "",
+        "property": "verticalAlign",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "cell",
+        "origin": "base",
+        "path": "",
+        "property": "borderBottomStyle",
+        "reason": "native has one borderStyle for all sides"
+      },
+      {
+        "slot": "root",
+        "origin": "density.compact",
+        "path": "",
+        "property": "--table-pad-block",
+        "reason": "custom property"
+      },
+      {
+        "slot": "root",
+        "origin": "density.compact",
+        "path": "",
+        "property": "--table-pad-inline",
+        "reason": "custom property"
+      },
+      {
+        "slot": "root",
+        "origin": "density.normal",
+        "path": "",
+        "property": "--table-pad-block",
+        "reason": "custom property"
+      },
+      {
+        "slot": "root",
+        "origin": "density.normal",
+        "path": "",
+        "property": "--table-pad-inline",
+        "reason": "custom property"
+      },
+      {
+        "slot": "root",
+        "origin": "density.relaxed",
+        "path": "",
+        "property": "--table-pad-block",
+        "reason": "custom property"
+      },
+      {
+        "slot": "root",
+        "origin": "density.relaxed",
+        "path": "",
+        "property": "--table-pad-inline",
+        "reason": "custom property"
+      },
+      {
+        "slot": "body",
+        "origin": "striped.true",
+        "path": "slot:body",
+        "property": "--table-stripe",
+        "reason": "custom property"
+      }
+    ],
+    "webOnly": {}
+  }
 }

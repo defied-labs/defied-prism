@@ -1,5 +1,6 @@
 import { resolveTokenRefs, type TokenPath } from "@defied/prism-tokens";
 
+import { serializeStructured, STRUCTURED_PROPERTIES } from "./structured";
 import { tailwindUtility } from "./tailwind-utilities";
 import {
   RECIPE_STATES,
@@ -46,6 +47,21 @@ const kebab = (property: string) =>
 
 const CAMEL = /^[a-z][a-zA-Z0-9]*$/;
 
+/** Platform block keys reserved until an ADR defines them (ADR-0001 D5). */
+/** Keys held back for future per-platform blocks (ADR-0001 D5). */
+export const RESERVED_PLATFORM_KEYS: ReadonlySet<string> = new Set(["native", "ios", "android", "windows", "macos"]);
+
+/** A nested declaration block: a plain object, never null or an array. */
+export const isBlock = (value: unknown): value is Declarations =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+const sameTarget = (a: Rule, b: Rule) =>
+  a.slot === b.slot &&
+  a.origin === b.origin &&
+  a.property === b.property &&
+  a.chain.length === b.chain.length &&
+  a.chain.every((segment, i) => segment.label === b.chain[i]!.label);
+
 function flatten(
   declarations: Declarations,
   slot: string,
@@ -53,28 +69,43 @@ function flatten(
   chain: Segment[],
   tokens: Set<TokenPath>,
   out: Rule[],
+  inWeb = false,
 ): void {
+  const webBlocks: Declarations[] = [];
   for (const [key, value] of Object.entries(declarations)) {
     const where = `${origin}${slot === ROOT_SLOT ? "" : ` (slot ${slot})`}`;
-    if (key.startsWith("_")) {
+    if (key === "web") {
+      if (inWeb) throw new Error(`[prism] "web" blocks can't be nested (${where}).`);
+      if (!isBlock(value)) {
+        throw new Error(`[prism] "web" in ${where} must be an object.`);
+      }
+      webBlocks.push(value as Declarations);
+    } else if (RESERVED_PLATFORM_KEYS.has(key)) {
+      throw new Error(
+        `[prism] "${key}" in ${where} is reserved for a future platform block; use "web" for web-only styles.`,
+      );
+    } else if ((key.startsWith("_") || key.startsWith("part:")) && chain.some((s) => s.label === "_placeholder")) {
+      // Browsers drop `::placeholder:hover`, `::placeholder [data-part]`, … as invalid
+      throw new Error(`[prism] "${key}" can't be nested in _placeholder (${where}).`);
+    } else if (key.startsWith("_")) {
       const state = RECIPE_STATES[key as RecipeState];
       if (!state) {
         throw new Error(
           `[prism] Unknown state "${key}" in ${where}. Known: ${Object.keys(RECIPE_STATES).join(", ")}.`,
         );
       }
-      if (typeof value !== "object") {
+      if (!isBlock(value)) {
         throw new Error(`[prism] State "${key}" in ${where} must be an object.`);
       }
-      flatten(value, slot, origin, [...chain, { kind: "state", ...state, label: key }], tokens, out);
+      flatten(value as Declarations, slot, origin, [...chain, { kind: "state", ...state, label: key }], tokens, out, inWeb);
     } else if (key.startsWith("part:")) {
       const part = key.slice(5);
-      if (!/^[a-z][a-z0-9-]*$/.test(part) || typeof value !== "object") {
+      if (!/^[a-z][a-z0-9-]*$/.test(part) || !isBlock(value)) {
         throw new Error(`[prism] Invalid part "${key}" in ${where}.`);
       }
       const selector = `[data-part="${part}"]`;
       flatten(
-        value,
+        value as Declarations,
         slot,
         origin,
         [
@@ -83,24 +114,39 @@ function flatten(
         ],
         tokens,
         out,
+        inWeb,
       );
     } else if (key.startsWith("slot:")) {
       throw new Error(
         `[prism] "${key}" in ${where}: slot keys are only allowed at the top level of a variant.`,
       );
     } else {
-      if (typeof value !== "string") {
+      if (typeof value !== "string" && !STRUCTURED_PROPERTIES.has(key)) {
         throw new Error(`[prism] "${key}" in ${where} must be a string value.`);
       }
-      const single = /^\{([a-z0-9-]+\.[a-z0-9-]+)\}$/i.exec(value.trim());
+      // Structured values (ADR-0001 D2) compile to their format-1 string
+      const css = typeof value === "string" ? value : serializeStructured(key, value);
+      const single = /^\{([a-z0-9-]+\.[a-z0-9-]+)\}$/i.exec(css.trim());
       out.push({
         slot,
         origin,
         chain,
         property: kebab(key),
-        value: resolveTokenRefs(value, (path) => tokens.add(path)),
+        value: resolveTokenRefs(css, (path) => tokens.add(path)),
         ...(single ? { token: single[1] as TokenPath } : {}),
       });
+    }
+  }
+
+  // Web targets merge each web block into its enclosing block; on the same
+  // element+state, the web value replaces the portable one (ADR-0001 D5)
+  for (const block of webBlocks) {
+    const webRules: Rule[] = [];
+    flatten(block, slot, origin, chain, tokens, webRules, true);
+    for (const rule of webRules) {
+      const replaced = out.findIndex((existing) => sameTarget(existing, rule));
+      if (replaced !== -1) out.splice(replaced, 1);
+      out.push(rule);
     }
   }
 }
@@ -116,10 +162,26 @@ export interface FlattenedRecipe {
  * same property on the same element+state, because Tailwind would then
  * resolve the conflict by stylesheet order rather than intent.
  */
+/** Every block a recipe nests is a plain object (recipes may come from JSON). */
+function assertShape(recipe: Recipe) {
+  const fail = (where: string) => {
+    throw new Error(`[prism] ${where} in recipe "${recipe.name}" must be an object.`);
+  };
+  if (!isBlock(recipe.base)) fail("base");
+  if (recipe.slots !== undefined && !isBlock(recipe.slots)) fail("slots");
+  for (const [slot, block] of Object.entries(recipe.slots ?? {})) if (!isBlock(block)) fail(`slots.${slot}`);
+  if (recipe.variants !== undefined && !isBlock(recipe.variants)) fail("variants");
+  for (const [dimension, values] of Object.entries(recipe.variants ?? {})) {
+    if (!isBlock(values)) fail(`variants.${dimension}`);
+    for (const [value, block] of Object.entries(values)) if (!isBlock(block)) fail(`variants.${dimension}.${value}`);
+  }
+}
+
 export function flattenRecipe(recipe: Recipe): FlattenedRecipe {
   if (!/^[a-z][a-z0-9-]*$/.test(recipe.name)) {
     throw new Error(`[prism] Recipe name "${recipe.name}" must be kebab-case.`);
   }
+  assertShape(recipe);
   const slots = [ROOT_SLOT, ...Object.keys(recipe.slots ?? {})];
   for (const slot of slots) {
     if (!CAMEL.test(slot)) throw new Error(`[prism] Slot "${slot}" must be camelCase.`);
@@ -151,10 +213,10 @@ export function flattenRecipe(recipe: Recipe): FlattenedRecipe {
           continue;
         }
         const slot = key.slice(5);
-        if (!slots.includes(slot) || slot === ROOT_SLOT || typeof nested !== "object") {
+        if (!slots.includes(slot) || slot === ROOT_SLOT || !isBlock(nested)) {
           throw new Error(`[prism] "${key}" in ${origin} is not a declared slot.`);
         }
-        flatten(nested, slot, origin, [segment], tokens, rules);
+        flatten(nested as Declarations, slot, origin, [segment], tokens, rules);
       }
       flatten(rootDeclarations, ROOT_SLOT, origin, [segment], tokens, rules);
     }

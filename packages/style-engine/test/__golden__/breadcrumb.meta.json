@@ -1,0 +1,28 @@
+{
+  "tokens": [
+    "color.fg",
+    "color.muted-fg",
+    "color.ring",
+    "duration.fast",
+    "easing.standard",
+    "focus.ring-offset",
+    "focus.ring-width",
+    "font.sans",
+    "leading.normal",
+    "radius.sm",
+    "space.1",
+    "space.1-5",
+    "text.sm",
+    "text.xs",
+    "weight.medium"
+  ],
+  "classNames": {
+    "root": "prism-breadcrumb",
+    "list": "prism-breadcrumb-list",
+    "item": "prism-breadcrumb-item",
+    "link": "prism-breadcrumb-link",
+    "page": "prism-breadcrumb-page",
+    "separator": "prism-breadcrumb-separator",
+    "ellipsis": "prism-breadcrumb-ellipsis"
+  }
+}

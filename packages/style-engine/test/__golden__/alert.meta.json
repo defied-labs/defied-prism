@@ -1,0 +1,43 @@
+{
+  "tokens": [
+    "color.danger-bg",
+    "color.danger-border",
+    "color.danger-fg",
+    "color.info-bg",
+    "color.info-border",
+    "color.info-fg",
+    "color.neutral-bg",
+    "color.neutral-border",
+    "color.neutral-fg",
+    "color.success-bg",
+    "color.success-border",
+    "color.success-fg",
+    "color.warning-bg",
+    "color.warning-border",
+    "color.warning-fg",
+    "duration.fast",
+    "duration.normal",
+    "easing.emphasized",
+    "easing.exit",
+    "easing.standard",
+    "font.sans",
+    "leading.normal",
+    "leading.tight",
+    "radius.lg",
+    "space.1",
+    "space.2",
+    "space.3",
+    "space.4",
+    "text.sm",
+    "weight.semibold"
+  ],
+  "classNames": {
+    "root": "prism-alert",
+    "icon": "prism-alert-icon",
+    "content": "prism-alert-content",
+    "title": "prism-alert-title",
+    "description": "prism-alert-description",
+    "action": "prism-alert-action",
+    "close": "prism-alert-close"
+  }
+}

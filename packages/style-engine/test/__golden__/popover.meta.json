@@ -1,0 +1,26 @@
+{
+  "tokens": [
+    "color.bg",
+    "color.border",
+    "color.fg",
+    "color.ring",
+    "duration.fast",
+    "duration.normal",
+    "easing.emphasized",
+    "easing.exit",
+    "focus.ring-offset",
+    "focus.ring-width",
+    "font.sans",
+    "leading.normal",
+    "radius.md",
+    "shadow.md",
+    "space.2",
+    "space.4",
+    "text.sm",
+    "z.dropdown"
+  ],
+  "classNames": {
+    "root": "prism-popover",
+    "content": "prism-popover-content"
+  }
+}

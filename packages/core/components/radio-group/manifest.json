@@ -287,5 +287,53 @@
     "e2e": false
   },
   "migrations": [],
-  "registryPath": "components/radio-group"
+  "registryPath": "components/radio-group",
+  "portability": {
+    "native": "blocked",
+    "undecided": [
+      {
+        "slot": "control",
+        "origin": "base",
+        "path": "part:indicator",
+        "property": "animation",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "radio",
+        "origin": "base",
+        "path": "",
+        "property": "appearance",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "radio",
+        "origin": "base",
+        "path": "",
+        "property": "cursor",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "radio",
+        "origin": "base",
+        "path": "",
+        "property": "transition",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "radio",
+        "origin": "base",
+        "path": "_focusVisible",
+        "property": "outline",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "radio",
+        "origin": "base",
+        "path": "_disabled",
+        "property": "cursor",
+        "reason": "web-only property"
+      }
+    ],
+    "webOnly": {}
+  }
 }

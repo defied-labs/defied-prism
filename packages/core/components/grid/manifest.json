@@ -167,5 +167,67 @@
     "e2e": false
   },
   "migrations": [],
-  "registryPath": "components/grid"
+  "registryPath": "components/grid",
+  "portability": {
+    "native": "blocked",
+    "undecided": [
+      {
+        "slot": "root",
+        "origin": "base",
+        "path": "",
+        "property": "display",
+        "reason": "display: grid"
+      },
+      {
+        "slot": "root",
+        "origin": "columns.one",
+        "path": "",
+        "property": "gridTemplateColumns",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "root",
+        "origin": "columns.two",
+        "path": "",
+        "property": "gridTemplateColumns",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "root",
+        "origin": "columns.three",
+        "path": "",
+        "property": "gridTemplateColumns",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "root",
+        "origin": "columns.four",
+        "path": "",
+        "property": "gridTemplateColumns",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "root",
+        "origin": "columns.six",
+        "path": "",
+        "property": "gridTemplateColumns",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "root",
+        "origin": "columns.twelve",
+        "path": "",
+        "property": "gridTemplateColumns",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "root",
+        "origin": "columns.auto",
+        "path": "",
+        "property": "gridTemplateColumns",
+        "reason": "web-only property"
+      }
+    ],
+    "webOnly": {}
+  }
 }

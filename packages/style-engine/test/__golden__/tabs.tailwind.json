@@ -1,0 +1,79 @@
+{
+  "root": {
+    "base": "grid gap-prism-3 font-prism-sans",
+    "variants": {
+      "orientation": {
+        "horizontal": "[grid-template-columns:minmax(0,_1fr)] [grid-template-rows:auto_1fr]",
+        "vertical": "[grid-template-columns:auto_minmax(0,_1fr)] [grid-template-rows:minmax(0,_1fr)]"
+      },
+      "motion": {
+        "slide": "data-sliding:[overflow-x:clip] data-sliding:[overflow-y:clip] data-sliding:[overflow-clip-margin:4px]"
+      }
+    }
+  },
+  "list": {
+    "base": "[grid-area:1_/_1] relative [isolation:isolate] flex gap-prism-1",
+    "variants": {
+      "orientation": {
+        "horizontal": "flex-row",
+        "vertical": "flex-col"
+      },
+      "variant": {
+        "line": "[box-shadow:inset_0_-1px_0_0_var(--prism-color-border)]",
+        "pills": "shadow-none"
+      }
+    }
+  },
+  "indicator": {
+    "base": "absolute [top:0] [left:0] [z-index:-1] pointer-events-none [transition:transform_var(--prism-duration-normal)_var(--prism-easing-standard),_width_var(--prism-duration-normal)_var(--prism-easing-standard),_height_var(--prism-duration-normal)_var(--prism-easing-standard)]",
+    "variants": {
+      "orientation": {
+        "horizontal": "[--prism-tabs-indicator:inset_0_-2px_0_0]",
+        "vertical": "[--prism-tabs-indicator:inset_2px_0_0_0]"
+      },
+      "variant": {
+        "line": "[border-radius:0] bg-transparent [box-shadow:var(--prism-tabs-indicator)_var(--prism-color-primary)]",
+        "pills": "rounded-prism-md bg-prism-muted shadow-none"
+      }
+    }
+  },
+  "highlight": {
+    "base": "absolute [top:0] [left:0] [z-index:-1] pointer-events-none bg-prism-muted [opacity:0.6] [transition:transform_var(--prism-duration-normal)_var(--prism-easing-standard),_width_var(--prism-duration-normal)_var(--prism-easing-standard),_height_var(--prism-duration-normal)_var(--prism-easing-standard),_opacity_var(--prism-duration-fast)_var(--prism-easing-standard)] data-[state=closed]:[opacity:0]",
+    "variants": {
+      "variant": {
+        "line": "rounded-prism-sm",
+        "pills": "rounded-prism-md"
+      }
+    }
+  },
+  "trigger": {
+    "base": "inline-flex items-center justify-center gap-prism-2 border-0 bg-transparent text-prism-muted-fg [font-family:inherit] font-prism-medium leading-prism-tight whitespace-nowrap cursor-pointer [transition:color_var(--prism-duration-fast)_var(--prism-easing-standard),_background-color_var(--prism-duration-fast)_var(--prism-easing-standard),_box-shadow_var(--prism-duration-fast)_var(--prism-easing-standard)] enabled:not-aria-disabled:hover:text-prism-fg aria-selected:text-prism-fg focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:var(--prism-focus-ring-offset)] disabled:opacity-(--prism-opacity-disabled) disabled:cursor-not-allowed",
+    "variants": {
+      "orientation": {
+        "horizontal": "[--prism-tabs-indicator:inset_0_-2px_0_0]",
+        "vertical": "[--prism-tabs-indicator:inset_2px_0_0_0]"
+      },
+      "variant": {
+        "line": "[border-radius:0] aria-selected:[box-shadow:var(--prism-tabs-indicator)_var(--prism-tabs-selected,_var(--prism-color-primary))]",
+        "pills": "rounded-prism-md aria-selected:[background:var(--prism-tabs-selected,_var(--prism-color-muted))]"
+      },
+      "size": {
+        "sm": "min-h-(--prism-control-sm) px-prism-3 text-prism-sm",
+        "md": "min-h-(--prism-control-md) px-prism-4 text-prism-sm"
+      }
+    }
+  },
+  "panel": {
+    "base": "[min-width:0] rounded-prism-sm focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:var(--prism-focus-ring-offset)]",
+    "variants": {
+      "orientation": {
+        "horizontal": "[grid-area:2_/_1]",
+        "vertical": "[grid-area:1_/_2]"
+      },
+      "motion": {
+        "cross-fade": "[transition:opacity_var(--prism-duration-normal)_var(--prism-easing-standard)] data-[state=inactive]:[opacity:0] data-[state=inactive]:[transition:opacity_var(--prism-duration-normal)_var(--prism-easing-standard),_visibility_var(--prism-duration-normal)_var(--prism-easing-standard)]",
+        "slide": "[--prism-swap-outset:calc(var(--prism-focus-ring-width)_+_var(--prism-focus-ring-offset))] data-[swap=enter]:[animation:prism-swap-in_var(--prism-duration-slow)_var(--prism-easing-standard)] data-[swap=exit]:[animation:prism-swap-out_var(--prism-duration-slow)_var(--prism-easing-standard)]"
+      }
+    }
+  }
+}

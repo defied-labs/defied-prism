@@ -126,5 +126,46 @@
     "e2e": false
   },
   "migrations": [],
-  "registryPath": "components/visually-hidden"
+  "registryPath": "components/visually-hidden",
+  "portability": {
+    "native": "blocked",
+    "undecided": [
+      {
+        "slot": "root",
+        "origin": "base",
+        "path": "",
+        "property": "clipPath",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "root",
+        "origin": "base",
+        "path": "",
+        "property": "whiteSpace",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "root",
+        "origin": "focusable.true",
+        "path": "_focus",
+        "property": "position",
+        "reason": "position: static"
+      },
+      {
+        "slot": "root",
+        "origin": "focusable.true",
+        "path": "_focus",
+        "property": "clipPath",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "root",
+        "origin": "focusable.true",
+        "path": "_focus",
+        "property": "whiteSpace",
+        "reason": "web-only property"
+      }
+    ],
+    "webOnly": {}
+  }
 }

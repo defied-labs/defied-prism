@@ -359,5 +359,60 @@
     "e2e": false
   },
   "migrations": [],
-  "registryPath": "components/combobox"
+  "registryPath": "components/combobox",
+  "portability": {
+    "native": "blocked",
+    "undecided": [
+      {
+        "slot": "listbox",
+        "origin": "base",
+        "path": "",
+        "property": "animation",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "listbox",
+        "origin": "base",
+        "path": "",
+        "property": "overflowY",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "listbox",
+        "origin": "base",
+        "path": "_closed",
+        "property": "animation",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "option",
+        "origin": "base",
+        "path": "",
+        "property": "cursor",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "option",
+        "origin": "base",
+        "path": "",
+        "property": "userSelect",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "option",
+        "origin": "base",
+        "path": "_ariaDisabled",
+        "property": "cursor",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "empty",
+        "origin": "base",
+        "path": "",
+        "property": "animation",
+        "reason": "needs a structured value"
+      }
+    ],
+    "webOnly": {}
+  }
 }

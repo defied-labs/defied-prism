@@ -360,5 +360,249 @@
     "e2e": false
   },
   "migrations": [],
-  "registryPath": "components/tabs"
+  "registryPath": "components/tabs",
+  "portability": {
+    "native": "blocked",
+    "undecided": [
+      {
+        "slot": "root",
+        "origin": "base",
+        "path": "",
+        "property": "display",
+        "reason": "display: grid"
+      },
+      {
+        "slot": "list",
+        "origin": "base",
+        "path": "",
+        "property": "gridArea",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "list",
+        "origin": "base",
+        "path": "",
+        "property": "isolation",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "indicator",
+        "origin": "base",
+        "path": "",
+        "property": "transition",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "highlight",
+        "origin": "base",
+        "path": "",
+        "property": "transition",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "trigger",
+        "origin": "base",
+        "path": "",
+        "property": "fontFamily",
+        "reason": "CSS-wide keyword"
+      },
+      {
+        "slot": "trigger",
+        "origin": "base",
+        "path": "",
+        "property": "whiteSpace",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "trigger",
+        "origin": "base",
+        "path": "",
+        "property": "cursor",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "trigger",
+        "origin": "base",
+        "path": "",
+        "property": "transition",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "trigger",
+        "origin": "base",
+        "path": "_focusVisible",
+        "property": "outline",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "trigger",
+        "origin": "base",
+        "path": "_disabled",
+        "property": "cursor",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "panel",
+        "origin": "base",
+        "path": "_focusVisible",
+        "property": "outline",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "root",
+        "origin": "orientation.horizontal",
+        "path": "",
+        "property": "gridTemplateColumns",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "root",
+        "origin": "orientation.horizontal",
+        "path": "",
+        "property": "gridTemplateRows",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "panel",
+        "origin": "orientation.horizontal",
+        "path": "slot:panel",
+        "property": "gridArea",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "trigger",
+        "origin": "orientation.horizontal",
+        "path": "slot:trigger",
+        "property": "--prism-tabs-indicator",
+        "reason": "custom property"
+      },
+      {
+        "slot": "indicator",
+        "origin": "orientation.horizontal",
+        "path": "slot:indicator",
+        "property": "--prism-tabs-indicator",
+        "reason": "custom property"
+      },
+      {
+        "slot": "root",
+        "origin": "orientation.vertical",
+        "path": "",
+        "property": "gridTemplateColumns",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "root",
+        "origin": "orientation.vertical",
+        "path": "",
+        "property": "gridTemplateRows",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "panel",
+        "origin": "orientation.vertical",
+        "path": "slot:panel",
+        "property": "gridArea",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "trigger",
+        "origin": "orientation.vertical",
+        "path": "slot:trigger",
+        "property": "--prism-tabs-indicator",
+        "reason": "custom property"
+      },
+      {
+        "slot": "indicator",
+        "origin": "orientation.vertical",
+        "path": "slot:indicator",
+        "property": "--prism-tabs-indicator",
+        "reason": "custom property"
+      },
+      {
+        "slot": "list",
+        "origin": "variant.line",
+        "path": "slot:list",
+        "property": "boxShadow",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "trigger",
+        "origin": "variant.line",
+        "path": "slot:trigger > _selected",
+        "property": "boxShadow",
+        "reason": "var()"
+      },
+      {
+        "slot": "indicator",
+        "origin": "variant.line",
+        "path": "slot:indicator",
+        "property": "boxShadow",
+        "reason": "var()"
+      },
+      {
+        "slot": "trigger",
+        "origin": "variant.pills",
+        "path": "slot:trigger > _selected",
+        "property": "background",
+        "reason": "var()"
+      },
+      {
+        "slot": "panel",
+        "origin": "motion.cross-fade",
+        "path": "slot:panel",
+        "property": "transition",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "panel",
+        "origin": "motion.cross-fade",
+        "path": "slot:panel > _inactive",
+        "property": "transition",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "root",
+        "origin": "motion.slide",
+        "path": "_sliding",
+        "property": "overflowX",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "root",
+        "origin": "motion.slide",
+        "path": "_sliding",
+        "property": "overflowY",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "root",
+        "origin": "motion.slide",
+        "path": "_sliding",
+        "property": "overflowClipMargin",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "panel",
+        "origin": "motion.slide",
+        "path": "slot:panel",
+        "property": "--prism-swap-outset",
+        "reason": "custom property"
+      },
+      {
+        "slot": "panel",
+        "origin": "motion.slide",
+        "path": "slot:panel > _entering",
+        "property": "animation",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "panel",
+        "origin": "motion.slide",
+        "path": "slot:panel > _exiting",
+        "property": "animation",
+        "reason": "needs a structured value"
+      }
+    ],
+    "webOnly": {}
+  }
 }

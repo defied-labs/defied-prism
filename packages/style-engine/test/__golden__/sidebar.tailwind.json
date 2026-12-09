@@ -1,0 +1,72 @@
+{
+  "root": {
+    "base": "box-border sticky [top:0] [align-self:flex-start] flex flex-col shrink-0 [width:var(--prism-sidebar-width,_16rem)] h-[100dvh] z-(--prism-z-sticky) overflow-hidden border-solid border-prism-border bg-prism-bg-subtle text-prism-fg font-prism-sans leading-prism-normal [visibility:visible] [transform:none] [transition:width_var(--prism-duration-normal)_var(--prism-easing-emphasized),_transform_var(--prism-duration-normal)_var(--prism-easing-emphasized),_visibility_0s_linear_var(--prism-sidebar-hide-delay,_0s)] data-[state=open]:fixed data-[state=open]:inset-(--prism-sidebar-inset) data-[state=open]:[align-self:stretch] data-[state=open]:z-(--prism-z-modal) data-[state=open]:[width:min(var(--prism-sidebar-width,_16rem),_85vw)] data-[state=open]:[height:auto] data-[state=open]:[transform:none] data-[state=open]:[visibility:visible] data-[state=open]:shadow-prism-lg data-[state=closed]:fixed data-[state=closed]:inset-(--prism-sidebar-inset) data-[state=closed]:[align-self:stretch] data-[state=closed]:z-(--prism-z-modal) data-[state=closed]:[width:min(var(--prism-sidebar-width,_16rem),_85vw)] data-[state=closed]:[height:auto] data-[state=closed]:[transform:translateX(var(--prism-sidebar-offscreen))] data-[state=closed]:[visibility:hidden] data-[state=closed]:[--prism-sidebar-hide-delay:var(--prism-duration-normal)]",
+    "variants": {
+      "side": {
+        "left": "[order:0] [border-width:0_1px_0_0] [--prism-sidebar-inset:0_auto_0_0] [--prism-sidebar-offscreen:-100%]",
+        "right": "[order:1] [border-width:0_0_0_1px] [--prism-sidebar-inset:0_0_0_auto] [--prism-sidebar-offscreen:100%]"
+      },
+      "collapsible": {
+        "rail": "data-[state=collapsed]:[width:var(--prism-sidebar-rail-width,_3.5rem)] data-[state=collapsed]:[overflow:visible] data-[state=collapsed]:[--prism-sidebar-fade:0] data-[state=collapsed]:[--prism-sidebar-overflow:visible]",
+        "offcanvas": "[--prism-sidebar-inner-min:calc(var(--prism-sidebar-width,_16rem)_-_1px)] data-[state=collapsed]:[width:0] data-[state=collapsed]:border-transparent data-[state=collapsed]:[visibility:hidden] data-[state=collapsed]:[--prism-sidebar-hide-delay:var(--prism-duration-normal)]",
+        "none": "data-[state=collapsed]:[width:var(--prism-sidebar-width,_16rem)]"
+      }
+    }
+  },
+  "layout": {
+    "base": "box-border flex w-full min-h-[100dvh] bg-prism-bg text-prism-fg",
+    "variants": {}
+  },
+  "inset": {
+    "base": "flex flex-col grow [flex-basis:auto] [min-width:0]",
+    "variants": {}
+  },
+  "overlay": {
+    "base": "fixed inset-0 z-(--prism-z-overlay) bg-prism-overlay [opacity:0] [visibility:hidden] [transition:opacity_var(--prism-duration-normal)_var(--prism-easing-emphasized),_visibility_0s_linear_var(--prism-duration-normal)] data-[state=open]:[opacity:1] data-[state=open]:[visibility:visible] data-[state=open]:[transition:opacity_var(--prism-duration-normal)_var(--prism-easing-emphasized)]",
+    "variants": {}
+  },
+  "header": {
+    "base": "flex flex-col gap-prism-2 shrink-0 p-prism-2 [min-width:min(var(--prism-sidebar-inner-min,_0px),_calc(85vw_-_1px))]",
+    "variants": {}
+  },
+  "content": {
+    "base": "flex flex-col gap-prism-4 grow [flex-basis:auto] [min-height:0] p-prism-2 [overflow:var(--prism-sidebar-overflow,_hidden_auto)] [min-width:min(var(--prism-sidebar-inner-min,_0px),_calc(85vw_-_1px))]",
+    "variants": {}
+  },
+  "footer": {
+    "base": "flex flex-col gap-prism-2 shrink-0 p-prism-2 [min-width:min(var(--prism-sidebar-inner-min,_0px),_calc(85vw_-_1px))]",
+    "variants": {}
+  },
+  "group": {
+    "base": "flex flex-col gap-prism-1",
+    "variants": {}
+  },
+  "groupLabel": {
+    "base": "px-prism-3 py-prism-1 text-prism-muted-fg text-prism-xs font-prism-medium leading-prism-normal whitespace-nowrap overflow-hidden [opacity:var(--prism-sidebar-fade,_1)] [transition:opacity_var(--prism-duration-fast)_var(--prism-easing-standard)]",
+    "variants": {}
+  },
+  "menu": {
+    "base": "flex flex-col gap-prism-0-5 [min-width:0] m-0 p-0 list-none",
+    "variants": {}
+  },
+  "item": {
+    "base": "flex flex-col [min-width:0]",
+    "variants": {}
+  },
+  "link": {
+    "base": "box-border flex items-center gap-prism-2 grow [flex-basis:auto] [min-width:0] min-h-(--prism-control-sm) px-prism-3 py-prism-1 rounded-prism-md text-prism-fg [font-family:inherit] text-prism-sm leading-prism-snug text-start no-underline whitespace-nowrap overflow-hidden cursor-pointer [transition:background-color_var(--prism-duration-fast)_var(--prism-easing-standard),_color_var(--prism-duration-fast)_var(--prism-easing-standard)] not-aria-disabled:hover:bg-prism-ghost-hover focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:calc(-1_*_var(--prism-focus-ring-width))] [&_[data-part=icon]]:inline-flex [&_[data-part=icon]]:items-center [&_[data-part=icon]]:justify-center [&_[data-part=icon]]:shrink-0 [&_[data-part=icon]]:w-[1rem] [&_[data-part=icon]]:h-[1rem] [&_[data-part=label]]:grow [&_[data-part=label]]:[flex-basis:auto] [&_[data-part=label]]:[min-width:0] [&_[data-part=label]]:overflow-hidden [&_[data-part=label]]:[text-overflow:ellipsis] [&_[data-part=label]]:[opacity:var(--prism-sidebar-fade,_1)] [&_[data-part=label]]:[transition:opacity_var(--prism-duration-fast)_var(--prism-easing-standard)] [&:is([aria-current]:not([aria-current=false]))]:bg-prism-primary-subtle [&:is([aria-current]:not([aria-current=false]))]:text-prism-primary-subtle-fg [&:is([aria-current]:not([aria-current=false]))]:font-prism-medium [&_[data-part=badge]]:shrink-0 [&_[data-part=badge]]:[margin-inline-start:auto] [&_[data-part=badge]]:px-prism-1-5 [&_[data-part=badge]]:rounded-prism-full [&_[data-part=badge]]:bg-prism-muted [&_[data-part=badge]]:text-prism-muted-fg [&_[data-part=badge]]:text-prism-xs [&_[data-part=badge]]:font-prism-medium [&_[data-part=badge]]:leading-prism-normal [&_[data-part=badge]]:[opacity:var(--prism-sidebar-fade,_1)] [&_[data-part=badge]]:[transition:opacity_var(--prism-duration-fast)_var(--prism-easing-standard)]",
+    "variants": {}
+  },
+  "submenuTrigger": {
+    "base": "box-border flex items-center gap-prism-2 grow [flex-basis:auto] [min-width:0] min-h-(--prism-control-sm) px-prism-3 py-prism-1 rounded-prism-md text-prism-fg [font-family:inherit] text-prism-sm leading-prism-snug text-start no-underline whitespace-nowrap overflow-hidden cursor-pointer [transition:background-color_var(--prism-duration-fast)_var(--prism-easing-standard),_color_var(--prism-duration-fast)_var(--prism-easing-standard)] not-aria-disabled:hover:bg-prism-ghost-hover focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:calc(-1_*_var(--prism-focus-ring-width))] [&_[data-part=icon]]:inline-flex [&_[data-part=icon]]:items-center [&_[data-part=icon]]:justify-center [&_[data-part=icon]]:shrink-0 [&_[data-part=icon]]:w-[1rem] [&_[data-part=icon]]:h-[1rem] [&_[data-part=label]]:grow [&_[data-part=label]]:[flex-basis:auto] [&_[data-part=label]]:[min-width:0] [&_[data-part=label]]:overflow-hidden [&_[data-part=label]]:[text-overflow:ellipsis] [&_[data-part=label]]:[opacity:var(--prism-sidebar-fade,_1)] [&_[data-part=label]]:[transition:opacity_var(--prism-duration-fast)_var(--prism-easing-standard)] w-full border-0 bg-transparent aria-expanded:[--prism-sidebar-chevron:90deg] [&_[data-part=chevron]]:inline-flex [&_[data-part=chevron]]:shrink-0 [&_[data-part=chevron]]:[margin-inline-start:auto] [&_[data-part=chevron]]:[rotate:var(--prism-sidebar-chevron,_0deg)] [&_[data-part=chevron]]:[opacity:var(--prism-sidebar-fade,_1)] [&_[data-part=chevron]]:[transition:rotate_var(--prism-duration-fast)_var(--prism-easing-standard),_opacity_var(--prism-duration-fast)_var(--prism-easing-standard)]",
+    "variants": {}
+  },
+  "submenuContent": {
+    "base": "flex flex-col gap-prism-0-5 [margin-block:0] ms-prism-5 [margin-inline-end:0] py-prism-0-5 ps-prism-2 [padding-inline-end:0] border-0 [border-inline-start-width:1px] border-solid border-prism-border list-none data-[state=open]:[animation:prism-expand_var(--prism-duration-normal)_var(--prism-easing-emphasized),_prism-fade-in_var(--prism-duration-normal)_var(--prism-easing-emphasized)] data-[state=closed]:pointer-events-none data-[state=closed]:[animation:prism-collapse_var(--prism-duration-normal)_var(--prism-easing-exit)_forwards,_prism-fade-out_var(--prism-duration-normal)_var(--prism-easing-exit)_forwards]",
+    "variants": {}
+  },
+  "trigger": {
+    "base": "shrink-0",
+    "variants": {}
+  }
+}

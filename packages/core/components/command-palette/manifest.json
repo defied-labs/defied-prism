@@ -378,5 +378,109 @@
     "e2e": false
   },
   "migrations": [],
-  "registryPath": "components/command-palette"
+  "registryPath": "components/command-palette",
+  "portability": {
+    "native": "blocked",
+    "undecided": [
+      {
+        "slot": "content",
+        "origin": "base",
+        "path": "",
+        "property": "position",
+        "reason": "position: fixed"
+      },
+      {
+        "slot": "content",
+        "origin": "base",
+        "path": "",
+        "property": "top",
+        "reason": "viewport units"
+      },
+      {
+        "slot": "content",
+        "origin": "base",
+        "path": "",
+        "property": "width",
+        "reason": "calc()"
+      },
+      {
+        "slot": "content",
+        "origin": "base",
+        "path": "",
+        "property": "maxHeight",
+        "reason": "viewport units"
+      },
+      {
+        "slot": "content",
+        "origin": "base",
+        "path": "",
+        "property": "animation",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "content",
+        "origin": "base",
+        "path": "_closed",
+        "property": "animation",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "content",
+        "origin": "base",
+        "path": "_focusVisible",
+        "property": "outline",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "input",
+        "origin": "base",
+        "path": "",
+        "property": "borderWidth",
+        "reason": "multi-value shorthand"
+      },
+      {
+        "slot": "input",
+        "origin": "base",
+        "path": "",
+        "property": "fontFamily",
+        "reason": "CSS-wide keyword"
+      },
+      {
+        "slot": "listbox",
+        "origin": "base",
+        "path": "",
+        "property": "overflowY",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "item",
+        "origin": "base",
+        "path": "",
+        "property": "cursor",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "item",
+        "origin": "base",
+        "path": "",
+        "property": "userSelect",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "item",
+        "origin": "base",
+        "path": "_ariaDisabled",
+        "property": "cursor",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "separator",
+        "origin": "base",
+        "path": "",
+        "property": "marginInline",
+        "reason": "calc()"
+      }
+    ],
+    "webOnly": {}
+  }
 }

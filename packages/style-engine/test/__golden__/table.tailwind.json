@@ -1,0 +1,48 @@
+{
+  "root": {
+    "base": "w-full [border-collapse:collapse] [caption-side:bottom] font-prism-sans text-prism-sm leading-prism-normal text-prism-fg",
+    "variants": {
+      "density": {
+        "compact": "[--table-pad-block:var(--prism-space-1)] [--table-pad-inline:var(--prism-space-2)]",
+        "normal": "[--table-pad-block:var(--prism-space-2)] [--table-pad-inline:var(--prism-space-3)]",
+        "relaxed": "[--table-pad-block:var(--prism-space-3)] [--table-pad-inline:var(--prism-space-4)]"
+      }
+    }
+  },
+  "scroll": {
+    "base": "relative w-full overflow-x-auto rounded-prism-sm focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:var(--prism-focus-ring-offset)]",
+    "variants": {}
+  },
+  "caption": {
+    "base": "mt-prism-3 text-prism-muted-fg text-start",
+    "variants": {}
+  },
+  "header": {
+    "base": "",
+    "variants": {}
+  },
+  "body": {
+    "base": "",
+    "variants": {
+      "striped": {
+        "true": "[--table-stripe:var(--prism-color-bg-subtle)]"
+      }
+    }
+  },
+  "footer": {
+    "base": "bg-prism-bg-subtle font-prism-medium",
+    "variants": {}
+  },
+  "row": {
+    "base": "[transition-property:background-color] duration-(--prism-duration-fast) ease-prism-standard even:[background:var(--table-stripe,_transparent)] not-aria-disabled:hover:bg-prism-muted",
+    "variants": {}
+  },
+  "head": {
+    "base": "py-(--table-pad-block) px-(--table-pad-inline) text-start align-middle [border-bottom-width:1px] [border-bottom-style:solid] border-b-prism-border font-prism-semibold text-prism-muted-fg whitespace-nowrap",
+    "variants": {}
+  },
+  "cell": {
+    "base": "py-(--table-pad-block) px-(--table-pad-inline) text-start align-middle [border-bottom-width:1px] [border-bottom-style:solid] border-b-prism-border",
+    "variants": {}
+  }
+}

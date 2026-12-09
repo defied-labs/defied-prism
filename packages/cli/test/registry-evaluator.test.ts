@@ -51,6 +51,36 @@ describe("Registry Architecture: ManifestValidator & RecipeValidator", () => {
       }
     });
 
+    describe("portability", () => {
+      const withPortability = (portability: unknown) => ({ ...withMetadata({}), portability });
+      const undecided = { slot: "root", origin: "base", path: "", property: "cursor", reason: "web-only property" };
+
+      it("accepts a computed portability, or none (older registries)", () => {
+        for (const portability of [
+          { native: "ready", undecided: [], webOnly: {} },
+          { native: "unverified", undecided: [], webOnly: {} },
+          { native: "blocked", undecided: [undecided], webOnly: { root: ["cursor"] } },
+        ]) {
+          expect(ManifestValidator.validate(withPortability(portability), "button").portability).toEqual(portability);
+        }
+        expect(ManifestValidator.validate(withMetadata({}), "button").portability).toBeUndefined();
+      });
+
+      it.each([
+        ["ready", /expected an object/],
+        [{ native: "yes", undecided: [], webOnly: {} }, /"native" must be/],
+        [{ native: "ready", undecided: "x", webOnly: {} }, /"undecided" must be an array/],
+        [{ native: "blocked", undecided: [{ slot: "root" }], webOnly: {} }, /every "undecided" entry/],
+        [{ native: "ready", undecided: [undecided], webOnly: {} }, /exactly when something is undecided/],
+        [{ native: "unverified", undecided: [undecided], webOnly: {} }, /exactly when something is undecided/],
+        [{ native: "blocked", undecided: [], webOnly: {} }, /exactly when something is undecided/],
+        [{ native: "ready", undecided: [], webOnly: { root: "cursor" } }, /"webOnly" must map/],
+        [{ native: "ready", undecided: [], webOnly: [] }, /"webOnly" must map/],
+      ])("rejects malformed portability %j", (portability, message) => {
+        expect(() => ManifestValidator.validate(withPortability(portability), "button")).toThrow(message);
+      });
+    });
+
     it("still accepts manifests from older registries that carry metadata.version", () => {
       expect(ManifestValidator.validate(withMetadata({ version: "0.1.0" }), "button")).toBeDefined();
     });

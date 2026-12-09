@@ -271,5 +271,207 @@
     "e2e": false
   },
   "migrations": [],
-  "registryPath": "components/popover"
+  "registryPath": "components/popover",
+  "portability": {
+    "native": "blocked",
+    "undecided": [
+      {
+        "slot": "content",
+        "origin": "base",
+        "path": "",
+        "property": "width",
+        "reason": "intrinsic sizing keyword"
+      },
+      {
+        "slot": "content",
+        "origin": "base",
+        "path": "",
+        "property": "animation",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "content",
+        "origin": "base",
+        "path": "_closed",
+        "property": "animation",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "content",
+        "origin": "base",
+        "path": "_focusVisible",
+        "property": "outline",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "content",
+        "origin": "side.top",
+        "path": "slot:content",
+        "property": "left",
+        "reason": "var()"
+      },
+      {
+        "slot": "content",
+        "origin": "side.top",
+        "path": "slot:content",
+        "property": "right",
+        "reason": "var()"
+      },
+      {
+        "slot": "content",
+        "origin": "side.top",
+        "path": "slot:content",
+        "property": "translate",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "content",
+        "origin": "side.top",
+        "path": "slot:content",
+        "property": "--prism-roll-y",
+        "reason": "custom property"
+      },
+      {
+        "slot": "content",
+        "origin": "side.top",
+        "path": "slot:content",
+        "property": "--prism-roll-top",
+        "reason": "custom property"
+      },
+      {
+        "slot": "content",
+        "origin": "side.top",
+        "path": "slot:content",
+        "property": "--prism-roll-bottom",
+        "reason": "custom property"
+      },
+      {
+        "slot": "content",
+        "origin": "side.bottom",
+        "path": "slot:content",
+        "property": "left",
+        "reason": "var()"
+      },
+      {
+        "slot": "content",
+        "origin": "side.bottom",
+        "path": "slot:content",
+        "property": "right",
+        "reason": "var()"
+      },
+      {
+        "slot": "content",
+        "origin": "side.bottom",
+        "path": "slot:content",
+        "property": "translate",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "content",
+        "origin": "side.left",
+        "path": "slot:content",
+        "property": "top",
+        "reason": "var()"
+      },
+      {
+        "slot": "content",
+        "origin": "side.left",
+        "path": "slot:content",
+        "property": "bottom",
+        "reason": "var()"
+      },
+      {
+        "slot": "content",
+        "origin": "side.left",
+        "path": "slot:content",
+        "property": "translate",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "content",
+        "origin": "side.right",
+        "path": "slot:content",
+        "property": "top",
+        "reason": "var()"
+      },
+      {
+        "slot": "content",
+        "origin": "side.right",
+        "path": "slot:content",
+        "property": "bottom",
+        "reason": "var()"
+      },
+      {
+        "slot": "content",
+        "origin": "side.right",
+        "path": "slot:content",
+        "property": "translate",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "content",
+        "origin": "align.start",
+        "path": "slot:content",
+        "property": "--prism-popover-start",
+        "reason": "custom property"
+      },
+      {
+        "slot": "content",
+        "origin": "align.start",
+        "path": "slot:content",
+        "property": "--prism-popover-end",
+        "reason": "custom property"
+      },
+      {
+        "slot": "content",
+        "origin": "align.start",
+        "path": "slot:content",
+        "property": "--prism-popover-shift",
+        "reason": "custom property"
+      },
+      {
+        "slot": "content",
+        "origin": "align.center",
+        "path": "slot:content",
+        "property": "--prism-popover-start",
+        "reason": "custom property"
+      },
+      {
+        "slot": "content",
+        "origin": "align.center",
+        "path": "slot:content",
+        "property": "--prism-popover-end",
+        "reason": "custom property"
+      },
+      {
+        "slot": "content",
+        "origin": "align.center",
+        "path": "slot:content",
+        "property": "--prism-popover-shift",
+        "reason": "custom property"
+      },
+      {
+        "slot": "content",
+        "origin": "align.end",
+        "path": "slot:content",
+        "property": "--prism-popover-start",
+        "reason": "custom property"
+      },
+      {
+        "slot": "content",
+        "origin": "align.end",
+        "path": "slot:content",
+        "property": "--prism-popover-end",
+        "reason": "custom property"
+      },
+      {
+        "slot": "content",
+        "origin": "align.end",
+        "path": "slot:content",
+        "property": "--prism-popover-shift",
+        "reason": "custom property"
+      }
+    ],
+    "webOnly": {}
+  }
 }

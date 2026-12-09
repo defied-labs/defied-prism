@@ -165,5 +165,10 @@
     "e2e": false
   },
   "migrations": [],
-  "registryPath": "components/box"
+  "registryPath": "components/box",
+  "portability": {
+    "native": "unverified",
+    "undecided": [],
+    "webOnly": {}
+  }
 }

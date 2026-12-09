@@ -182,5 +182,18 @@
     "e2e": false
   },
   "migrations": [],
-  "registryPath": "components/heading"
+  "registryPath": "components/heading",
+  "portability": {
+    "native": "blocked",
+    "undecided": [
+      {
+        "slot": "root",
+        "origin": "base",
+        "path": "",
+        "property": "textWrap",
+        "reason": "web-only property"
+      }
+    ],
+    "webOnly": {}
+  }
 }

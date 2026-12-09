@@ -2,7 +2,7 @@ import { readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { flattenRecipe } from "@defied/prism-style-engine";
+import { classifyRecipe, flattenRecipe } from "@defied/prism-style-engine";
 
 const componentsDir = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -46,10 +46,15 @@ for (const entry of await readdir(componentsDir, { withFileTypes: true })) {
   const manifestPath = path.join(dir, "manifest.json");
   const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
   manifest.tokens = tokens.map((name) => ({ name, required: true }));
+  // So is its native portability (ADR-0001 D5): which declarations block a
+  // native target, and what native renders without
+  // parity: no web vs native parity tests exist yet (ADR-0001 phase 1), so a
+  // fully portable component is "unverified", never "ready".
+  manifest.portability = classifyRecipe(recipe, { parity: false });
   await emit(
     manifestPath,
     JSON.stringify(manifest, null, 2) + "\n",
-    `${entry.name}/manifest.json tokens`,
+    `${entry.name}/manifest.json tokens, portability`,
   );
 }
 

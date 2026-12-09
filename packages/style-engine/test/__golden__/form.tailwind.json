@@ -1,0 +1,6 @@
+{
+  "root": {
+    "base": "flex flex-col gap-prism-6 font-prism-sans",
+    "variants": {}
+  }
+}

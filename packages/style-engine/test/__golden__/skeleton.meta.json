@@ -1,0 +1,17 @@
+{
+  "tokens": [
+    "color.muted",
+    "control.md",
+    "duration.slow",
+    "easing.standard",
+    "radius.full",
+    "radius.md",
+    "radius.sm",
+    "space.2"
+  ],
+  "classNames": {
+    "root": "prism-skeleton",
+    "shape": "prism-skeleton-shape",
+    "label": "prism-skeleton-label"
+  }
+}

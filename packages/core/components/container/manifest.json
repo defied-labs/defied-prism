@@ -137,5 +137,10 @@
     "e2e": false
   },
   "migrations": [],
-  "registryPath": "components/container"
+  "registryPath": "components/container",
+  "portability": {
+    "native": "unverified",
+    "undecided": [],
+    "webOnly": {}
+  }
 }

@@ -1,0 +1,30 @@
+{
+  "root": {
+    "base": "relative flex flex-col gap-prism-1-5 font-prism-sans text-prism-fg",
+    "variants": {}
+  },
+  "input": {
+    "base": "",
+    "variants": {}
+  },
+  "listbox": {
+    "base": "absolute z-(--prism-z-dropdown) top-[100%] [left:0] [right:0] mt-prism-1 box-border rounded-prism-md border border-solid border-prism-border bg-prism-bg shadow-prism-lg [animation:prism-roll-in_var(--prism-duration-normal)_var(--prism-easing-standard)] p-prism-1 max-h-[16rem] overflow-y-auto [transform-origin:top] data-[state=closed]:pointer-events-none data-[state=closed]:[animation:prism-roll-out_var(--prism-duration-fast)_var(--prism-easing-exit)_forwards]",
+    "variants": {}
+  },
+  "option": {
+    "base": "flex items-center py-prism-1-5 px-prism-2 rounded-prism-sm text-prism-sm cursor-pointer select-none data-highlighted:bg-prism-muted aria-selected:font-prism-semibold aria-disabled:opacity-(--prism-opacity-disabled) aria-disabled:cursor-not-allowed",
+    "variants": {}
+  },
+  "group": {
+    "base": "",
+    "variants": {}
+  },
+  "label": {
+    "base": "py-prism-1-5 px-prism-2 text-prism-muted-fg text-prism-xs font-prism-semibold",
+    "variants": {}
+  },
+  "empty": {
+    "base": "absolute z-(--prism-z-dropdown) top-[100%] [left:0] [right:0] mt-prism-1 box-border rounded-prism-md border border-solid border-prism-border bg-prism-bg shadow-prism-lg [animation:prism-fade-in_var(--prism-duration-fast)_var(--prism-easing-standard)] p-prism-2 text-prism-muted-fg text-prism-sm",
+    "variants": {}
+  }
+}

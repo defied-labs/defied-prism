@@ -257,5 +257,10 @@
     "e2e": false
   },
   "migrations": [],
-  "registryPath": "components/field"
+  "registryPath": "components/field",
+  "portability": {
+    "native": "unverified",
+    "undecided": [],
+    "webOnly": {}
+  }
 }

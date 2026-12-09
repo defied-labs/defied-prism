@@ -14,6 +14,39 @@ function validateSince(metadata: Record<string, unknown>) {
   }
 }
 
+const UNDECIDED_FIELDS = ["slot", "origin", "path", "property", "reason"] as const;
+
+const isRecord = (v: unknown): v is Record<string, unknown> =>
+  typeof v === "object" && v !== null && !Array.isArray(v);
+
+/**
+ * `portability` comes from registry JSON, so it's checked like any other
+ * field before anything (e.g. a React Native target) relies on it. Absent
+ * means an older registry: treat the component as not native-ready.
+ */
+function validatePortability(value: unknown, name: string) {
+  const fail = (detail: string): never => {
+    throw new Error(`[prism] Component "${name}": malformed "portability": ${detail}.`);
+  };
+  if (!isRecord(value)) fail("expected an object");
+  const { native, undecided, webOnly } = value as Record<string, unknown>;
+  if (native !== "ready" && native !== "unverified" && native !== "blocked") {
+    fail('"native" must be "ready", "unverified" or "blocked"');
+  }
+  if (!Array.isArray(undecided)) fail('"undecided" must be an array');
+  for (const entry of undecided as unknown[]) {
+    if (!isRecord(entry) || UNDECIDED_FIELDS.some((f) => typeof entry[f] !== "string")) {
+      fail(`every "undecided" entry needs string ${UNDECIDED_FIELDS.join(", ")}`);
+    }
+  }
+  if ((native === "blocked") !== ((undecided as unknown[]).length > 0)) {
+    fail('"native" is "blocked" exactly when something is undecided');
+  }
+  if (!isRecord(webOnly) || Object.values(webOnly).some((l) => !Array.isArray(l) || l.some((p) => typeof p !== "string"))) {
+    fail('"webOnly" must map slots to lists of strings');
+  }
+}
+
 export class ManifestValidator {
   static validate(data: unknown, componentName?: string): ComponentManifest {
     if (!data || typeof data !== "object") {
@@ -61,6 +94,10 @@ export class ManifestValidator {
       throw new Error(
         `[prism] Component "${manifest.metadata.name}": "registryDependencies" must be an array of component names.`,
       );
+    }
+
+    if (manifest.portability !== undefined) {
+      validatePortability(manifest.portability, manifest.metadata.name);
     }
 
     if (manifest.contract !== undefined) {

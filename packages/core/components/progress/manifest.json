@@ -227,5 +227,32 @@
     "e2e": false
   },
   "migrations": [],
-  "registryPath": "components/progress"
+  "registryPath": "components/progress",
+  "portability": {
+    "native": "blocked",
+    "undecided": [
+      {
+        "slot": "indicator",
+        "origin": "base",
+        "path": "",
+        "property": "borderRadius",
+        "reason": "CSS-wide keyword"
+      },
+      {
+        "slot": "indicator",
+        "origin": "base",
+        "path": "",
+        "property": "transition",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "indicator",
+        "origin": "indeterminate.true",
+        "path": "slot:indicator",
+        "property": "animation",
+        "reason": "calc()"
+      }
+    ],
+    "webOnly": {}
+  }
 }

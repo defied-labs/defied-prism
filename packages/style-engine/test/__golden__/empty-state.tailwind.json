@@ -1,0 +1,47 @@
+{
+  "root": {
+    "base": "flex flex-col items-center text-center [margin-inline:auto] font-prism-sans text-prism-fg",
+    "variants": {
+      "size": {
+        "sm": "gap-prism-2 py-prism-6 px-prism-4",
+        "md": "gap-prism-3 py-prism-12 px-prism-6"
+      }
+    }
+  },
+  "icon": {
+    "base": "inline-flex items-center justify-center rounded-prism-full bg-prism-muted text-prism-muted-fg",
+    "variants": {
+      "size": {
+        "sm": "w-(--prism-control-md) h-(--prism-control-md)",
+        "md": "w-prism-12 h-prism-12"
+      }
+    }
+  },
+  "title": {
+    "base": "m-0 font-prism-semibold leading-prism-tight",
+    "variants": {
+      "size": {
+        "sm": "text-prism-md",
+        "md": "text-prism-lg"
+      }
+    }
+  },
+  "description": {
+    "base": "m-0 max-w-[36rem] text-prism-muted-fg leading-prism-normal",
+    "variants": {
+      "size": {
+        "sm": "text-prism-sm",
+        "md": "text-prism-md"
+      }
+    }
+  },
+  "actions": {
+    "base": "flex flex-wrap justify-center gap-prism-2",
+    "variants": {
+      "size": {
+        "sm": "mt-prism-2",
+        "md": "mt-prism-4"
+      }
+    }
+  }
+}

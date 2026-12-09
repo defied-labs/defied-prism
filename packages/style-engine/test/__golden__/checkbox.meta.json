@@ -1,0 +1,29 @@
+{
+  "tokens": [
+    "color.bg",
+    "color.border-strong",
+    "color.danger-solid",
+    "color.fg",
+    "color.primary",
+    "color.primary-fg",
+    "color.ring",
+    "duration.fast",
+    "duration.normal",
+    "easing.emphasized",
+    "easing.standard",
+    "focus.ring-offset",
+    "focus.ring-width",
+    "font.sans",
+    "leading.tight",
+    "opacity.disabled",
+    "radius.sm",
+    "space.2",
+    "text.md",
+    "text.sm"
+  ],
+  "classNames": {
+    "root": "prism-checkbox",
+    "label": "prism-checkbox-label",
+    "control": "prism-checkbox-control"
+  }
+}

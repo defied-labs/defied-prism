@@ -1,0 +1,18 @@
+{
+  "root": {
+    "base": "box-border [min-width:0]",
+    "variants": {
+      "padding": {
+        "none": "p-0",
+        "sm": "p-prism-2",
+        "md": "p-prism-4",
+        "lg": "p-prism-6"
+      },
+      "background": {
+        "none": "bg-transparent",
+        "subtle": "bg-prism-bg-subtle text-prism-fg",
+        "muted": "bg-prism-muted text-prism-fg"
+      }
+    }
+  }
+}

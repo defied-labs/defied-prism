@@ -1,0 +1,13 @@
+{
+  "tokens": [
+    "color.bg-subtle",
+    "color.fg",
+    "color.muted",
+    "space.2",
+    "space.4",
+    "space.6"
+  ],
+  "classNames": {
+    "root": "prism-box"
+  }
+}

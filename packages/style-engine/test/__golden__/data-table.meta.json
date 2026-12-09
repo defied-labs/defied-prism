@@ -1,0 +1,24 @@
+{
+  "tokens": [
+    "color.border-strong",
+    "color.fg",
+    "color.muted",
+    "color.muted-fg",
+    "duration.normal",
+    "easing.emphasized",
+    "space.2",
+    "text.xs",
+    "weight.medium"
+  ],
+  "classNames": {
+    "root": "prism-data-table",
+    "scroll": "prism-data-table-scroll",
+    "caption": "prism-data-table-caption",
+    "headerCell": "prism-data-table-header-cell",
+    "sortButton": "prism-data-table-sort-button",
+    "row": "prism-data-table-row",
+    "cell": "prism-data-table-cell",
+    "rowHeader": "prism-data-table-row-header",
+    "checkbox": "prism-data-table-checkbox"
+  }
+}

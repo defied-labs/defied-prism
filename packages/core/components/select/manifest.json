@@ -441,5 +441,109 @@
     "e2e": false
   },
   "migrations": [],
-  "registryPath": "components/select"
+  "registryPath": "components/select",
+  "portability": {
+    "native": "blocked",
+    "undecided": [
+      {
+        "slot": "trigger",
+        "origin": "base",
+        "path": "",
+        "property": "fontFamily",
+        "reason": "CSS-wide keyword"
+      },
+      {
+        "slot": "trigger",
+        "origin": "base",
+        "path": "",
+        "property": "textAlign",
+        "reason": "textAlign: start"
+      },
+      {
+        "slot": "trigger",
+        "origin": "base",
+        "path": "",
+        "property": "cursor",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "trigger",
+        "origin": "base",
+        "path": "",
+        "property": "transition",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "trigger",
+        "origin": "base",
+        "path": "_focusVisible",
+        "property": "outline",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "trigger",
+        "origin": "base",
+        "path": "_disabled",
+        "property": "cursor",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "value",
+        "origin": "base",
+        "path": "",
+        "property": "textOverflow",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "value",
+        "origin": "base",
+        "path": "",
+        "property": "whiteSpace",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "listbox",
+        "origin": "base",
+        "path": "",
+        "property": "overflowY",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "listbox",
+        "origin": "base",
+        "path": "",
+        "property": "animation",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "listbox",
+        "origin": "base",
+        "path": "_closed",
+        "property": "animation",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "option",
+        "origin": "base",
+        "path": "",
+        "property": "cursor",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "option",
+        "origin": "base",
+        "path": "",
+        "property": "userSelect",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "option",
+        "origin": "base",
+        "path": "_ariaDisabled",
+        "property": "cursor",
+        "reason": "web-only property"
+      }
+    ],
+    "webOnly": {}
+  }
 }

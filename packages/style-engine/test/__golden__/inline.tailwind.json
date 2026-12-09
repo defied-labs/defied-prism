@@ -1,0 +1,32 @@
+{
+  "root": {
+    "base": "flex flex-row [min-width:0]",
+    "variants": {
+      "gap": {
+        "none": "[gap:0]",
+        "xs": "gap-prism-1",
+        "sm": "gap-prism-2",
+        "md": "gap-prism-4",
+        "lg": "gap-prism-6",
+        "xl": "gap-prism-8"
+      },
+      "align": {
+        "start": "items-start",
+        "center": "items-center",
+        "end": "items-end",
+        "baseline": "items-baseline",
+        "stretch": "items-stretch"
+      },
+      "justify": {
+        "start": "justify-start",
+        "center": "justify-center",
+        "end": "justify-end",
+        "between": "justify-between"
+      },
+      "wrap": {
+        "wrap": "flex-wrap",
+        "nowrap": "flex-nowrap"
+      }
+    }
+  }
+}

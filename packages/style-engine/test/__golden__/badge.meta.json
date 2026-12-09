@@ -1,0 +1,42 @@
+{
+  "tokens": [
+    "color.danger-bg",
+    "color.danger-border",
+    "color.danger-fg",
+    "color.danger-solid",
+    "color.info-bg",
+    "color.info-border",
+    "color.info-fg",
+    "color.info-solid",
+    "color.neutral-bg",
+    "color.neutral-border",
+    "color.neutral-fg",
+    "color.neutral-solid",
+    "color.primary",
+    "color.primary-border",
+    "color.primary-fg",
+    "color.primary-subtle",
+    "color.primary-subtle-fg",
+    "color.solid-fg",
+    "color.success-bg",
+    "color.success-border",
+    "color.success-fg",
+    "color.success-solid",
+    "color.warning-bg",
+    "color.warning-border",
+    "color.warning-fg",
+    "color.warning-solid",
+    "font.sans",
+    "leading.tight",
+    "radius.full",
+    "space.1",
+    "space.1-5",
+    "space.2",
+    "text.sm",
+    "text.xs",
+    "weight.medium"
+  ],
+  "classNames": {
+    "root": "prism-badge"
+  }
+}

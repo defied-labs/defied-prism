@@ -219,5 +219,25 @@
     "e2e": false
   },
   "migrations": [],
-  "registryPath": "components/text"
+  "registryPath": "components/text",
+  "portability": {
+    "native": "blocked",
+    "undecided": [
+      {
+        "slot": "root",
+        "origin": "truncate.true",
+        "path": "",
+        "property": "textOverflow",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "root",
+        "origin": "truncate.true",
+        "path": "",
+        "property": "whiteSpace",
+        "reason": "web-only property"
+      }
+    ],
+    "webOnly": {}
+  }
 }

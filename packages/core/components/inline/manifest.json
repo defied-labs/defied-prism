@@ -183,5 +183,10 @@
     "e2e": false
   },
   "migrations": [],
-  "registryPath": "components/inline"
+  "registryPath": "components/inline",
+  "portability": {
+    "native": "unverified",
+    "undecided": [],
+    "webOnly": {}
+  }
 }

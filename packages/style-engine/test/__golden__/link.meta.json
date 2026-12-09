@@ -1,0 +1,17 @@
+{
+  "tokens": [
+    "color.fg",
+    "color.link",
+    "color.link-hover",
+    "color.muted-fg",
+    "color.ring",
+    "duration.fast",
+    "easing.standard",
+    "focus.ring-offset",
+    "focus.ring-width",
+    "radius.sm"
+  ],
+  "classNames": {
+    "root": "prism-link"
+  }
+}

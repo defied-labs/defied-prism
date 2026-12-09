@@ -1,0 +1,16 @@
+{
+  "tokens": [
+    "color.danger-fg",
+    "color.fg",
+    "font.sans",
+    "leading.tight",
+    "opacity.disabled",
+    "space.1",
+    "text.sm",
+    "text.xs",
+    "weight.medium"
+  ],
+  "classNames": {
+    "root": "prism-label"
+  }
+}

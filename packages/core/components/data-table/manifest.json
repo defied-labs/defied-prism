@@ -232,5 +232,39 @@
     "e2e": false
   },
   "migrations": [],
-  "registryPath": "components/data-table"
+  "registryPath": "components/data-table",
+  "portability": {
+    "native": "blocked",
+    "undecided": [
+      {
+        "slot": "caption",
+        "origin": "base",
+        "path": "",
+        "property": "captionSide",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "sortButton",
+        "origin": "base",
+        "path": "part:sort-icon",
+        "property": "rotate",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "sortButton",
+        "origin": "base",
+        "path": "part:sort-icon",
+        "property": "transition",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "rowHeader",
+        "origin": "base",
+        "path": "",
+        "property": "whiteSpace",
+        "reason": "web-only property"
+      }
+    ],
+    "webOnly": {}
+  }
 }

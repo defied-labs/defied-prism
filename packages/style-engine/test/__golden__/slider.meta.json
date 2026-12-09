@@ -1,0 +1,20 @@
+{
+  "tokens": [
+    "color.bg",
+    "color.muted",
+    "color.primary",
+    "color.ring",
+    "duration.fast",
+    "easing.standard",
+    "focus.ring-offset",
+    "focus.ring-width",
+    "opacity.disabled",
+    "radius.full",
+    "shadow.sm"
+  ],
+  "classNames": {
+    "root": "prism-slider",
+    "track": "prism-slider-track",
+    "range": "prism-slider-range"
+  }
+}

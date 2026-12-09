@@ -1,0 +1,11 @@
+{
+  "root": {
+    "base": "shrink-0 m-0 border-0 bg-prism-border",
+    "variants": {
+      "orientation": {
+        "horizontal": "w-full h-[1px] [align-self:auto]",
+        "vertical": "w-[1px] [height:auto] [align-self:stretch]"
+      }
+    }
+  }
+}

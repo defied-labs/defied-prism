@@ -248,5 +248,67 @@
     "e2e": false
   },
   "migrations": [],
-  "registryPath": "components/breadcrumb"
+  "registryPath": "components/breadcrumb",
+  "portability": {
+    "native": "blocked",
+    "undecided": [
+      {
+        "slot": "list",
+        "origin": "base",
+        "path": "",
+        "property": "listStyle",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "link",
+        "origin": "base",
+        "path": "",
+        "property": "color",
+        "reason": "CSS-wide keyword"
+      },
+      {
+        "slot": "link",
+        "origin": "base",
+        "path": "",
+        "property": "transition",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "link",
+        "origin": "base",
+        "path": "_focusVisible",
+        "property": "outline",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "ellipsis",
+        "origin": "base",
+        "path": "",
+        "property": "color",
+        "reason": "CSS-wide keyword"
+      },
+      {
+        "slot": "ellipsis",
+        "origin": "base",
+        "path": "",
+        "property": "font",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "ellipsis",
+        "origin": "base",
+        "path": "",
+        "property": "cursor",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "ellipsis",
+        "origin": "base",
+        "path": "_focusVisible",
+        "property": "outline",
+        "reason": "needs a structured value"
+      }
+    ],
+    "webOnly": {}
+  }
 }

@@ -1,0 +1,42 @@
+{
+  "tokens": [
+    "color.border-strong",
+    "color.destructive",
+    "color.destructive-active",
+    "color.destructive-fg",
+    "color.destructive-hover",
+    "color.fg",
+    "color.ghost-active",
+    "color.ghost-hover",
+    "color.primary",
+    "color.primary-active",
+    "color.primary-fg",
+    "color.primary-hover",
+    "color.ring",
+    "color.secondary",
+    "color.secondary-active",
+    "color.secondary-fg",
+    "color.secondary-hover",
+    "control.lg",
+    "control.md",
+    "control.sm",
+    "control.xl",
+    "control.xs",
+    "duration.fast",
+    "easing.standard",
+    "focus.ring-offset",
+    "focus.ring-width",
+    "opacity.disabled",
+    "radius.full",
+    "radius.lg",
+    "radius.md",
+    "radius.sm",
+    "text.lg",
+    "text.md",
+    "text.sm",
+    "text.xl"
+  ],
+  "classNames": {
+    "root": "prism-icon-button"
+  }
+}

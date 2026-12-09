@@ -252,5 +252,74 @@
     "e2e": false
   },
   "migrations": [],
-  "registryPath": "components/checkbox"
+  "registryPath": "components/checkbox",
+  "portability": {
+    "native": "blocked",
+    "undecided": [
+      {
+        "slot": "root",
+        "origin": "base",
+        "path": "",
+        "property": "appearance",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "root",
+        "origin": "base",
+        "path": "",
+        "property": "cursor",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "root",
+        "origin": "base",
+        "path": "",
+        "property": "transition",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "root",
+        "origin": "base",
+        "path": "_focusVisible",
+        "property": "outline",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "root",
+        "origin": "base",
+        "path": "_disabled",
+        "property": "cursor",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "control",
+        "origin": "base",
+        "path": "part:indicator",
+        "property": "animation",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "control",
+        "origin": "base",
+        "path": "part:mark",
+        "property": "--prism-draw-length",
+        "reason": "custom property"
+      },
+      {
+        "slot": "control",
+        "origin": "base",
+        "path": "part:mark",
+        "property": "strokeDasharray",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "control",
+        "origin": "base",
+        "path": "part:mark",
+        "property": "animation",
+        "reason": "needs a structured value"
+      }
+    ],
+    "webOnly": {}
+  }
 }

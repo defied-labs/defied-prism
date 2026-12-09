@@ -1,0 +1,20 @@
+{
+  "root": {
+    "base": "flex flex-col gap-prism-2",
+    "variants": {}
+  },
+  "shape": {
+    "base": "block bg-prism-muted [animation:prism-pulse_calc(var(--prism-duration-slow)_*_5)_var(--prism-easing-standard)_infinite]",
+    "variants": {
+      "variant": {
+        "text": "w-full h-[1em] rounded-prism-sm",
+        "rect": "w-full h-[6rem] rounded-prism-md",
+        "circle": "w-(--prism-control-md) h-(--prism-control-md) rounded-prism-full"
+      }
+    }
+  },
+  "label": {
+    "base": "absolute w-[1px] h-[1px] p-0 m-[-1px] overflow-hidden [clip:rect(0,_0,_0,_0)] whitespace-nowrap border-0",
+    "variants": {}
+  }
+}

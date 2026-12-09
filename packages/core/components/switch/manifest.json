@@ -240,5 +240,88 @@
     "e2e": false
   },
   "migrations": [],
-  "registryPath": "components/switch"
+  "registryPath": "components/switch",
+  "portability": {
+    "native": "blocked",
+    "undecided": [
+      {
+        "slot": "root",
+        "origin": "base",
+        "path": "",
+        "property": "cursor",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "root",
+        "origin": "base",
+        "path": "",
+        "property": "--prism-switch-on",
+        "reason": "custom property"
+      },
+      {
+        "slot": "root",
+        "origin": "base",
+        "path": "_checked",
+        "property": "--prism-switch-on",
+        "reason": "custom property"
+      },
+      {
+        "slot": "root",
+        "origin": "base",
+        "path": "_focusVisible",
+        "property": "outline",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "root",
+        "origin": "base",
+        "path": "_disabled",
+        "property": "cursor",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "track",
+        "origin": "base",
+        "path": "",
+        "property": "background",
+        "reason": "color-mix()"
+      },
+      {
+        "slot": "track",
+        "origin": "base",
+        "path": "",
+        "property": "transition",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "thumb",
+        "origin": "base",
+        "path": "",
+        "property": "transform",
+        "reason": "calc()"
+      },
+      {
+        "slot": "thumb",
+        "origin": "base",
+        "path": "",
+        "property": "transition",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "thumb",
+        "origin": "size.sm",
+        "path": "slot:thumb",
+        "property": "--prism-switch-travel",
+        "reason": "custom property"
+      },
+      {
+        "slot": "thumb",
+        "origin": "size.md",
+        "path": "slot:thumb",
+        "property": "--prism-switch-travel",
+        "reason": "custom property"
+      }
+    ],
+    "webOnly": {}
+  }
 }

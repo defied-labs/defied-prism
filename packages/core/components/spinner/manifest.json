@@ -149,5 +149,39 @@
     "e2e": false
   },
   "migrations": [],
-  "registryPath": "components/spinner"
+  "registryPath": "components/spinner",
+  "portability": {
+    "native": "blocked",
+    "undecided": [
+      {
+        "slot": "indicator",
+        "origin": "base",
+        "path": "",
+        "property": "borderColor",
+        "reason": "multi-value shorthand"
+      },
+      {
+        "slot": "indicator",
+        "origin": "base",
+        "path": "",
+        "property": "animation",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "label",
+        "origin": "base",
+        "path": "",
+        "property": "clip",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "label",
+        "origin": "base",
+        "path": "",
+        "property": "whiteSpace",
+        "reason": "web-only property"
+      }
+    ],
+    "webOnly": {}
+  }
 }

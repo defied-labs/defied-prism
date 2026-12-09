@@ -360,5 +360,88 @@
     "e2e": false
   },
   "migrations": [],
-  "registryPath": "components/dialog"
+  "registryPath": "components/dialog",
+  "portability": {
+    "native": "blocked",
+    "undecided": [
+      {
+        "slot": "overlay",
+        "origin": "base",
+        "path": "",
+        "property": "position",
+        "reason": "position: fixed"
+      },
+      {
+        "slot": "overlay",
+        "origin": "base",
+        "path": "",
+        "property": "animation",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "overlay",
+        "origin": "base",
+        "path": "_closed",
+        "property": "animation",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "content",
+        "origin": "base",
+        "path": "",
+        "property": "position",
+        "reason": "position: fixed"
+      },
+      {
+        "slot": "content",
+        "origin": "base",
+        "path": "",
+        "property": "height",
+        "reason": "intrinsic sizing keyword"
+      },
+      {
+        "slot": "content",
+        "origin": "base",
+        "path": "",
+        "property": "width",
+        "reason": "calc()"
+      },
+      {
+        "slot": "content",
+        "origin": "base",
+        "path": "",
+        "property": "maxHeight",
+        "reason": "calc()"
+      },
+      {
+        "slot": "content",
+        "origin": "base",
+        "path": "",
+        "property": "overflowY",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "content",
+        "origin": "base",
+        "path": "",
+        "property": "animation",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "content",
+        "origin": "base",
+        "path": "_closed",
+        "property": "animation",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "content",
+        "origin": "base",
+        "path": "_focusVisible",
+        "property": "outline",
+        "reason": "needs a structured value"
+      }
+    ],
+    "webOnly": {}
+  }
 }

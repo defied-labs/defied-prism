@@ -1,3 +1,5 @@
+import type { StructuredValue } from "./structured";
+
 /**
  * Recipes: the CSS-target-agnostic style contract of a component.
  *
@@ -89,7 +91,12 @@ export const RECIPE_STATES = {
 export type RecipeState = keyof typeof RECIPE_STATES;
 
 export type Declarations = {
-  [key: string]: string | Declarations;
+  /**
+   * A CSS value string, a nested block (state, part, slot, web), or for
+   * transition / animation / boxShadow / outline / transform a structured
+   * value (ADR-0001 D2).
+   */
+  [key: string]: string | Declarations | StructuredValue;
 };
 
 export interface Recipe {

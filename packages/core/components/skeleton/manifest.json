@@ -197,5 +197,32 @@
     "e2e": false
   },
   "migrations": [],
-  "registryPath": "components/skeleton"
+  "registryPath": "components/skeleton",
+  "portability": {
+    "native": "blocked",
+    "undecided": [
+      {
+        "slot": "shape",
+        "origin": "base",
+        "path": "",
+        "property": "animation",
+        "reason": "calc()"
+      },
+      {
+        "slot": "label",
+        "origin": "base",
+        "path": "",
+        "property": "clip",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "label",
+        "origin": "base",
+        "path": "",
+        "property": "whiteSpace",
+        "reason": "web-only property"
+      }
+    ],
+    "webOnly": {}
+  }
 }

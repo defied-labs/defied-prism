@@ -1,0 +1,42 @@
+{
+  "root": {
+    "base": "inline-flex flex-col gap-prism-2 font-prism-sans text-prism-fg aria-disabled:opacity-(--prism-opacity-disabled)",
+    "variants": {
+      "enterFrom": {
+        "bottom": "[--prism-float-x:0] [--prism-float-y:0.5rem]",
+        "top": "[--prism-float-x:0] [--prism-float-y:-0.5rem]",
+        "left": "[--prism-float-x:-0.75rem] [--prism-float-y:0]",
+        "right": "[--prism-float-x:0.75rem] [--prism-float-y:0]"
+      }
+    }
+  },
+  "header": {
+    "base": "flex items-center justify-between gap-prism-2",
+    "variants": {}
+  },
+  "heading": {
+    "base": "text-prism-sm font-prism-semibold leading-prism-tight",
+    "variants": {}
+  },
+  "navButton": {
+    "base": "shrink-0",
+    "variants": {}
+  },
+  "grid": {
+    "base": "[border-collapse:collapse]",
+    "variants": {}
+  },
+  "weekday": {
+    "base": "text-prism-xs font-prism-medium text-prism-muted-fg text-center",
+    "variants": {}
+  },
+  "cell": {
+    "base": "relative text-center rounded-prism-md cursor-pointer [animation:prism-float-in_var(--prism-duration-slow)_var(--prism-easing-emphasized)_calc(min(var(--prism-day-index,_0),_24)_*_var(--prism-duration-fast)_/_12)_both] not-aria-disabled:hover:bg-prism-ghost-hover focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:var(--prism-focus-ring-offset)] aria-selected:bg-prism-primary aria-selected:text-prism-primary-fg aria-disabled:opacity-(--prism-opacity-disabled) aria-disabled:cursor-not-allowed aria-disabled:[text-decoration:line-through] [&_[data-part=today]]:absolute [&_[data-part=today]]:[inset-inline:0] [&_[data-part=today]]:bottom-[2px] [&_[data-part=today]]:[margin-inline:auto] [&_[data-part=today]]:w-[4px] [&_[data-part=today]]:h-[4px] [&_[data-part=today]]:rounded-prism-full [&_[data-part=today]]:[background:currentColor]",
+    "variants": {
+      "size": {
+        "sm": "w-(--prism-control-sm) h-(--prism-control-sm) text-prism-xs",
+        "md": "w-(--prism-control-md) h-(--prism-control-md) text-prism-sm"
+      }
+    }
+  }
+}

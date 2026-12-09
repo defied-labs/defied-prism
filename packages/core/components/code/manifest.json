@@ -145,5 +145,39 @@
     "e2e": false
   },
   "migrations": [],
-  "registryPath": "components/code"
+  "registryPath": "components/code",
+  "portability": {
+    "native": "blocked",
+    "undecided": [
+      {
+        "slot": "root",
+        "origin": "base",
+        "path": "",
+        "property": "lineHeight",
+        "reason": "CSS-wide keyword"
+      },
+      {
+        "slot": "root",
+        "origin": "base",
+        "path": "",
+        "property": "whiteSpace",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "root",
+        "origin": "base",
+        "path": "",
+        "property": "overflowWrap",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "root",
+        "origin": "base",
+        "path": "",
+        "property": "boxDecorationBreak",
+        "reason": "web-only property"
+      }
+    ],
+    "webOnly": {}
+  }
 }

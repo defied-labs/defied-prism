@@ -339,5 +339,32 @@
     "e2e": false
   },
   "migrations": [],
-  "registryPath": "components/alert"
+  "registryPath": "components/alert",
+  "portability": {
+    "native": "blocked",
+    "undecided": [
+      {
+        "slot": "root",
+        "origin": "base",
+        "path": "_open",
+        "property": "animation",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "root",
+        "origin": "base",
+        "path": "_closed",
+        "property": "animation",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "description",
+        "origin": "base",
+        "path": "",
+        "property": "color",
+        "reason": "CSS-wide keyword"
+      }
+    ],
+    "webOnly": {}
+  }
 }

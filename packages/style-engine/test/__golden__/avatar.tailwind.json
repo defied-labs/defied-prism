@@ -1,0 +1,25 @@
+{
+  "root": {
+    "base": "relative inline-flex items-center justify-center shrink-0 overflow-hidden align-middle bg-prism-muted text-prism-muted-fg font-prism-sans font-prism-medium [line-height:1] select-none",
+    "variants": {
+      "size": {
+        "sm": "w-(--prism-control-xs) h-(--prism-control-xs) text-prism-xs",
+        "md": "w-(--prism-control-md) h-(--prism-control-md) text-prism-sm",
+        "lg": "w-(--prism-control-lg) h-(--prism-control-lg) text-prism-md",
+        "xl": "w-(--prism-control-xl) h-(--prism-control-xl) text-prism-lg"
+      },
+      "shape": {
+        "circle": "rounded-prism-full",
+        "square": "rounded-prism-md"
+      }
+    }
+  },
+  "image": {
+    "base": "w-full h-full [object-fit:cover] data-[state=open]:[animation:prism-fade-in_var(--prism-duration-normal)_var(--prism-easing-standard)]",
+    "variants": {}
+  },
+  "fallback": {
+    "base": "[text-transform:uppercase]",
+    "variants": {}
+  }
+}

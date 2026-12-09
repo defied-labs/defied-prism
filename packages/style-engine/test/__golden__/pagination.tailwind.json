@@ -1,0 +1,50 @@
+{
+  "root": {
+    "base": "font-prism-sans text-prism-fg",
+    "variants": {}
+  },
+  "list": {
+    "base": "flex flex-wrap items-center gap-prism-1 m-0 p-0 list-none",
+    "variants": {}
+  },
+  "item": {
+    "base": "inline-flex",
+    "variants": {}
+  },
+  "link": {
+    "base": "inline-flex items-center justify-center gap-prism-1 box-border border border-solid border-transparent rounded-prism-md bg-transparent text-prism-fg [font-family:inherit] font-prism-medium leading-prism-tight no-underline whitespace-nowrap cursor-pointer [transition:background-color_var(--prism-duration-fast)_var(--prism-easing-standard)] [&:is([aria-current]:not([aria-current=false]))]:border-prism-border-strong [&:is([aria-current]:not([aria-current=false]))]:bg-prism-bg-subtle not-aria-disabled:hover:bg-prism-ghost-hover focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:var(--prism-focus-ring-offset)] disabled:opacity-(--prism-opacity-disabled) disabled:cursor-not-allowed disabled:bg-transparent aria-disabled:opacity-(--prism-opacity-disabled) aria-disabled:cursor-not-allowed aria-disabled:bg-transparent",
+    "variants": {
+      "size": {
+        "sm": "min-h-(--prism-control-sm) min-w-(--prism-control-sm) px-prism-2 text-prism-xs",
+        "md": "min-h-(--prism-control-md) min-w-(--prism-control-md) px-prism-3 text-prism-sm"
+      }
+    }
+  },
+  "previous": {
+    "base": "inline-flex items-center justify-center gap-prism-1 box-border border border-solid border-transparent rounded-prism-md bg-transparent text-prism-fg [font-family:inherit] font-prism-medium leading-prism-tight no-underline whitespace-nowrap cursor-pointer [transition:background-color_var(--prism-duration-fast)_var(--prism-easing-standard)] [&:is([aria-current]:not([aria-current=false]))]:border-prism-border-strong [&:is([aria-current]:not([aria-current=false]))]:bg-prism-bg-subtle not-aria-disabled:hover:bg-prism-ghost-hover focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:var(--prism-focus-ring-offset)] disabled:opacity-(--prism-opacity-disabled) disabled:cursor-not-allowed disabled:bg-transparent aria-disabled:opacity-(--prism-opacity-disabled) aria-disabled:cursor-not-allowed aria-disabled:bg-transparent",
+    "variants": {
+      "size": {
+        "sm": "min-h-(--prism-control-sm) min-w-(--prism-control-sm) px-prism-2 text-prism-xs",
+        "md": "min-h-(--prism-control-md) min-w-(--prism-control-md) px-prism-3 text-prism-sm"
+      }
+    }
+  },
+  "next": {
+    "base": "inline-flex items-center justify-center gap-prism-1 box-border border border-solid border-transparent rounded-prism-md bg-transparent text-prism-fg [font-family:inherit] font-prism-medium leading-prism-tight no-underline whitespace-nowrap cursor-pointer [transition:background-color_var(--prism-duration-fast)_var(--prism-easing-standard)] [&:is([aria-current]:not([aria-current=false]))]:border-prism-border-strong [&:is([aria-current]:not([aria-current=false]))]:bg-prism-bg-subtle not-aria-disabled:hover:bg-prism-ghost-hover focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:var(--prism-focus-ring-offset)] disabled:opacity-(--prism-opacity-disabled) disabled:cursor-not-allowed disabled:bg-transparent aria-disabled:opacity-(--prism-opacity-disabled) aria-disabled:cursor-not-allowed aria-disabled:bg-transparent",
+    "variants": {
+      "size": {
+        "sm": "min-h-(--prism-control-sm) min-w-(--prism-control-sm) px-prism-2 text-prism-xs",
+        "md": "min-h-(--prism-control-md) min-w-(--prism-control-md) px-prism-3 text-prism-sm"
+      }
+    }
+  },
+  "ellipsis": {
+    "base": "inline-flex items-center justify-center text-prism-muted-fg",
+    "variants": {
+      "size": {
+        "sm": "min-w-(--prism-control-sm) text-prism-xs",
+        "md": "min-w-(--prism-control-md) text-prism-sm"
+      }
+    }
+  }
+}

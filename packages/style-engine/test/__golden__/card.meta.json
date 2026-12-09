@@ -1,0 +1,36 @@
+{
+  "tokens": [
+    "color.bg",
+    "color.border",
+    "color.border-strong",
+    "color.fg",
+    "color.muted-fg",
+    "color.ring",
+    "duration.fast",
+    "easing.standard",
+    "focus.ring-offset",
+    "focus.ring-width",
+    "font.sans",
+    "leading.normal",
+    "leading.tight",
+    "radius.lg",
+    "radius.sm",
+    "shadow.md",
+    "space.1-5",
+    "space.2",
+    "space.4",
+    "space.6",
+    "text.lg",
+    "text.sm",
+    "weight.semibold"
+  ],
+  "classNames": {
+    "root": "prism-card",
+    "header": "prism-card-header",
+    "title": "prism-card-title",
+    "description": "prism-card-description",
+    "content": "prism-card-content",
+    "footer": "prism-card-footer",
+    "link": "prism-card-link"
+  }
+}

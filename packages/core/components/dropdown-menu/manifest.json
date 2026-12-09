@@ -405,5 +405,123 @@
     "e2e": false
   },
   "migrations": [],
-  "registryPath": "components/dropdown-menu"
+  "registryPath": "components/dropdown-menu",
+  "portability": {
+    "native": "blocked",
+    "undecided": [
+      {
+        "slot": "content",
+        "origin": "base",
+        "path": "",
+        "property": "animation",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "content",
+        "origin": "base",
+        "path": "_closed",
+        "property": "animation",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "content",
+        "origin": "base",
+        "path": "_focusVisible",
+        "property": "outline",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "item",
+        "origin": "base",
+        "path": "",
+        "property": "cursor",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "item",
+        "origin": "base",
+        "path": "",
+        "property": "userSelect",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "item",
+        "origin": "base",
+        "path": "_focusVisible",
+        "property": "boxShadow",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "item",
+        "origin": "base",
+        "path": "_ariaDisabled",
+        "property": "cursor",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "checkboxItem",
+        "origin": "base",
+        "path": "",
+        "property": "cursor",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "checkboxItem",
+        "origin": "base",
+        "path": "",
+        "property": "userSelect",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "checkboxItem",
+        "origin": "base",
+        "path": "_focusVisible",
+        "property": "boxShadow",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "checkboxItem",
+        "origin": "base",
+        "path": "_ariaDisabled",
+        "property": "cursor",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "radioItem",
+        "origin": "base",
+        "path": "",
+        "property": "cursor",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "radioItem",
+        "origin": "base",
+        "path": "",
+        "property": "userSelect",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "radioItem",
+        "origin": "base",
+        "path": "_focusVisible",
+        "property": "boxShadow",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "radioItem",
+        "origin": "base",
+        "path": "_ariaDisabled",
+        "property": "cursor",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "separator",
+        "origin": "base",
+        "path": "",
+        "property": "marginInline",
+        "reason": "calc()"
+      }
+    ],
+    "webOnly": {}
+  }
 }

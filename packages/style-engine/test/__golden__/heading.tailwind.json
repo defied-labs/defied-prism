@@ -1,0 +1,15 @@
+{
+  "root": {
+    "base": "m-0 font-prism-sans text-prism-fg [text-wrap:balance]",
+    "variants": {
+      "size": {
+        "display": "text-prism-display leading-prism-tight font-prism-bold [letter-spacing:-0.025em]",
+        "xl": "text-prism-3xl leading-prism-tight font-prism-bold [letter-spacing:-0.02em]",
+        "lg": "text-prism-2xl leading-prism-tight font-prism-semibold [letter-spacing:-0.015em]",
+        "md": "text-prism-xl leading-prism-snug font-prism-semibold [letter-spacing:-0.01em]",
+        "sm": "text-prism-lg leading-prism-snug font-prism-semibold [letter-spacing:0]",
+        "xs": "text-prism-md leading-prism-snug font-prism-semibold [letter-spacing:0]"
+      }
+    }
+  }
+}

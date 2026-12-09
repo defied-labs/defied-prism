@@ -1,0 +1,48 @@
+{
+  "root": {
+    "base": "",
+    "variants": {}
+  },
+  "overlay": {
+    "base": "",
+    "variants": {}
+  },
+  "content": {
+    "base": "fixed z-(--prism-z-modal) top-[15vh] [left:0] [right:0] [margin-inline:auto] box-border [width:calc(100vw_-_2_*_var(--prism-space-4))] max-h-[70vh] flex flex-col overflow-hidden rounded-prism-lg border border-solid border-prism-border bg-prism-bg text-prism-fg shadow-prism-lg font-prism-sans [animation:prism-zoom-in_var(--prism-duration-normal)_var(--prism-easing-emphasized)] data-[state=closed]:[animation:prism-zoom-out_var(--prism-duration-fast)_var(--prism-easing-exit)_forwards] data-[state=closed]:pointer-events-none focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:var(--prism-focus-ring-offset)]",
+    "variants": {
+      "size": {
+        "sm": "max-w-[28rem]",
+        "md": "max-w-[36rem]",
+        "lg": "max-w-[48rem]"
+      }
+    }
+  },
+  "input": {
+    "base": "box-border w-full min-h-(--prism-control-lg) px-prism-4 [border-width:0_0_1px_0] border-solid border-prism-border bg-transparent text-prism-fg [font-family:inherit] text-prism-md leading-prism-normal placeholder:text-prism-muted-fg focus-visible:[outline:none]",
+    "variants": {}
+  },
+  "listbox": {
+    "base": "overflow-y-auto p-prism-1",
+    "variants": {}
+  },
+  "group": {
+    "base": "py-prism-1",
+    "variants": {}
+  },
+  "groupLabel": {
+    "base": "py-prism-1 px-prism-2 text-prism-muted-fg text-prism-xs font-prism-medium",
+    "variants": {}
+  },
+  "item": {
+    "base": "flex items-center gap-prism-2 py-prism-2 px-prism-2 rounded-prism-sm text-prism-sm cursor-pointer select-none data-highlighted:bg-prism-muted aria-disabled:opacity-(--prism-opacity-disabled) aria-disabled:cursor-not-allowed",
+    "variants": {}
+  },
+  "separator": {
+    "base": "h-[1px] my-prism-1 [margin-inline:calc(-1_*_var(--prism-space-1))] bg-prism-border",
+    "variants": {}
+  },
+  "empty": {
+    "base": "p-prism-6 text-center text-prism-muted-fg text-prism-sm",
+    "variants": {}
+  }
+}

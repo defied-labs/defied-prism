@@ -252,5 +252,53 @@
     "e2e": false
   },
   "migrations": [],
-  "registryPath": "components/textarea"
+  "registryPath": "components/textarea",
+  "portability": {
+    "native": "blocked",
+    "undecided": [
+      {
+        "slot": "root",
+        "origin": "base",
+        "path": "",
+        "property": "transition",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "root",
+        "origin": "base",
+        "path": "_focusVisible",
+        "property": "outline",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "root",
+        "origin": "base",
+        "path": "_disabled",
+        "property": "cursor",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "root",
+        "origin": "resize.none",
+        "path": "",
+        "property": "resize",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "root",
+        "origin": "resize.vertical",
+        "path": "",
+        "property": "resize",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "root",
+        "origin": "resize.both",
+        "path": "",
+        "property": "resize",
+        "reason": "web-only property"
+      }
+    ],
+    "webOnly": {}
+  }
 }

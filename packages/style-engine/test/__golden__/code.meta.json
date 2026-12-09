@@ -1,0 +1,13 @@
+{
+  "tokens": [
+    "color.border",
+    "color.fg",
+    "color.muted",
+    "font.mono",
+    "radius.md",
+    "weight.medium"
+  ],
+  "classNames": {
+    "root": "prism-code"
+  }
+}

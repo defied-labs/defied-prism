@@ -1,0 +1,6 @@
+{
+  "root": {
+    "base": "font-prism-mono [font-size:0.85em] font-prism-medium [line-height:inherit] text-prism-fg bg-prism-muted border border-solid border-prism-border rounded-prism-md py-[0.1em] px-[0.4em] [white-space:break-spaces] [overflow-wrap:anywhere] [box-decoration-break:clone]",
+    "variants": {}
+  }
+}

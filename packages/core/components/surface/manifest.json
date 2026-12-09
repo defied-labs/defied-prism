@@ -178,5 +178,18 @@
     "e2e": false
   },
   "migrations": [],
-  "registryPath": "components/surface"
+  "registryPath": "components/surface",
+  "portability": {
+    "native": "blocked",
+    "undecided": [
+      {
+        "slot": "root",
+        "origin": "variant.sunken",
+        "path": "",
+        "property": "boxShadow",
+        "reason": "needs a structured value"
+      }
+    ],
+    "webOnly": {}
+  }
 }

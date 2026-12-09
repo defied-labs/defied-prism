@@ -449,5 +449,305 @@
     "e2e": false
   },
   "migrations": [],
-  "registryPath": "components/header"
+  "registryPath": "components/header",
+  "portability": {
+    "native": "blocked",
+    "undecided": [
+      {
+        "slot": "root",
+        "origin": "base",
+        "path": "",
+        "property": "background",
+        "reason": "color-mix()"
+      },
+      {
+        "slot": "root",
+        "origin": "base",
+        "path": "",
+        "property": "backdropFilter",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "root",
+        "origin": "base",
+        "path": "_open",
+        "property": "backdropFilter",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "brand",
+        "origin": "base",
+        "path": "",
+        "property": "color",
+        "reason": "CSS-wide keyword"
+      },
+      {
+        "slot": "brand",
+        "origin": "base",
+        "path": "_focusVisible",
+        "property": "outline",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "nav",
+        "origin": "base",
+        "path": "",
+        "property": "flex",
+        "reason": "flex shorthand means something else on native; use flexGrow / flexShrink / flexBasis"
+      },
+      {
+        "slot": "nav",
+        "origin": "base",
+        "path": "_vertical",
+        "property": "position",
+        "reason": "position: fixed"
+      },
+      {
+        "slot": "nav",
+        "origin": "base",
+        "path": "_vertical",
+        "property": "overflowY",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "nav",
+        "origin": "base",
+        "path": "_vertical",
+        "property": "transform",
+        "reason": "var()"
+      },
+      {
+        "slot": "nav",
+        "origin": "base",
+        "path": "_vertical",
+        "property": "visibility",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "nav",
+        "origin": "base",
+        "path": "_vertical",
+        "property": "transition",
+        "reason": "calc()"
+      },
+      {
+        "slot": "nav",
+        "origin": "base",
+        "path": "_open",
+        "property": "--prism-header-panel-x",
+        "reason": "custom property"
+      },
+      {
+        "slot": "nav",
+        "origin": "base",
+        "path": "_open",
+        "property": "--prism-header-panel-visibility",
+        "reason": "custom property"
+      },
+      {
+        "slot": "nav",
+        "origin": "base",
+        "path": "_open",
+        "property": "--prism-header-panel-delay",
+        "reason": "custom property"
+      },
+      {
+        "slot": "list",
+        "origin": "base",
+        "path": "",
+        "property": "listStyle",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "item",
+        "origin": "base",
+        "path": "_vertical",
+        "property": "position",
+        "reason": "position: static"
+      },
+      {
+        "slot": "trigger",
+        "origin": "base",
+        "path": "",
+        "property": "fontFamily",
+        "reason": "CSS-wide keyword"
+      },
+      {
+        "slot": "trigger",
+        "origin": "base",
+        "path": "",
+        "property": "lineHeight",
+        "reason": "CSS-wide keyword"
+      },
+      {
+        "slot": "trigger",
+        "origin": "base",
+        "path": "",
+        "property": "cursor",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "trigger",
+        "origin": "base",
+        "path": "",
+        "property": "transition",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "trigger",
+        "origin": "base",
+        "path": "_focusVisible",
+        "property": "outline",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "content",
+        "origin": "base",
+        "path": "",
+        "property": "translate",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "content",
+        "origin": "base",
+        "path": "",
+        "property": "animation",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "content",
+        "origin": "base",
+        "path": "_vertical",
+        "property": "position",
+        "reason": "position: static"
+      },
+      {
+        "slot": "content",
+        "origin": "base",
+        "path": "_vertical",
+        "property": "translate",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "panel",
+        "origin": "base",
+        "path": "",
+        "property": "display",
+        "reason": "display: grid"
+      },
+      {
+        "slot": "panel",
+        "origin": "base",
+        "path": "",
+        "property": "gridTemplateColumns",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "panel",
+        "origin": "base",
+        "path": "",
+        "property": "gap",
+        "reason": "multi-value shorthand"
+      },
+      {
+        "slot": "panel",
+        "origin": "base",
+        "path": "_vertical",
+        "property": "gridTemplateColumns",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "panel",
+        "origin": "base",
+        "path": "_vertical",
+        "property": "justifyItems",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "viewport",
+        "origin": "base",
+        "path": "",
+        "property": "scale",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "viewport",
+        "origin": "base",
+        "path": "",
+        "property": "translate",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "viewport",
+        "origin": "base",
+        "path": "",
+        "property": "transitionProperty",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "viewport",
+        "origin": "base",
+        "path": "",
+        "property": "transitionDuration",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "viewport",
+        "origin": "base",
+        "path": "",
+        "property": "transitionTimingFunction",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "viewport",
+        "origin": "base",
+        "path": "_open",
+        "property": "scale",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "viewport",
+        "origin": "base",
+        "path": "_open",
+        "property": "translate",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "link",
+        "origin": "base",
+        "path": "",
+        "property": "transition",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "link",
+        "origin": "base",
+        "path": "_focusVisible",
+        "property": "outline",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "root",
+        "origin": "variant.bar",
+        "path": "",
+        "property": "borderWidth",
+        "reason": "multi-value shorthand"
+      },
+      {
+        "slot": "root",
+        "origin": "position.sticky",
+        "path": "",
+        "property": "position",
+        "reason": "position: sticky"
+      },
+      {
+        "slot": "root",
+        "origin": "position.fixed",
+        "path": "",
+        "property": "position",
+        "reason": "position: fixed"
+      }
+    ],
+    "webOnly": {}
+  }
 }

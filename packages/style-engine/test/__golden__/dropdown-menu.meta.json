@@ -1,0 +1,40 @@
+{
+  "tokens": [
+    "color.bg",
+    "color.border",
+    "color.fg",
+    "color.muted",
+    "color.muted-fg",
+    "color.ring",
+    "duration.fast",
+    "duration.normal",
+    "easing.emphasized",
+    "easing.exit",
+    "focus.ring-offset",
+    "focus.ring-width",
+    "font.sans",
+    "leading.normal",
+    "opacity.disabled",
+    "radius.md",
+    "radius.sm",
+    "shadow.lg",
+    "space.1",
+    "space.1-5",
+    "space.2",
+    "space.6",
+    "text.sm",
+    "text.xs",
+    "weight.semibold",
+    "z.dropdown"
+  ],
+  "classNames": {
+    "root": "prism-dropdown-menu",
+    "content": "prism-dropdown-menu-content",
+    "item": "prism-dropdown-menu-item",
+    "checkboxItem": "prism-dropdown-menu-checkbox-item",
+    "radioItem": "prism-dropdown-menu-radio-item",
+    "group": "prism-dropdown-menu-group",
+    "label": "prism-dropdown-menu-label",
+    "separator": "prism-dropdown-menu-separator"
+  }
+}

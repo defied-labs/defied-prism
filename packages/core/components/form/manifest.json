@@ -129,5 +129,10 @@
     "e2e": false
   },
   "migrations": [],
-  "registryPath": "components/form"
+  "registryPath": "components/form",
+  "portability": {
+    "native": "unverified",
+    "undecided": [],
+    "webOnly": {}
+  }
 }

@@ -360,5 +360,235 @@
     "e2e": false
   },
   "migrations": [],
-  "registryPath": "components/toast"
+  "registryPath": "components/toast",
+  "portability": {
+    "native": "blocked",
+    "undecided": [
+      {
+        "slot": "root",
+        "origin": "base",
+        "path": "",
+        "property": "position",
+        "reason": "position: fixed"
+      },
+      {
+        "slot": "root",
+        "origin": "base",
+        "path": "",
+        "property": "width",
+        "reason": "intrinsic sizing keyword"
+      },
+      {
+        "slot": "root",
+        "origin": "base",
+        "path": "",
+        "property": "maxWidth",
+        "reason": "calc()"
+      },
+      {
+        "slot": "item",
+        "origin": "base",
+        "path": "",
+        "property": "display",
+        "reason": "display: grid"
+      },
+      {
+        "slot": "item",
+        "origin": "base",
+        "path": "",
+        "property": "gridTemplateRows",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "item",
+        "origin": "base",
+        "path": "",
+        "property": "animation",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "item",
+        "origin": "base",
+        "path": "",
+        "property": "transition",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "item",
+        "origin": "base",
+        "path": "_closed",
+        "property": "gridTemplateRows",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "item",
+        "origin": "base",
+        "path": "_closed",
+        "property": "marginBlockStart",
+        "reason": "calc()"
+      },
+      {
+        "slot": "item",
+        "origin": "base",
+        "path": "_closed",
+        "property": "--prism-toast-events",
+        "reason": "custom property"
+      },
+      {
+        "slot": "item",
+        "origin": "base",
+        "path": "_closed",
+        "property": "animation",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "toast",
+        "origin": "base",
+        "path": "",
+        "property": "pointerEvents",
+        "reason": "var()"
+      },
+      {
+        "slot": "toast",
+        "origin": "base",
+        "path": "",
+        "property": "animation",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "toast",
+        "origin": "base",
+        "path": "_focusVisible",
+        "property": "outline",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "description",
+        "origin": "base",
+        "path": "",
+        "property": "color",
+        "reason": "CSS-wide keyword"
+      },
+      {
+        "slot": "progress",
+        "origin": "base",
+        "path": "",
+        "property": "animationName",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "progress",
+        "origin": "base",
+        "path": "",
+        "property": "animationTimingFunction",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "progress",
+        "origin": "base",
+        "path": "",
+        "property": "animationFillMode",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "item",
+        "origin": "position.top-start",
+        "path": "slot:item",
+        "property": "--prism-slide-x",
+        "reason": "custom property"
+      },
+      {
+        "slot": "item",
+        "origin": "position.top-start",
+        "path": "slot:item",
+        "property": "--prism-slide-y",
+        "reason": "custom property"
+      },
+      {
+        "slot": "root",
+        "origin": "position.top-center",
+        "path": "",
+        "property": "transform",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "item",
+        "origin": "position.top-center",
+        "path": "slot:item",
+        "property": "--prism-slide-x",
+        "reason": "custom property"
+      },
+      {
+        "slot": "item",
+        "origin": "position.top-center",
+        "path": "slot:item",
+        "property": "--prism-slide-y",
+        "reason": "custom property"
+      },
+      {
+        "slot": "item",
+        "origin": "position.top-end",
+        "path": "slot:item",
+        "property": "--prism-slide-x",
+        "reason": "custom property"
+      },
+      {
+        "slot": "item",
+        "origin": "position.top-end",
+        "path": "slot:item",
+        "property": "--prism-slide-y",
+        "reason": "custom property"
+      },
+      {
+        "slot": "item",
+        "origin": "position.bottom-start",
+        "path": "slot:item",
+        "property": "--prism-slide-x",
+        "reason": "custom property"
+      },
+      {
+        "slot": "item",
+        "origin": "position.bottom-start",
+        "path": "slot:item",
+        "property": "--prism-slide-y",
+        "reason": "custom property"
+      },
+      {
+        "slot": "root",
+        "origin": "position.bottom-center",
+        "path": "",
+        "property": "transform",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "item",
+        "origin": "position.bottom-center",
+        "path": "slot:item",
+        "property": "--prism-slide-x",
+        "reason": "custom property"
+      },
+      {
+        "slot": "item",
+        "origin": "position.bottom-center",
+        "path": "slot:item",
+        "property": "--prism-slide-y",
+        "reason": "custom property"
+      },
+      {
+        "slot": "item",
+        "origin": "position.bottom-end",
+        "path": "slot:item",
+        "property": "--prism-slide-x",
+        "reason": "custom property"
+      },
+      {
+        "slot": "item",
+        "origin": "position.bottom-end",
+        "path": "slot:item",
+        "property": "--prism-slide-y",
+        "reason": "custom property"
+      }
+    ],
+    "webOnly": {}
+  }
 }

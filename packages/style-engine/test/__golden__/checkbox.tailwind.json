@@ -1,0 +1,24 @@
+{
+  "root": {
+    "base": "appearance-none box-border block shrink-0 m-0 border border-solid border-prism-border-strong rounded-prism-sm bg-prism-bg cursor-pointer [transition:border-color_var(--prism-duration-fast)_var(--prism-easing-standard)] enabled:not-aria-disabled:hover:border-prism-fg focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:var(--prism-focus-ring-offset)] aria-invalid:border-prism-danger-solid disabled:opacity-(--prism-opacity-disabled) disabled:cursor-not-allowed",
+    "variants": {
+      "size": {
+        "sm": "w-[1rem] h-[1rem]",
+        "md": "w-[1.25rem] h-[1.25rem]"
+      }
+    }
+  },
+  "label": {
+    "base": "inline-flex items-center gap-prism-2 text-prism-fg font-prism-sans leading-prism-tight",
+    "variants": {
+      "size": {
+        "sm": "text-prism-sm",
+        "md": "text-prism-md"
+      }
+    }
+  },
+  "control": {
+    "base": "relative inline-flex shrink-0 [&_[data-part=indicator]]:absolute [&_[data-part=indicator]]:inset-0 [&_[data-part=indicator]]:flex [&_[data-part=indicator]]:items-center [&_[data-part=indicator]]:justify-center [&_[data-part=indicator]]:rounded-prism-sm [&_[data-part=indicator]]:bg-prism-primary [&_[data-part=indicator]]:text-prism-primary-fg [&_[data-part=indicator]]:pointer-events-none [&_[data-part=indicator]]:[animation:prism-scale-in_var(--prism-duration-fast)_var(--prism-easing-emphasized)] [&_[data-part=mark]]:[--prism-draw-length:1] [&_[data-part=mark]]:[stroke-dasharray:1] [&_[data-part=mark]]:[animation:prism-draw_var(--prism-duration-normal)_var(--prism-easing-emphasized)_var(--prism-duration-fast)_both]",
+    "variants": {}
+  }
+}

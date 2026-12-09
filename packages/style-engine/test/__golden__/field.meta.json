@@ -1,0 +1,25 @@
+{
+  "tokens": [
+    "color.danger-fg",
+    "color.fg",
+    "color.muted-fg",
+    "font.sans",
+    "leading.normal",
+    "leading.tight",
+    "space.1-5",
+    "space.2",
+    "space.3",
+    "space.4",
+    "text.md",
+    "text.xs",
+    "weight.semibold"
+  ],
+  "classNames": {
+    "root": "prism-field",
+    "label": "prism-field-label",
+    "description": "prism-field-description",
+    "error": "prism-field-error",
+    "group": "prism-field-group",
+    "legend": "prism-field-legend"
+  }
+}

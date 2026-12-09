@@ -1,0 +1,36 @@
+{
+  "tokens": [
+    "color.bg",
+    "color.border",
+    "color.fg",
+    "color.muted-fg",
+    "color.overlay",
+    "color.ring",
+    "duration.fast",
+    "duration.normal",
+    "easing.emphasized",
+    "easing.exit",
+    "easing.standard",
+    "focus.ring-width",
+    "font.sans",
+    "leading.normal",
+    "leading.tight",
+    "shadow.lg",
+    "space.2",
+    "space.4",
+    "space.6",
+    "text.lg",
+    "text.sm",
+    "weight.semibold",
+    "z.modal",
+    "z.overlay"
+  ],
+  "classNames": {
+    "root": "prism-drawer",
+    "overlay": "prism-drawer-overlay",
+    "content": "prism-drawer-content",
+    "title": "prism-drawer-title",
+    "description": "prism-drawer-description",
+    "footer": "prism-drawer-footer"
+  }
+}

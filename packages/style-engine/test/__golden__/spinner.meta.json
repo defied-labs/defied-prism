@@ -1,0 +1,10 @@
+{
+  "tokens": [
+    "radius.full"
+  ],
+  "classNames": {
+    "root": "prism-spinner",
+    "indicator": "prism-spinner-indicator",
+    "label": "prism-spinner-label"
+  }
+}

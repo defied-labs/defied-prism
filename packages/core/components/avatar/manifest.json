@@ -226,5 +226,39 @@
     "e2e": false
   },
   "migrations": [],
-  "registryPath": "components/avatar"
+  "registryPath": "components/avatar",
+  "portability": {
+    "native": "blocked",
+    "undecided": [
+      {
+        "slot": "root",
+        "origin": "base",
+        "path": "",
+        "property": "verticalAlign",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "root",
+        "origin": "base",
+        "path": "",
+        "property": "userSelect",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "image",
+        "origin": "base",
+        "path": "",
+        "property": "objectFit",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "image",
+        "origin": "base",
+        "path": "_open",
+        "property": "animation",
+        "reason": "needs a structured value"
+      }
+    ],
+    "webOnly": {}
+  }
 }

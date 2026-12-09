@@ -1,0 +1,31 @@
+{
+  "root": {
+    "base": "flex gap-prism-1-5 font-prism-sans [min-width:0]",
+    "variants": {
+      "orientation": {
+        "vertical": "flex-col",
+        "horizontal": "flex-row flex-wrap items-center gap-x-prism-3"
+      }
+    }
+  },
+  "label": {
+    "base": "",
+    "variants": {}
+  },
+  "description": {
+    "base": "m-0 text-prism-xs leading-prism-normal text-prism-muted-fg",
+    "variants": {}
+  },
+  "error": {
+    "base": "m-0 text-prism-xs leading-prism-normal text-prism-danger-fg",
+    "variants": {}
+  },
+  "group": {
+    "base": "flex flex-col gap-prism-4 [min-width:0] m-0 p-0 border-0 font-prism-sans",
+    "variants": {}
+  },
+  "legend": {
+    "base": "p-0 mb-prism-2 text-prism-md font-prism-semibold leading-prism-tight text-prism-fg",
+    "variants": {}
+  }
+}

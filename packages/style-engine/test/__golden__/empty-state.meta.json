@@ -1,0 +1,28 @@
+{
+  "tokens": [
+    "color.fg",
+    "color.muted",
+    "color.muted-fg",
+    "control.md",
+    "font.sans",
+    "leading.normal",
+    "leading.tight",
+    "radius.full",
+    "space.12",
+    "space.2",
+    "space.3",
+    "space.4",
+    "space.6",
+    "text.lg",
+    "text.md",
+    "text.sm",
+    "weight.semibold"
+  ],
+  "classNames": {
+    "root": "prism-empty-state",
+    "icon": "prism-empty-state-icon",
+    "title": "prism-empty-state-title",
+    "description": "prism-empty-state-description",
+    "actions": "prism-empty-state-actions"
+  }
+}

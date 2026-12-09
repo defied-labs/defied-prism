@@ -255,5 +255,10 @@
     "e2e": false
   },
   "migrations": [],
-  "registryPath": "components/empty-state"
+  "registryPath": "components/empty-state",
+  "portability": {
+    "native": "unverified",
+    "undecided": [],
+    "webOnly": {}
+  }
 }

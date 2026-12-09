@@ -1,0 +1,37 @@
+{
+  "tokens": [
+    "color.border",
+    "color.fg",
+    "color.muted",
+    "color.muted-fg",
+    "color.primary",
+    "color.ring",
+    "control.md",
+    "control.sm",
+    "duration.fast",
+    "duration.normal",
+    "duration.slow",
+    "easing.standard",
+    "focus.ring-offset",
+    "focus.ring-width",
+    "font.sans",
+    "leading.tight",
+    "opacity.disabled",
+    "radius.md",
+    "radius.sm",
+    "space.1",
+    "space.2",
+    "space.3",
+    "space.4",
+    "text.sm",
+    "weight.medium"
+  ],
+  "classNames": {
+    "root": "prism-tabs",
+    "list": "prism-tabs-list",
+    "indicator": "prism-tabs-indicator",
+    "highlight": "prism-tabs-highlight",
+    "trigger": "prism-tabs-trigger",
+    "panel": "prism-tabs-panel"
+  }
+}

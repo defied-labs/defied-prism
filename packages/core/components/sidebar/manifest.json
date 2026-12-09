@@ -490,5 +490,522 @@
     "e2e": false
   },
   "migrations": [],
-  "registryPath": "components/sidebar"
+  "registryPath": "components/sidebar",
+  "portability": {
+    "native": "blocked",
+    "undecided": [
+      {
+        "slot": "root",
+        "origin": "base",
+        "path": "",
+        "property": "position",
+        "reason": "position: sticky"
+      },
+      {
+        "slot": "root",
+        "origin": "base",
+        "path": "",
+        "property": "width",
+        "reason": "var()"
+      },
+      {
+        "slot": "root",
+        "origin": "base",
+        "path": "",
+        "property": "height",
+        "reason": "viewport units"
+      },
+      {
+        "slot": "root",
+        "origin": "base",
+        "path": "",
+        "property": "visibility",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "root",
+        "origin": "base",
+        "path": "",
+        "property": "transition",
+        "reason": "var()"
+      },
+      {
+        "slot": "root",
+        "origin": "base",
+        "path": "_open",
+        "property": "position",
+        "reason": "position: fixed"
+      },
+      {
+        "slot": "root",
+        "origin": "base",
+        "path": "_open",
+        "property": "inset",
+        "reason": "var()"
+      },
+      {
+        "slot": "root",
+        "origin": "base",
+        "path": "_open",
+        "property": "width",
+        "reason": "min()/max()/clamp()"
+      },
+      {
+        "slot": "root",
+        "origin": "base",
+        "path": "_open",
+        "property": "visibility",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "root",
+        "origin": "base",
+        "path": "_closed",
+        "property": "position",
+        "reason": "position: fixed"
+      },
+      {
+        "slot": "root",
+        "origin": "base",
+        "path": "_closed",
+        "property": "inset",
+        "reason": "var()"
+      },
+      {
+        "slot": "root",
+        "origin": "base",
+        "path": "_closed",
+        "property": "width",
+        "reason": "min()/max()/clamp()"
+      },
+      {
+        "slot": "root",
+        "origin": "base",
+        "path": "_closed",
+        "property": "transform",
+        "reason": "var()"
+      },
+      {
+        "slot": "root",
+        "origin": "base",
+        "path": "_closed",
+        "property": "visibility",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "root",
+        "origin": "base",
+        "path": "_closed",
+        "property": "--prism-sidebar-hide-delay",
+        "reason": "custom property"
+      },
+      {
+        "slot": "layout",
+        "origin": "base",
+        "path": "",
+        "property": "minHeight",
+        "reason": "viewport units"
+      },
+      {
+        "slot": "overlay",
+        "origin": "base",
+        "path": "",
+        "property": "position",
+        "reason": "position: fixed"
+      },
+      {
+        "slot": "overlay",
+        "origin": "base",
+        "path": "",
+        "property": "visibility",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "overlay",
+        "origin": "base",
+        "path": "",
+        "property": "transition",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "overlay",
+        "origin": "base",
+        "path": "_open",
+        "property": "visibility",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "overlay",
+        "origin": "base",
+        "path": "_open",
+        "property": "transition",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "header",
+        "origin": "base",
+        "path": "",
+        "property": "minWidth",
+        "reason": "min()/max()/clamp()"
+      },
+      {
+        "slot": "content",
+        "origin": "base",
+        "path": "",
+        "property": "overflow",
+        "reason": "var()"
+      },
+      {
+        "slot": "content",
+        "origin": "base",
+        "path": "",
+        "property": "minWidth",
+        "reason": "min()/max()/clamp()"
+      },
+      {
+        "slot": "footer",
+        "origin": "base",
+        "path": "",
+        "property": "minWidth",
+        "reason": "min()/max()/clamp()"
+      },
+      {
+        "slot": "groupLabel",
+        "origin": "base",
+        "path": "",
+        "property": "whiteSpace",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "groupLabel",
+        "origin": "base",
+        "path": "",
+        "property": "opacity",
+        "reason": "var()"
+      },
+      {
+        "slot": "groupLabel",
+        "origin": "base",
+        "path": "",
+        "property": "transition",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "menu",
+        "origin": "base",
+        "path": "",
+        "property": "listStyle",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "link",
+        "origin": "base",
+        "path": "",
+        "property": "fontFamily",
+        "reason": "CSS-wide keyword"
+      },
+      {
+        "slot": "link",
+        "origin": "base",
+        "path": "",
+        "property": "textAlign",
+        "reason": "textAlign: start"
+      },
+      {
+        "slot": "link",
+        "origin": "base",
+        "path": "",
+        "property": "whiteSpace",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "link",
+        "origin": "base",
+        "path": "",
+        "property": "cursor",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "link",
+        "origin": "base",
+        "path": "",
+        "property": "transition",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "link",
+        "origin": "base",
+        "path": "_focusVisible",
+        "property": "outline",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "link",
+        "origin": "base",
+        "path": "_focusVisible",
+        "property": "outlineOffset",
+        "reason": "calc()"
+      },
+      {
+        "slot": "link",
+        "origin": "base",
+        "path": "part:label",
+        "property": "textOverflow",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "link",
+        "origin": "base",
+        "path": "part:label",
+        "property": "opacity",
+        "reason": "var()"
+      },
+      {
+        "slot": "link",
+        "origin": "base",
+        "path": "part:label",
+        "property": "transition",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "link",
+        "origin": "base",
+        "path": "part:badge",
+        "property": "opacity",
+        "reason": "var()"
+      },
+      {
+        "slot": "link",
+        "origin": "base",
+        "path": "part:badge",
+        "property": "transition",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "submenuTrigger",
+        "origin": "base",
+        "path": "",
+        "property": "fontFamily",
+        "reason": "CSS-wide keyword"
+      },
+      {
+        "slot": "submenuTrigger",
+        "origin": "base",
+        "path": "",
+        "property": "textAlign",
+        "reason": "textAlign: start"
+      },
+      {
+        "slot": "submenuTrigger",
+        "origin": "base",
+        "path": "",
+        "property": "whiteSpace",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "submenuTrigger",
+        "origin": "base",
+        "path": "",
+        "property": "cursor",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "submenuTrigger",
+        "origin": "base",
+        "path": "",
+        "property": "transition",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "submenuTrigger",
+        "origin": "base",
+        "path": "_focusVisible",
+        "property": "outline",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "submenuTrigger",
+        "origin": "base",
+        "path": "_focusVisible",
+        "property": "outlineOffset",
+        "reason": "calc()"
+      },
+      {
+        "slot": "submenuTrigger",
+        "origin": "base",
+        "path": "part:label",
+        "property": "textOverflow",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "submenuTrigger",
+        "origin": "base",
+        "path": "part:label",
+        "property": "opacity",
+        "reason": "var()"
+      },
+      {
+        "slot": "submenuTrigger",
+        "origin": "base",
+        "path": "part:label",
+        "property": "transition",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "submenuTrigger",
+        "origin": "base",
+        "path": "_expanded",
+        "property": "--prism-sidebar-chevron",
+        "reason": "custom property"
+      },
+      {
+        "slot": "submenuTrigger",
+        "origin": "base",
+        "path": "part:chevron",
+        "property": "rotate",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "submenuTrigger",
+        "origin": "base",
+        "path": "part:chevron",
+        "property": "opacity",
+        "reason": "var()"
+      },
+      {
+        "slot": "submenuTrigger",
+        "origin": "base",
+        "path": "part:chevron",
+        "property": "transition",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "submenuContent",
+        "origin": "base",
+        "path": "",
+        "property": "listStyle",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "submenuContent",
+        "origin": "base",
+        "path": "_open",
+        "property": "animation",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "submenuContent",
+        "origin": "base",
+        "path": "_closed",
+        "property": "animation",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "root",
+        "origin": "side.left",
+        "path": "",
+        "property": "order",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "root",
+        "origin": "side.left",
+        "path": "",
+        "property": "borderWidth",
+        "reason": "multi-value shorthand"
+      },
+      {
+        "slot": "root",
+        "origin": "side.left",
+        "path": "",
+        "property": "--prism-sidebar-inset",
+        "reason": "custom property"
+      },
+      {
+        "slot": "root",
+        "origin": "side.left",
+        "path": "",
+        "property": "--prism-sidebar-offscreen",
+        "reason": "custom property"
+      },
+      {
+        "slot": "root",
+        "origin": "side.right",
+        "path": "",
+        "property": "order",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "root",
+        "origin": "side.right",
+        "path": "",
+        "property": "borderWidth",
+        "reason": "multi-value shorthand"
+      },
+      {
+        "slot": "root",
+        "origin": "side.right",
+        "path": "",
+        "property": "--prism-sidebar-inset",
+        "reason": "custom property"
+      },
+      {
+        "slot": "root",
+        "origin": "side.right",
+        "path": "",
+        "property": "--prism-sidebar-offscreen",
+        "reason": "custom property"
+      },
+      {
+        "slot": "root",
+        "origin": "collapsible.rail",
+        "path": "_collapsed",
+        "property": "width",
+        "reason": "var()"
+      },
+      {
+        "slot": "root",
+        "origin": "collapsible.rail",
+        "path": "_collapsed",
+        "property": "--prism-sidebar-fade",
+        "reason": "custom property"
+      },
+      {
+        "slot": "root",
+        "origin": "collapsible.rail",
+        "path": "_collapsed",
+        "property": "--prism-sidebar-overflow",
+        "reason": "custom property"
+      },
+      {
+        "slot": "root",
+        "origin": "collapsible.offcanvas",
+        "path": "",
+        "property": "--prism-sidebar-inner-min",
+        "reason": "custom property"
+      },
+      {
+        "slot": "root",
+        "origin": "collapsible.offcanvas",
+        "path": "_collapsed",
+        "property": "visibility",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "root",
+        "origin": "collapsible.offcanvas",
+        "path": "_collapsed",
+        "property": "--prism-sidebar-hide-delay",
+        "reason": "custom property"
+      },
+      {
+        "slot": "root",
+        "origin": "collapsible.none",
+        "path": "_collapsed",
+        "property": "width",
+        "reason": "var()"
+      }
+    ],
+    "webOnly": {}
+  }
 }

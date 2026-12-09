@@ -1,0 +1,38 @@
+{
+  "root": {
+    "base": "",
+    "variants": {}
+  },
+  "scroll": {
+    "base": "",
+    "variants": {}
+  },
+  "caption": {
+    "base": "[caption-side:top] [margin-top:0] py-prism-2",
+    "variants": {}
+  },
+  "headerCell": {
+    "base": "border-b-prism-border-strong",
+    "variants": {}
+  },
+  "sortButton": {
+    "base": "[&_[data-part=sort-icon]]:inline-block [&_[data-part=sort-icon]]:text-prism-xs [&_[data-part=sort-icon]]:text-prism-muted-fg [&_[data-part=sort-icon]]:[rotate:var(--prism-sort-rotate,_0deg)] [&_[data-part=sort-icon]]:[transition:rotate_var(--prism-duration-normal)_var(--prism-easing-emphasized)]",
+    "variants": {}
+  },
+  "row": {
+    "base": "aria-selected:bg-prism-muted",
+    "variants": {}
+  },
+  "cell": {
+    "base": "",
+    "variants": {}
+  },
+  "rowHeader": {
+    "base": "font-prism-medium text-prism-fg [white-space:normal]",
+    "variants": {}
+  },
+  "checkbox": {
+    "base": "",
+    "variants": {}
+  }
+}

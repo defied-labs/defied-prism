@@ -245,5 +245,165 @@
     "e2e": false
   },
   "migrations": [],
-  "registryPath": "components/slider"
+  "registryPath": "components/slider",
+  "portability": {
+    "native": "blocked",
+    "undecided": [
+      {
+        "slot": "root",
+        "origin": "base",
+        "path": "",
+        "property": "touchAction",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "root",
+        "origin": "base",
+        "path": "",
+        "property": "userSelect",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "root",
+        "origin": "base",
+        "path": "",
+        "property": "cursor",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "root",
+        "origin": "base",
+        "path": "_focusVisible > part:thumb",
+        "property": "outline",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "root",
+        "origin": "base",
+        "path": "_ariaDisabled",
+        "property": "cursor",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "root",
+        "origin": "base",
+        "path": "_hoverAny > part:thumb",
+        "property": "scale",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "root",
+        "origin": "base",
+        "path": "_dragging > part:thumb",
+        "property": "boxShadow",
+        "reason": "color-mix()"
+      },
+      {
+        "slot": "root",
+        "origin": "base",
+        "path": "part:thumb",
+        "property": "width",
+        "reason": "var()"
+      },
+      {
+        "slot": "root",
+        "origin": "base",
+        "path": "part:thumb",
+        "property": "height",
+        "reason": "var()"
+      },
+      {
+        "slot": "root",
+        "origin": "base",
+        "path": "part:thumb",
+        "property": "transition",
+        "reason": "needs a structured value"
+      },
+      {
+        "slot": "root",
+        "origin": "orientation.horizontal",
+        "path": "",
+        "property": "height",
+        "reason": "var()"
+      },
+      {
+        "slot": "root",
+        "origin": "orientation.horizontal",
+        "path": "",
+        "property": "paddingBlock",
+        "reason": "calc()"
+      },
+      {
+        "slot": "range",
+        "origin": "orientation.horizontal",
+        "path": "slot:range",
+        "property": "width",
+        "reason": "calc()"
+      },
+      {
+        "slot": "root",
+        "origin": "orientation.horizontal",
+        "path": "part:thumb",
+        "property": "left",
+        "reason": "calc()"
+      },
+      {
+        "slot": "root",
+        "origin": "orientation.vertical",
+        "path": "",
+        "property": "width",
+        "reason": "var()"
+      },
+      {
+        "slot": "root",
+        "origin": "orientation.vertical",
+        "path": "",
+        "property": "paddingInline",
+        "reason": "calc()"
+      },
+      {
+        "slot": "range",
+        "origin": "orientation.vertical",
+        "path": "slot:range",
+        "property": "height",
+        "reason": "calc()"
+      },
+      {
+        "slot": "root",
+        "origin": "orientation.vertical",
+        "path": "part:thumb",
+        "property": "top",
+        "reason": "calc()"
+      },
+      {
+        "slot": "root",
+        "origin": "size.sm",
+        "path": "",
+        "property": "--prism-slider-thumb",
+        "reason": "custom property"
+      },
+      {
+        "slot": "root",
+        "origin": "size.sm",
+        "path": "",
+        "property": "--prism-slider-track",
+        "reason": "custom property"
+      },
+      {
+        "slot": "root",
+        "origin": "size.md",
+        "path": "",
+        "property": "--prism-slider-thumb",
+        "reason": "custom property"
+      },
+      {
+        "slot": "root",
+        "origin": "size.md",
+        "path": "",
+        "property": "--prism-slider-track",
+        "reason": "custom property"
+      }
+    ],
+    "webOnly": {}
+  }
 }

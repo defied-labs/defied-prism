@@ -1,0 +1,22 @@
+{
+  "tokens": [
+    "color.inverse",
+    "color.inverse-fg",
+    "duration.fast",
+    "duration.normal",
+    "easing.emphasized",
+    "easing.exit",
+    "font.sans",
+    "leading.snug",
+    "radius.md",
+    "shadow.md",
+    "space.1",
+    "space.2",
+    "text.xs",
+    "z.tooltip"
+  ],
+  "classNames": {
+    "root": "prism-tooltip",
+    "content": "prism-tooltip-content"
+  }
+}
