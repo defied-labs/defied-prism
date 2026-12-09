@@ -1,11 +1,11 @@
 import { defineRecipe, token as t } from "@defied/prism-style-engine";
 
-// --prism-switch-on is 1 while the root is aria-checked, 0 otherwise: the
-// track color and thumb position (child slots) interpolate from it.
-const on = "var(--prism-switch-on, 0)";
-
+// Portable (ADR-0001 format 2): the checked look reaches the track and thumb
+// through root -> slot rules (`_checked: { "slot:track": … }`), with no custom
+// properties, color-mix() or calc(), so the same data drives native.
 export default defineRecipe({
   name: "switch",
+  format: 2,
   base: {
     display: "inline-flex",
     alignItems: "center",
@@ -13,18 +13,17 @@ export default defineRecipe({
     padding: "0",
     borderWidth: "0",
     borderRadius: t("radius.full"),
-    background: "transparent",
+    backgroundColor: "transparent",
     color: t("color.fg"),
     fontFamily: t("font.sans"),
     lineHeight: t("leading.tight"),
-    cursor: "pointer",
-    "--prism-switch-on": "0",
-    _checked: { "--prism-switch-on": "1" },
+    web: { cursor: "pointer" },
+    _checked: { "slot:track": { backgroundColor: t("color.primary") } },
     _focusVisible: {
-      outline: `${t("focus.ring-width")} solid ${t("color.ring")}`,
+      outline: { width: t("focus.ring-width"), style: "solid", color: t("color.ring") },
       outlineOffset: t("focus.ring-offset"),
     },
-    _disabled: { opacity: t("opacity.disabled"), cursor: "not-allowed" },
+    _disabled: { opacity: t("opacity.disabled"), web: { cursor: "not-allowed" } },
   },
   slots: {
     track: {
@@ -35,16 +34,15 @@ export default defineRecipe({
       boxSizing: "border-box",
       padding: "2px",
       borderRadius: t("radius.full"),
-      background: `color-mix(in srgb, ${t("color.primary")} calc(${on} * 100%), ${t("color.border-strong")})`,
-      transition: `background-color ${t("duration.fast")} ${t("easing.standard")}`,
+      backgroundColor: t("color.border-strong"),
+      transition: [{ property: "backgroundColor", duration: t("duration.fast"), easing: t("easing.standard") }],
     },
     thumb: {
       display: "block",
       borderRadius: t("radius.full"),
-      background: t("color.bg"),
+      backgroundColor: t("color.bg"),
       boxShadow: t("shadow.sm"),
-      transform: `translateX(calc(${on} * var(--prism-switch-travel)))`,
-      transition: `transform ${t("duration.fast")} ${t("easing.standard")}`,
+      transition: [{ property: "transform", duration: t("duration.fast"), easing: t("easing.standard") }],
     },
   },
   variants: {
@@ -52,20 +50,15 @@ export default defineRecipe({
       sm: {
         fontSize: t("text.sm"),
         "slot:track": { width: "2rem", height: "1.125rem" },
-        "slot:thumb": {
-          width: "0.875rem",
-          height: "0.875rem",
-          "--prism-switch-travel": "0.875rem",
-        },
+        "slot:thumb": { width: "0.875rem", height: "0.875rem" },
+        // Travel = track width - thumb - 2 x padding
+        _checked: { "slot:thumb": { transform: [{ translateX: "0.875rem" }] } },
       },
       md: {
         fontSize: t("text.md"),
         "slot:track": { width: "2.75rem", height: "1.5rem" },
-        "slot:thumb": {
-          width: "1.25rem",
-          height: "1.25rem",
-          "--prism-switch-travel": "1.25rem",
-        },
+        "slot:thumb": { width: "1.25rem", height: "1.25rem" },
+        _checked: { "slot:thumb": { transform: [{ translateX: "1.25rem" }] } },
       },
     },
   },

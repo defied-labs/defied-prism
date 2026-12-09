@@ -16,7 +16,7 @@ import {
  * case below was a false "ready" or a crash before these rules existed.
  */
 const reason = (property: string, value: unknown) => classifyDeclaration(property, value);
-const recipe = (r: Omit<Recipe, "name">) => classifyRecipe({ name: "probe", ...r } as Recipe);
+const recipe = (r: Omit<Recipe, "name">) => classifyRecipe({ name: "probe", format: 2, ...r } as Recipe);
 
 describe("portable values", () => {
   it.each([
@@ -297,7 +297,17 @@ describe("combinations web and native resolve differently", () => {
     ["flex container props without display: flex", { base: { gap: "{space.2}", alignItems: "center" } }, ["base||gap: needs display: flex on this element: web lays it out as a block", "base||alignItems: needs display: flex on this element: web lays it out as a block"]],
     ["flex only in another state", { base: { flexDirection: "column", _open: { display: "flex" } } }, ["base||flexDirection: needs display: flex on this element: web lays it out as a block"]],
     ["border width without a style", { base: { borderWidth: "1px" } }, ["base||borderWidth: needs borderStyle: web draws no border without one, native draws solid"]],
+    ["shorthand in a state over a later base longhand", { base: { ...box, _open: { gap: "8px" }, rowGap: "4px" } }, ["base||rowGap: rowGap under a later gap: web applies gap, native keeps rowGap"]],
     ["auto under a none root", { base: { pointerEvents: "none" }, slots: { action: { pointerEvents: "auto" } } }, ["base||pointerEvents: pointerEvents auto under a none root: native blocks the whole subtree"]],
+    ["a side width without any style", { base: { borderTopWidth: "1px" } }, ["base||borderTopWidth: needs borderStyle: web draws no border without one, native draws solid"]],
+    ["a physical side over a logical one", { base: { paddingInlineStart: "8px", _ariaDisabled: { paddingLeft: "4px" } } }, ["base||paddingInlineStart: paddingInlineStart under a later paddingLeft: web applies paddingLeft, native keeps paddingInlineStart"]],
+    ["a physical inset over a logical one", { base: { position: "absolute", insetInlineStart: "0", _open: { left: "4px" } } }, ["base||insetInlineStart: insetInlineStart under a later left: web applies left, native keeps insetInlineStart"]],
+    [
+      // Equal specificity (0,4,0): the root -> slot rule is in @scope, which wins the tie whatever the order
+      "a scoped shorthand tying a variant's slot longhand",
+      { base: {}, slots: { track: {} }, variants: { size: { sm: { _checked: { "slot:track": { padding: "4px" } }, "slot:track": { _open: { _selected: { paddingTop: "8px" } } } } } } },
+      ["size.sm|slot:track > _open > _selected|paddingTop: paddingTop under a later padding: web applies padding, native keeps paddingTop"],
+    ],
   ])("flags %s", (_, r, expected) => {
     expect(reasons(r as Omit<Recipe, "name">)).toEqual(expected);
   });
@@ -309,7 +319,10 @@ describe("combinations web and native resolve differently", () => {
     ["a later shorthand on a different element (a part)", { base: { ...box, paddingTop: "4px", "part:icon": { padding: "8px" } } }],
     ["flex set in the same state", { base: { _vertical: { display: "flex", flexDirection: "column" } } }],
     ["flex set in base for a variant's props", { base: { display: "flex" }, variants: { dir: { col: { flexDirection: "column" } } } }],
+    ["a base shorthand under a more specific state longhand", { base: { ...box, _open: { rowGap: "4px" }, gap: "8px" } }],
+    ["a side width under the all-sides style", { base: { display: "flex", borderStyle: "solid", borderTopWidth: "1px" } }],
     ["a zero border without a style", { base: { borderWidth: "0" } }],
+    ["a logical side over a physical one", { base: { paddingLeft: "4px", _ariaDisabled: { paddingInlineStart: "8px" } } }],
     ["none root, children left alone", { base: { pointerEvents: "none" }, slots: { action: { color: "{color.fg}" } } }],
   ])("leaves %s alone", (_, r) => {
     expect(recipe(r as Omit<Recipe, "name">)).toMatchObject({ native: "unverified", undecided: [] });

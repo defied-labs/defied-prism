@@ -7,10 +7,10 @@
     "base": "absolute z-(--prism-z-tooltip) [width:max-content] max-w-[20rem] py-prism-1 px-prism-2 rounded-prism-md bg-prism-inverse text-prism-inverse-fg shadow-prism-md font-prism-sans text-prism-xs leading-prism-snug [--prism-zoom-scale:0.8] [animation:prism-zoom-in_var(--prism-duration-normal)_var(--prism-easing-emphasized)] data-[state=closed]:pointer-events-none data-[state=closed]:[animation:prism-zoom-out_var(--prism-duration-fast)_var(--prism-easing-exit)_forwards]",
     "variants": {
       "side": {
-        "top": "bottom-[100%] left-[50%] [translate:-50%_0] mb-prism-2 [transform-origin:bottom] [--prism-zoom-y:0.5rem]",
-        "bottom": "top-[100%] left-[50%] [translate:-50%_0] mt-prism-2 [transform-origin:top] [--prism-zoom-y:-0.5rem]",
-        "left": "right-[100%] top-[50%] [translate:0_-50%] mr-prism-2 [transform-origin:right] [--prism-zoom-x:0.5rem]",
-        "right": "left-[100%] top-[50%] [translate:0_-50%] ml-prism-2 [transform-origin:left] [--prism-zoom-x:-0.5rem]"
+        "top": "data-[side=top]:bottom-[100%] data-[side=top]:left-[50%] data-[side=top]:[translate:-50%_0] data-[side=top]:mb-prism-2 data-[side=top]:[transform-origin:bottom] data-[side=top]:[--prism-zoom-y:0.5rem]",
+        "bottom": "data-[side=bottom]:top-[100%] data-[side=bottom]:left-[50%] data-[side=bottom]:[translate:-50%_0] data-[side=bottom]:mt-prism-2 data-[side=bottom]:[transform-origin:top] data-[side=bottom]:[--prism-zoom-y:-0.5rem]",
+        "left": "data-[side=left]:right-[100%] data-[side=left]:top-[50%] data-[side=left]:[translate:0_-50%] data-[side=left]:mr-prism-2 data-[side=left]:[transform-origin:right] data-[side=left]:[--prism-zoom-x:0.5rem]",
+        "right": "data-[side=right]:left-[100%] data-[side=right]:top-[50%] data-[side=right]:[translate:0_-50%] data-[side=right]:ml-prism-2 data-[side=right]:[transform-origin:left] data-[side=right]:[--prism-zoom-x:-0.5rem]"
       }
     }
   }

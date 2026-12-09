@@ -3,8 +3,8 @@
     "base": "shrink-0 m-0 border-0 bg-prism-border",
     "variants": {
       "orientation": {
-        "horizontal": "w-full h-[1px] [align-self:auto]",
-        "vertical": "w-[1px] [height:auto] [align-self:stretch]"
+        "horizontal": "data-[orientation=horizontal]:w-full data-[orientation=horizontal]:h-[1px] data-[orientation=horizontal]:[align-self:auto]",
+        "vertical": "data-[orientation=vertical]:w-[1px] data-[orientation=vertical]:[height:auto] data-[orientation=vertical]:[align-self:stretch]"
       }
     }
   }

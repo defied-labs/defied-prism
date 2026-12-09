@@ -3,13 +3,13 @@
     "base": "box-border sticky [top:0] [align-self:flex-start] flex flex-col shrink-0 [width:var(--prism-sidebar-width,_16rem)] h-[100dvh] z-(--prism-z-sticky) overflow-hidden border-solid border-prism-border bg-prism-bg-subtle text-prism-fg font-prism-sans leading-prism-normal [visibility:visible] [transform:none] [transition:width_var(--prism-duration-normal)_var(--prism-easing-emphasized),_transform_var(--prism-duration-normal)_var(--prism-easing-emphasized),_visibility_0s_linear_var(--prism-sidebar-hide-delay,_0s)] data-[state=open]:fixed data-[state=open]:inset-(--prism-sidebar-inset) data-[state=open]:[align-self:stretch] data-[state=open]:z-(--prism-z-modal) data-[state=open]:[width:min(var(--prism-sidebar-width,_16rem),_85vw)] data-[state=open]:[height:auto] data-[state=open]:[transform:none] data-[state=open]:[visibility:visible] data-[state=open]:shadow-prism-lg data-[state=closed]:fixed data-[state=closed]:inset-(--prism-sidebar-inset) data-[state=closed]:[align-self:stretch] data-[state=closed]:z-(--prism-z-modal) data-[state=closed]:[width:min(var(--prism-sidebar-width,_16rem),_85vw)] data-[state=closed]:[height:auto] data-[state=closed]:[transform:translateX(var(--prism-sidebar-offscreen))] data-[state=closed]:[visibility:hidden] data-[state=closed]:[--prism-sidebar-hide-delay:var(--prism-duration-normal)]",
     "variants": {
       "side": {
-        "left": "[order:0] [border-width:0_1px_0_0] [--prism-sidebar-inset:0_auto_0_0] [--prism-sidebar-offscreen:-100%]",
-        "right": "[order:1] [border-width:0_0_0_1px] [--prism-sidebar-inset:0_0_0_auto] [--prism-sidebar-offscreen:100%]"
+        "left": "data-[side=left]:[order:0] data-[side=left]:[border-width:0_1px_0_0] data-[side=left]:[--prism-sidebar-inset:0_auto_0_0] data-[side=left]:[--prism-sidebar-offscreen:-100%]",
+        "right": "data-[side=right]:[order:1] data-[side=right]:[border-width:0_0_0_1px] data-[side=right]:[--prism-sidebar-inset:0_0_0_auto] data-[side=right]:[--prism-sidebar-offscreen:100%]"
       },
       "collapsible": {
-        "rail": "data-[state=collapsed]:[width:var(--prism-sidebar-rail-width,_3.5rem)] data-[state=collapsed]:[overflow:visible] data-[state=collapsed]:[--prism-sidebar-fade:0] data-[state=collapsed]:[--prism-sidebar-overflow:visible]",
-        "offcanvas": "[--prism-sidebar-inner-min:calc(var(--prism-sidebar-width,_16rem)_-_1px)] data-[state=collapsed]:[width:0] data-[state=collapsed]:border-transparent data-[state=collapsed]:[visibility:hidden] data-[state=collapsed]:[--prism-sidebar-hide-delay:var(--prism-duration-normal)]",
-        "none": "data-[state=collapsed]:[width:var(--prism-sidebar-width,_16rem)]"
+        "rail": "data-[collapsible=rail]:data-[state=collapsed]:[width:var(--prism-sidebar-rail-width,_3.5rem)] data-[collapsible=rail]:data-[state=collapsed]:[overflow:visible] data-[collapsible=rail]:data-[state=collapsed]:[--prism-sidebar-fade:0] data-[collapsible=rail]:data-[state=collapsed]:[--prism-sidebar-overflow:visible]",
+        "offcanvas": "data-[collapsible=offcanvas]:[--prism-sidebar-inner-min:calc(var(--prism-sidebar-width,_16rem)_-_1px)] data-[collapsible=offcanvas]:data-[state=collapsed]:[width:0] data-[collapsible=offcanvas]:data-[state=collapsed]:border-transparent data-[collapsible=offcanvas]:data-[state=collapsed]:[visibility:hidden] data-[collapsible=offcanvas]:data-[state=collapsed]:[--prism-sidebar-hide-delay:var(--prism-duration-normal)]",
+        "none": "data-[collapsible=none]:data-[state=collapsed]:[width:var(--prism-sidebar-width,_16rem)]"
       }
     }
   },

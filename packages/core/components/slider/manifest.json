@@ -320,6 +320,13 @@
         "reason": "needs a structured value"
       },
       {
+        "slot": "range",
+        "origin": "orientation.horizontal",
+        "path": "slot:range",
+        "property": "width",
+        "reason": "calc()"
+      },
+      {
         "slot": "root",
         "origin": "orientation.horizontal",
         "path": "",
@@ -334,17 +341,17 @@
         "reason": "calc()"
       },
       {
-        "slot": "range",
-        "origin": "orientation.horizontal",
-        "path": "slot:range",
-        "property": "width",
-        "reason": "calc()"
-      },
-      {
         "slot": "root",
         "origin": "orientation.horizontal",
         "path": "part:thumb",
         "property": "left",
+        "reason": "calc()"
+      },
+      {
+        "slot": "range",
+        "origin": "orientation.vertical",
+        "path": "slot:range",
+        "property": "height",
         "reason": "calc()"
       },
       {
@@ -359,13 +366,6 @@
         "origin": "orientation.vertical",
         "path": "",
         "property": "paddingInline",
-        "reason": "calc()"
-      },
-      {
-        "slot": "range",
-        "origin": "orientation.vertical",
-        "path": "slot:range",
-        "property": "height",
         "reason": "calc()"
       },
       {

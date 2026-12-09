@@ -26,6 +26,17 @@ it("every generated Tailwind class compiles", async () => {
     }
   }
 
+  // `prism-<name>` (root -> slot rules, ADR-0001 D3.2) is a marker with no CSS
+  // of its own: it must be the component's own and have consumers, the
+  // `[.prism-<name>…_&]:` classes, which are checked like every other below.
+  const markers = [...classes].filter(([cls]) => /^prism-[a-z0-9-]+$/.test(cls));
+  for (const [cls, name] of markers) {
+    expect(cls, `${name}'s marker`).toBe(`prism-${name}`);
+    const consumers = [...classes].filter(([c, n]) => n === name && c.startsWith(`[.prism-${name}`));
+    expect(consumers.length, `${name}: ${cls} has no [.${cls}…_&]: classes`).toBeGreaterThan(0);
+    classes.delete(cls);
+  }
+
   // Tailwind's output only grows for candidates it recognizes
   const unrecognized: string[] = [];
   let length = compiler.build([]).length;

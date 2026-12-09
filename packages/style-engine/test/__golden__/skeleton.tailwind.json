@@ -7,9 +7,9 @@
     "base": "block bg-prism-muted [animation:prism-pulse_calc(var(--prism-duration-slow)_*_5)_var(--prism-easing-standard)_infinite]",
     "variants": {
       "variant": {
-        "text": "w-full h-[1em] rounded-prism-sm",
-        "rect": "w-full h-[6rem] rounded-prism-md",
-        "circle": "w-(--prism-control-md) h-(--prism-control-md) rounded-prism-full"
+        "text": "data-[variant=text]:w-full data-[variant=text]:h-[1em] data-[variant=text]:rounded-prism-sm",
+        "rect": "data-[variant=rect]:w-full data-[variant=rect]:h-[6rem] data-[variant=rect]:rounded-prism-md",
+        "circle": "data-[variant=circle]:w-(--prism-control-md) data-[variant=circle]:h-(--prism-control-md) data-[variant=circle]:rounded-prism-full"
       }
     }
   },

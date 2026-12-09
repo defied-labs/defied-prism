@@ -7,8 +7,8 @@
     "base": "absolute z-(--prism-z-dropdown) top-[100%] mt-prism-1 box-border min-w-[10rem] p-prism-1 rounded-prism-md border border-solid border-prism-border bg-prism-bg text-prism-fg shadow-prism-lg font-prism-sans [transform-origin:top] [animation:prism-roll-in_var(--prism-duration-normal)_var(--prism-easing-emphasized)] data-[state=closed]:pointer-events-none data-[state=closed]:[animation:prism-roll-out_var(--prism-duration-fast)_var(--prism-easing-exit)_forwards] focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:var(--prism-focus-ring-offset)]",
     "variants": {
       "align": {
-        "start": "[left:0]",
-        "end": "[right:0]"
+        "start": "data-[align=start]:[left:0]",
+        "end": "data-[align=end]:[right:0]"
       }
     }
   },

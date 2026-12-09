@@ -3,16 +3,16 @@
     "base": "box-border border border-solid rounded-prism-lg text-prism-fg",
     "variants": {
       "variant": {
-        "flat": "bg-prism-bg border-transparent shadow-none",
-        "raised": "bg-prism-bg border-prism-border shadow-prism-md",
-        "outlined": "bg-prism-bg border-prism-border shadow-none",
-        "sunken": "bg-prism-bg-subtle border-prism-border [box-shadow:inset_0_1px_2px_0_rgb(0_0_0_/_0.05)]"
+        "flat": "data-[variant=flat]:bg-prism-bg data-[variant=flat]:border-transparent data-[variant=flat]:shadow-none",
+        "raised": "data-[variant=raised]:bg-prism-bg data-[variant=raised]:border-prism-border data-[variant=raised]:shadow-prism-md",
+        "outlined": "data-[variant=outlined]:bg-prism-bg data-[variant=outlined]:border-prism-border data-[variant=outlined]:shadow-none",
+        "sunken": "data-[variant=sunken]:bg-prism-bg-subtle data-[variant=sunken]:border-prism-border data-[variant=sunken]:[box-shadow:inset_0_1px_2px_0_rgb(0_0_0_/_0.05)]"
       },
       "padding": {
-        "none": "p-0",
-        "sm": "p-prism-3",
-        "md": "p-prism-4",
-        "lg": "p-prism-6"
+        "none": "data-[padding=none]:p-0",
+        "sm": "data-[padding=sm]:p-prism-3",
+        "md": "data-[padding=md]:p-prism-4",
+        "lg": "data-[padding=lg]:p-prism-6"
       }
     }
   }

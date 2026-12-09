@@ -5,6 +5,7 @@ import { compileRecipeCss, compileRecipeTailwind, defineRecipe, type Recipe } fr
 /** ADR-0001 D5: web targets merge `web` into its enclosing block; web wins. */
 const asWeb = defineRecipe({
   name: "chip",
+  format: 2,
   base: {
     display: "inline-flex",
     web: { cursor: "pointer" },
@@ -65,10 +66,12 @@ describe("web blocks", () => {
   it("override a portable value of the same property on web, whatever the key order", () => {
     const before = defineRecipe({
       name: "probe",
+      format: 2,
       base: { web: { display: "grid" }, display: "flex" },
     } as Recipe);
     const after = defineRecipe({
       name: "probe",
+      format: 2,
       base: { display: "flex", web: { display: "grid" } },
     } as Recipe);
     for (const recipe of [before, after]) {

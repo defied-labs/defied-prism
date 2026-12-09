@@ -1,2 +1,2 @@
 export * from "./types";
-export * from "./styleResolver";
+export * from "./resolve";

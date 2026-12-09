@@ -65,6 +65,10 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # The conformance suite measures computed styles in a real browser (ADR-0001 D8)
+      - name: Install Chromium for the conformance suite
+        run: pnpm --filter @defied/prism-conformance exec playwright install --with-deps chromium
+
       - name: Run tests
         run: pnpm test
 

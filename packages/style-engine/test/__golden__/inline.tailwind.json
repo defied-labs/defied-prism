@@ -3,29 +3,29 @@
     "base": "flex flex-row [min-width:0]",
     "variants": {
       "gap": {
-        "none": "[gap:0]",
-        "xs": "gap-prism-1",
-        "sm": "gap-prism-2",
-        "md": "gap-prism-4",
-        "lg": "gap-prism-6",
-        "xl": "gap-prism-8"
+        "none": "data-[gap=none]:[gap:0]",
+        "xs": "data-[gap=xs]:gap-prism-1",
+        "sm": "data-[gap=sm]:gap-prism-2",
+        "md": "data-[gap=md]:gap-prism-4",
+        "lg": "data-[gap=lg]:gap-prism-6",
+        "xl": "data-[gap=xl]:gap-prism-8"
       },
       "align": {
-        "start": "items-start",
-        "center": "items-center",
-        "end": "items-end",
-        "baseline": "items-baseline",
-        "stretch": "items-stretch"
+        "start": "data-[align=start]:items-start",
+        "center": "data-[align=center]:items-center",
+        "end": "data-[align=end]:items-end",
+        "baseline": "data-[align=baseline]:items-baseline",
+        "stretch": "data-[align=stretch]:items-stretch"
       },
       "justify": {
-        "start": "justify-start",
-        "center": "justify-center",
-        "end": "justify-end",
-        "between": "justify-between"
+        "start": "data-[justify=start]:justify-start",
+        "center": "data-[justify=center]:justify-center",
+        "end": "data-[justify=end]:justify-end",
+        "between": "data-[justify=between]:justify-between"
       },
       "wrap": {
-        "wrap": "flex-wrap",
-        "nowrap": "flex-nowrap"
+        "wrap": "data-[wrap=wrap]:flex-wrap",
+        "nowrap": "data-[wrap=nowrap]:flex-nowrap"
       }
     }
   }

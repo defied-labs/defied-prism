@@ -3,9 +3,9 @@
     "base": "relative block w-full overflow-hidden rounded-prism-full bg-prism-muted",
     "variants": {
       "size": {
-        "sm": "h-prism-1",
-        "md": "h-prism-2",
-        "lg": "h-prism-3"
+        "sm": "data-[size=sm]:h-prism-1",
+        "md": "data-[size=md]:h-prism-2",
+        "lg": "data-[size=lg]:h-prism-3"
       }
     }
   },
@@ -13,14 +13,14 @@
     "base": "block h-full [border-radius:inherit] [transition:width_var(--prism-duration-normal)_var(--prism-easing-standard)]",
     "variants": {
       "status": {
-        "neutral": "bg-prism-neutral-solid",
-        "info": "bg-prism-info-solid",
-        "success": "bg-prism-success-solid",
-        "warning": "bg-prism-warning-solid",
-        "danger": "bg-prism-danger-solid"
+        "neutral": "data-[status=neutral]:bg-prism-neutral-solid",
+        "info": "data-[status=info]:bg-prism-info-solid",
+        "success": "data-[status=success]:bg-prism-success-solid",
+        "warning": "data-[status=warning]:bg-prism-warning-solid",
+        "danger": "data-[status=danger]:bg-prism-danger-solid"
       },
       "indeterminate": {
-        "true": "[animation:prism-indeterminate_calc(var(--prism-duration-slow)_*_4)_var(--prism-easing-standard)_infinite]"
+        "true": "data-[indeterminate=true]:[animation:prism-indeterminate_calc(var(--prism-duration-slow)_*_4)_var(--prism-easing-standard)_infinite]"
       }
     }
   }

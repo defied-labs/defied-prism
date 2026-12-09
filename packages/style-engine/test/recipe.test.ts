@@ -90,9 +90,9 @@ describe("recipe compilers", () => {
       "[&_[data-part=icon]]:shrink-0",
     ]);
     expect(tw.slots.root!.variants.tone!.primary).toBe(
-      "bg-prism-primary enabled:not-aria-disabled:hover:bg-prism-primary-hover",
+      "data-[tone=primary]:bg-prism-primary data-[tone=primary]:enabled:not-aria-disabled:hover:bg-prism-primary-hover",
     );
-    expect(tw.slots.root!.variants.size!.sm).toBe("px-prism-2 [&_[data-part=icon]]:w-[1rem]");
+    expect(tw.slots.root!.variants.size!.sm).toBe("data-[size=sm]:px-prism-2 data-[size=sm]:[&_[data-part=icon]]:w-[1rem]");
   });
 
   it("uses arbitrary-value utilities so className overrides conflict with them", () => {
@@ -225,7 +225,7 @@ describe("recipe compilers", () => {
     it("returns per-slot Tailwind lookups", () => {
       const { slots } = compileRecipeTailwind(dialog);
       expect(slots.overlay!.base).toBe("fixed data-[state=open]:[opacity:1]");
-      expect(slots.content!.variants.size!.sm).toBe("max-w-[24rem]");
+      expect(slots.content!.variants.size!.sm).toBe("data-[size=sm]:max-w-[24rem]");
       expect(slots.root!.variants).toEqual({});
     });
 

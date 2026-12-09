@@ -3,6 +3,7 @@ import { scales, themes, type TokenPath } from "./tokens";
 export * from "./tokens";
 export * from "./color";
 export * from "./theme";
+export * from "./native";
 
 export const TOKEN_PREFIX = "prism";
 

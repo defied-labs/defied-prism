@@ -9,6 +9,7 @@
  * valid in CSS but with no RN equivalent (or a different meaning) is left
  * out, so it's reported instead of silently rendering differently.
  */
+import { NATIVE_KEYFRAMES } from "@defied/prism-tokens";
 
 export type ValueKind =
   /** token, px, rem, em, 0; % / auto / negatives only where the property says */
@@ -208,16 +209,8 @@ export function isAnimatable(property: string): boolean {
 }
 
 /**
- * Keyframes with a portable data form (D4): they animate only opacity and
- * transform. The other global keyframes in tokens.css stay web-only.
+ * Keyframes with a portable data form (D4): the ones `tokens.native.json`
+ * ships as frames (opacity and transform only). The other global keyframes
+ * in tokens.css stay web-only.
  */
-export const PORTABLE_KEYFRAMES: ReadonlySet<string> = new Set([
-  "spin",
-  "fade-in",
-  "fade-out",
-  "scale-in",
-  "scale-out",
-  "pulse",
-  "pop-in",
-  "countdown",
-]);
+export const PORTABLE_KEYFRAMES: ReadonlySet<string> = new Set(Object.keys(NATIVE_KEYFRAMES));

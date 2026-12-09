@@ -7,9 +7,9 @@
     "base": "box-border w-full flex items-center justify-between gap-prism-2 text-prism-fg bg-prism-bg [font-family:inherit] leading-prism-normal text-start cursor-pointer border border-solid border-prism-border-strong [transition:border-color_var(--prism-duration-fast)_var(--prism-easing-standard)] enabled:not-aria-disabled:hover:border-prism-fg focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:0] aria-invalid:border-prism-danger-solid disabled:opacity-(--prism-opacity-disabled) disabled:cursor-not-allowed [&_[data-part=icon]]:shrink-0 [&_[data-part=icon]]:text-prism-muted-fg [&_[data-part=icon]]:text-prism-xs",
     "variants": {
       "size": {
-        "sm": "min-h-(--prism-control-sm) px-prism-2 text-prism-sm rounded-prism-md",
-        "md": "min-h-(--prism-control-md) px-prism-3 text-prism-sm rounded-prism-md",
-        "lg": "min-h-(--prism-control-lg) px-prism-4 text-prism-md rounded-prism-lg"
+        "sm": "data-[size=sm]:min-h-(--prism-control-sm) data-[size=sm]:px-prism-2 data-[size=sm]:text-prism-sm data-[size=sm]:rounded-prism-md",
+        "md": "data-[size=md]:min-h-(--prism-control-md) data-[size=md]:px-prism-3 data-[size=md]:text-prism-sm data-[size=md]:rounded-prism-md",
+        "lg": "data-[size=lg]:min-h-(--prism-control-lg) data-[size=lg]:px-prism-4 data-[size=lg]:text-prism-md data-[size=lg]:rounded-prism-lg"
       }
     }
   },

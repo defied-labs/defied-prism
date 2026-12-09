@@ -7,10 +7,10 @@
     "base": "inline-block shrink-0 rounded-prism-full border-2 border-solid [border-color:currentColor_transparent_currentColor_currentColor] [animation:prism-spin_0.7s_linear_infinite]",
     "variants": {
       "size": {
-        "xs": "w-[0.75rem] h-[0.75rem]",
-        "sm": "w-[1rem] h-[1rem]",
-        "md": "w-[1.5rem] h-[1.5rem]",
-        "lg": "w-[2rem] h-[2rem]"
+        "xs": "data-[size=xs]:w-[0.75rem] data-[size=xs]:h-[0.75rem]",
+        "sm": "data-[size=sm]:w-[1rem] data-[size=sm]:h-[1rem]",
+        "md": "data-[size=md]:w-[1.5rem] data-[size=md]:h-[1.5rem]",
+        "lg": "data-[size=lg]:w-[2rem] data-[size=lg]:h-[2rem]"
       }
     }
   },

@@ -1,7 +1,7 @@
 {
   "name": "@defied/prism-tokens",
   "version": "0.3.2",
-  "description": "Defied Prism design tokens: CSS variables, Tailwind theme and JSON from one source.",
+  "description": "Defied Prism design tokens: CSS variables, Tailwind theme, JSON and native (React Native) tokens from one source.",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -24,7 +24,8 @@
     ".": "./src/index.ts",
     "./tokens.css": "./dist/tokens.css",
     "./tailwind.css": "./dist/tailwind.css",
-    "./tokens.json": "./dist/tokens.json"
+    "./tokens.json": "./dist/tokens.json",
+    "./tokens.native.json": "./dist/tokens.native.json"
   },
   "files": [
     "dist",
@@ -48,7 +49,8 @@
       },
       "./tokens.css": "./dist/tokens.css",
       "./tailwind.css": "./dist/tailwind.css",
-      "./tokens.json": "./dist/tokens.json"
+      "./tokens.json": "./dist/tokens.json",
+      "./tokens.native.json": "./dist/tokens.native.json"
     }
   },
   "devDependencies": {

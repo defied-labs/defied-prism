@@ -3,15 +3,15 @@
     "base": "box-border [min-width:0]",
     "variants": {
       "padding": {
-        "none": "p-0",
-        "sm": "p-prism-2",
-        "md": "p-prism-4",
-        "lg": "p-prism-6"
+        "none": "data-[padding=none]:p-0",
+        "sm": "data-[padding=sm]:p-prism-2",
+        "md": "data-[padding=md]:p-prism-4",
+        "lg": "data-[padding=lg]:p-prism-6"
       },
       "background": {
-        "none": "bg-transparent",
-        "subtle": "bg-prism-bg-subtle text-prism-fg",
-        "muted": "bg-prism-muted text-prism-fg"
+        "none": "data-[background=none]:bg-transparent",
+        "subtle": "data-[background=subtle]:bg-prism-bg-subtle data-[background=subtle]:text-prism-fg",
+        "muted": "data-[background=muted]:bg-prism-muted data-[background=muted]:text-prism-fg"
       }
     }
   }

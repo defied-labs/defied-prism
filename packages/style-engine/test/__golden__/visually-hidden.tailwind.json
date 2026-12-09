@@ -3,7 +3,7 @@
     "base": "absolute w-[1px] h-[1px] p-0 m-[-1px] overflow-hidden [clip-path:inset(50%)] whitespace-nowrap border-0",
     "variants": {
       "focusable": {
-        "true": "focus:[position:static] focus:[width:auto] focus:[height:auto] focus:m-0 focus:[overflow:visible] focus:[clip-path:none] focus:[white-space:normal]"
+        "true": "data-[focusable=true]:focus:[position:static] data-[focusable=true]:focus:[width:auto] data-[focusable=true]:focus:[height:auto] data-[focusable=true]:focus:m-0 data-[focusable=true]:focus:[overflow:visible] data-[focusable=true]:focus:[clip-path:none] data-[focusable=true]:focus:[white-space:normal]"
       }
     }
   }

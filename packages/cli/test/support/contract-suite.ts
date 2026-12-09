@@ -127,6 +127,25 @@ export function defineContractSuite<Node>({
         }
       });
 
+      // Variant rules select on the attribute of the element they style
+      // (`.prism-x-content[data-size="sm"]`, Tailwind `data-[size=sm]:`), so
+      // every rendered slot a variant value styles must carry it, not just the anchor
+      it("puts each variant attribute on every slot the variant styles", () => {
+        const { slots } = compileRecipeTailwind(recipe);
+        for (const { prop, values } of enumProps) {
+          for (const value of values) {
+            renderIt({ [prop]: value });
+            for (const [slot, classes] of Object.entries(slots)) {
+              if (!classes.variants[prop]?.[value]) continue;
+              for (const el of document.querySelectorAll(`[data-slot="${dataSlot(name, slot)}"]`)) {
+                expect(el.getAttribute(`data-${kebab(prop)}`), `${slot} ${prop}=${value}`).toBe(value);
+              }
+            }
+            cleanup();
+          }
+        }
+      });
+
       it("reflects boolean variant props", () => {
         for (const [prop, spec] of Object.entries(contract.props)) {
           if (spec.type !== "boolean" || !recipe.variants?.[prop]) continue;

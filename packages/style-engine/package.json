@@ -12,8 +12,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "zod": "catalog:",
-    "@defied/prism-tokens": "workspace:^"
+    "@defied/prism-tokens": "workspace:^",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@defied/prism-config": "workspace:*",

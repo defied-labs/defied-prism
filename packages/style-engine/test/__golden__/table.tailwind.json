@@ -3,9 +3,9 @@
     "base": "w-full [border-collapse:collapse] [caption-side:bottom] font-prism-sans text-prism-sm leading-prism-normal text-prism-fg",
     "variants": {
       "density": {
-        "compact": "[--table-pad-block:var(--prism-space-1)] [--table-pad-inline:var(--prism-space-2)]",
-        "normal": "[--table-pad-block:var(--prism-space-2)] [--table-pad-inline:var(--prism-space-3)]",
-        "relaxed": "[--table-pad-block:var(--prism-space-3)] [--table-pad-inline:var(--prism-space-4)]"
+        "compact": "data-[density=compact]:[--table-pad-block:var(--prism-space-1)] data-[density=compact]:[--table-pad-inline:var(--prism-space-2)]",
+        "normal": "data-[density=normal]:[--table-pad-block:var(--prism-space-2)] data-[density=normal]:[--table-pad-inline:var(--prism-space-3)]",
+        "relaxed": "data-[density=relaxed]:[--table-pad-block:var(--prism-space-3)] data-[density=relaxed]:[--table-pad-inline:var(--prism-space-4)]"
       }
     }
   },
@@ -25,7 +25,7 @@
     "base": "",
     "variants": {
       "striped": {
-        "true": "[--table-stripe:var(--prism-color-bg-subtle)]"
+        "true": "data-[striped=true]:[--table-stripe:var(--prism-color-bg-subtle)]"
       }
     }
   },

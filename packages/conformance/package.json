@@ -1,0 +1,24 @@
+{
+  "name": "@defied/prism-conformance",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Real-browser conformance of Prism recipes: web output against recorded baselines, and the native resolver against the browser's CSS cascade (ADR-0001 D8).",
+  "type": "module",
+  "scripts": {
+    "check-types": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@defied/prism-config": "workspace:*",
+    "@defied/prism-core": "workspace:*",
+    "@defied/prism-style-engine": "workspace:*",
+    "@defied/prism-tokens": "workspace:*",
+    "@tailwindcss/node": "4.3.3",
+    "@types/node": "catalog:",
+    "lightningcss": "1.33.0",
+    "playwright": "^1.65.2",
+    "tailwindcss": "4.3.3",
+    "typescript": "^6.0.3",
+    "vitest": "4.1.8"
+  }
+}

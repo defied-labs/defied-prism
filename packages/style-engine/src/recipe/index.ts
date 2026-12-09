@@ -7,6 +7,8 @@ export * from "./compile";
 export * from "./portability";
 export * from "./portable-properties";
 export * from "./structured";
+export * from "./native";
+export { specificity, type Specificity } from "./specificity";
 
 /** Identity helper that gives recipe files type checking. */
 export function defineRecipe<const R extends Recipe>(recipe: R): R {

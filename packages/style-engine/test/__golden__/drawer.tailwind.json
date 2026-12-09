@@ -11,16 +11,16 @@
     "base": "fixed z-(--prism-z-modal) box-border overflow-y-auto flex flex-col gap-prism-4 p-prism-6 border-solid border-prism-border bg-prism-bg text-prism-fg shadow-prism-lg font-prism-sans [animation:prism-slide-in_var(--prism-duration-normal)_var(--prism-easing-emphasized)] data-[state=closed]:[animation:prism-slide-out_var(--prism-duration-fast)_var(--prism-easing-exit)_forwards] data-[state=closed]:pointer-events-none focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:calc(-1_*_var(--prism-focus-ring-width))]",
     "variants": {
       "side": {
-        "left": "[--prism-slide-x:-100%] [inset:0_auto_0_0] w-(--prism-drawer-size) max-w-[100vw] [border-width:0_1px_0_0]",
-        "right": "[--prism-slide-x:100%] [inset:0_0_0_auto] w-(--prism-drawer-size) max-w-[100vw] [border-width:0_0_0_1px]",
-        "top": "[--prism-slide-y:-100%] [inset:0_0_auto_0] h-(--prism-drawer-size) max-h-[100dvh] [border-width:0_0_1px_0]",
-        "bottom": "[--prism-slide-y:100%] [inset:auto_0_0_0] h-(--prism-drawer-size) max-h-[100dvh] [border-width:1px_0_0_0]"
+        "left": "data-[side=left]:[--prism-slide-x:-100%] data-[side=left]:[inset:0_auto_0_0] data-[side=left]:w-(--prism-drawer-size) data-[side=left]:max-w-[100vw] data-[side=left]:[border-width:0_1px_0_0]",
+        "right": "data-[side=right]:[--prism-slide-x:100%] data-[side=right]:[inset:0_0_0_auto] data-[side=right]:w-(--prism-drawer-size) data-[side=right]:max-w-[100vw] data-[side=right]:[border-width:0_0_0_1px]",
+        "top": "data-[side=top]:[--prism-slide-y:-100%] data-[side=top]:[inset:0_0_auto_0] data-[side=top]:h-(--prism-drawer-size) data-[side=top]:max-h-[100dvh] data-[side=top]:[border-width:0_0_1px_0]",
+        "bottom": "data-[side=bottom]:[--prism-slide-y:100%] data-[side=bottom]:[inset:auto_0_0_0] data-[side=bottom]:h-(--prism-drawer-size) data-[side=bottom]:max-h-[100dvh] data-[side=bottom]:[border-width:1px_0_0_0]"
       },
       "size": {
-        "sm": "[--prism-drawer-size:20rem]",
-        "md": "[--prism-drawer-size:24rem]",
-        "lg": "[--prism-drawer-size:32rem]",
-        "full": "[--prism-drawer-size:100%]"
+        "sm": "data-[size=sm]:[--prism-drawer-size:20rem]",
+        "md": "data-[size=md]:[--prism-drawer-size:24rem]",
+        "lg": "data-[size=lg]:[--prism-drawer-size:32rem]",
+        "full": "data-[size=full]:[--prism-drawer-size:100%]"
       }
     }
   },

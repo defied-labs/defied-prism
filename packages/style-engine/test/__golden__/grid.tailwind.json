@@ -3,21 +3,21 @@
     "base": "grid [min-width:0]",
     "variants": {
       "columns": {
-        "one": "[grid-template-columns:repeat(1,_minmax(0,_1fr))]",
-        "two": "[grid-template-columns:repeat(2,_minmax(0,_1fr))]",
-        "three": "[grid-template-columns:repeat(3,_minmax(0,_1fr))]",
-        "four": "[grid-template-columns:repeat(4,_minmax(0,_1fr))]",
-        "six": "[grid-template-columns:repeat(6,_minmax(0,_1fr))]",
-        "twelve": "[grid-template-columns:repeat(12,_minmax(0,_1fr))]",
-        "auto": "[grid-template-columns:repeat(auto-fit,_minmax(min(16rem,_100%),_1fr))]"
+        "one": "data-[columns=one]:[grid-template-columns:repeat(1,_minmax(0,_1fr))]",
+        "two": "data-[columns=two]:[grid-template-columns:repeat(2,_minmax(0,_1fr))]",
+        "three": "data-[columns=three]:[grid-template-columns:repeat(3,_minmax(0,_1fr))]",
+        "four": "data-[columns=four]:[grid-template-columns:repeat(4,_minmax(0,_1fr))]",
+        "six": "data-[columns=six]:[grid-template-columns:repeat(6,_minmax(0,_1fr))]",
+        "twelve": "data-[columns=twelve]:[grid-template-columns:repeat(12,_minmax(0,_1fr))]",
+        "auto": "data-[columns=auto]:[grid-template-columns:repeat(auto-fit,_minmax(min(16rem,_100%),_1fr))]"
       },
       "gap": {
-        "none": "[gap:0]",
-        "xs": "gap-prism-1",
-        "sm": "gap-prism-2",
-        "md": "gap-prism-4",
-        "lg": "gap-prism-6",
-        "xl": "gap-prism-8"
+        "none": "data-[gap=none]:[gap:0]",
+        "xs": "data-[gap=xs]:gap-prism-1",
+        "sm": "data-[gap=sm]:gap-prism-2",
+        "md": "data-[gap=md]:gap-prism-4",
+        "lg": "data-[gap=lg]:gap-prism-6",
+        "xl": "data-[gap=xl]:gap-prism-8"
       }
     }
   }

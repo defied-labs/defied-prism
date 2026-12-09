@@ -1,5 +1,6 @@
 import { resolveTokenRefs, type TokenPath } from "@defied/prism-tokens";
 
+import { specificity } from "./specificity";
 import { serializeStructured, STRUCTURED_PROPERTIES } from "./structured";
 import { tailwindUtility } from "./tailwind-utilities";
 import {
@@ -10,23 +11,40 @@ import {
   type SlotClasses,
 } from "./types";
 
-interface Segment {
+export interface Segment {
   kind: "state" | "part" | "variant";
   css: string;
-  /** Tailwind variant prefix; variants are selected by lookup, not prefix. */
+  /**
+   * Tailwind variant prefix. A variant's is `data-[size=sm]:` although the
+   * lookup table already selects it: it gives the class the attribute's
+   * specificity, as in vanilla CSS.
+   */
   tailwind: string;
   label: string;
 }
 
-interface Rule {
+export interface Rule {
   slot: string;
   /** "base" or "<dimension>.<value>" */
   origin: string;
+  /**
+   * Conditions on the root element for a root -> slot rule (ADR-0001 D3.2):
+   * `_checked: { "slot:track": … }` styles the track while the root is
+   * checked. Empty for every other rule.
+   */
+  scope: Segment[];
   chain: Segment[];
+  /** CSS name (kebab-case) */
   property: string;
+  /** CSS value, token references resolved to variables */
   value: string;
   /** Set when the value is exactly one token reference, e.g. `{color.primary}`. */
   token?: TokenPath;
+  /** The recipe's own key and value (camelCase, structured values unserialized). */
+  key: string;
+  raw: unknown;
+  /** Declared inside a `web` block. */
+  web: boolean;
 }
 
 export const ROOT_SLOT = "root";
@@ -46,6 +64,10 @@ const kebab = (property: string) =>
     : property.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 
 const CAMEL = /^[a-z][a-zA-Z0-9]*$/;
+/** Variant values become `data-*` values, `<dimension>.<value>` origins and Tailwind classes */
+const VARIANT_VALUE = /^[a-zA-Z0-9][a-zA-Z0-9_-]*$/;
+/** Inside a Tailwind arbitrary variant, "_" means a space unless escaped */
+const tailwindEscape = (value: string) => value.replace(/_/g, "\\_");
 
 /** Platform block keys reserved until an ADR defines them (ADR-0001 D5). */
 /** Keys held back for future per-platform blocks (ADR-0001 D5). */
@@ -55,22 +77,42 @@ export const RESERVED_PLATFORM_KEYS: ReadonlySet<string> = new Set(["native", "i
 export const isBlock = (value: unknown): value is Declarations =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
+const labels = (segments: Segment[]) => segments.map((s) => s.label).join(">");
+
 const sameTarget = (a: Rule, b: Rule) =>
   a.slot === b.slot &&
   a.origin === b.origin &&
   a.property === b.property &&
-  a.chain.length === b.chain.length &&
-  a.chain.every((segment, i) => segment.label === b.chain[i]!.label);
+  labels(a.scope) === labels(b.scope) &&
+  labels(a.chain) === labels(b.chain);
 
-function flatten(
-  declarations: Declarations,
-  slot: string,
-  origin: string,
-  chain: Segment[],
-  tokens: Set<TokenPath>,
-  out: Rule[],
-  inWeb = false,
-): void {
+/** Where `slot:` may appear inside a block: on the root, at the top level of a state block (D3.2). */
+const scopesSlots = (slot: string, chain: Segment[]) =>
+  slot === ROOT_SLOT &&
+  chain.some((s) => s.kind === "state") &&
+  chain.every((s) => s.kind === "state" || s.kind === "variant");
+
+interface Place {
+  slot: string;
+  origin: string;
+  chain: Segment[];
+  scope: Segment[];
+  inWeb: boolean;
+}
+
+interface Context {
+  tokens: Set<TokenPath>;
+  slots: readonly string[];
+  /**
+   * Web output (false): a web rule replaces the portable rule it overrides.
+   * Native lowering (true): both are kept, web rules flagged, so emission
+   * order still matches the CSS while native can drop the web ones.
+   */
+  keepWeb: boolean;
+}
+
+function flatten(declarations: Declarations, at: Place, ctx: Context, out: Rule[]): void {
+  const { slot, origin, chain, scope, inWeb } = at;
   const webBlocks: Declarations[] = [];
   for (const [key, value] of Object.entries(declarations)) {
     const where = `${origin}${slot === ROOT_SLOT ? "" : ` (slot ${slot})`}`;
@@ -84,7 +126,7 @@ function flatten(
       throw new Error(
         `[prism] "${key}" in ${where} is reserved for a future platform block; use "web" for web-only styles.`,
       );
-    } else if ((key.startsWith("_") || key.startsWith("part:")) && chain.some((s) => s.label === "_placeholder")) {
+    } else if ((key.startsWith("_") || key.startsWith("part:") || key.startsWith("slot:")) && chain.some((s) => s.label === "_placeholder")) {
       // Browsers drop `::placeholder:hover`, `::placeholder [data-part]`, … as invalid
       throw new Error(`[prism] "${key}" can't be nested in _placeholder (${where}).`);
     } else if (key.startsWith("_")) {
@@ -97,29 +139,30 @@ function flatten(
       if (!isBlock(value)) {
         throw new Error(`[prism] State "${key}" in ${where} must be an object.`);
       }
-      flatten(value as Declarations, slot, origin, [...chain, { kind: "state", ...state, label: key }], tokens, out, inWeb);
+      flatten(value as Declarations, { ...at, chain: [...chain, { kind: "state", ...state, label: key }] }, ctx, out);
     } else if (key.startsWith("part:")) {
+      if (scope.length) {
+        // Tailwind can only exclude nested instances at the slot: the part would leak into them
+        throw new Error(`[prism] "${key}" in ${where}: parts aren't supported inside a root -> slot rule yet.`);
+      }
       const part = key.slice(5);
       if (!/^[a-z][a-z0-9-]*$/.test(part) || !isBlock(value)) {
         throw new Error(`[prism] Invalid part "${key}" in ${where}.`);
       }
       const selector = `[data-part="${part}"]`;
-      flatten(
-        value as Declarations,
-        slot,
-        origin,
-        [
-          ...chain,
-          { kind: "part", css: ` ${selector}`, tailwind: `[&_[data-part=${part}]]:`, label: key },
-        ],
-        tokens,
-        out,
-        inWeb,
-      );
+      const segment: Segment = { kind: "part", css: ` ${selector}`, tailwind: `[&_[data-part=${part}]]:`, label: key };
+      flatten(value as Declarations, { ...at, chain: [...chain, segment] }, ctx, out);
     } else if (key.startsWith("slot:")) {
-      throw new Error(
-        `[prism] "${key}" in ${where}: slot keys are only allowed at the top level of a variant.`,
-      );
+      if (!scopesSlots(slot, chain)) {
+        throw new Error(
+          `[prism] "${key}" in ${where}: slot keys are only allowed at the top level of a variant, or of a state block on the root.`,
+        );
+      }
+      const target = key.slice(5);
+      if (!ctx.slots.includes(target) || target === ROOT_SLOT || !isBlock(value)) {
+        throw new Error(`[prism] "${key}" in ${where} is not a declared slot.`);
+      }
+      flatten(value as Declarations, { ...at, slot: target, chain: [], scope: chain }, ctx, out);
     } else {
       if (typeof value !== "string" && !STRUCTURED_PROPERTIES.has(key)) {
         throw new Error(`[prism] "${key}" in ${where} must be a string value.`);
@@ -130,10 +173,14 @@ function flatten(
       out.push({
         slot,
         origin,
+        scope,
         chain,
         property: kebab(key),
-        value: resolveTokenRefs(css, (path) => tokens.add(path)),
+        value: resolveTokenRefs(css, (path) => ctx.tokens.add(path)),
         ...(single ? { token: single[1] as TokenPath } : {}),
+        key,
+        raw: value,
+        web: inWeb,
       });
     }
   }
@@ -142,9 +189,9 @@ function flatten(
   // element+state, the web value replaces the portable one (ADR-0001 D5)
   for (const block of webBlocks) {
     const webRules: Rule[] = [];
-    flatten(block, slot, origin, chain, tokens, webRules, true);
+    flatten(block, { ...at, inWeb: true }, ctx, webRules);
     for (const rule of webRules) {
-      const replaced = out.findIndex((existing) => sameTarget(existing, rule));
+      const replaced = ctx.keepWeb ? -1 : out.findIndex((existing) => sameTarget(existing, rule));
       if (replaced !== -1) out.splice(replaced, 1);
       out.push(rule);
     }
@@ -177,6 +224,112 @@ function assertShape(recipe: Recipe) {
   }
 }
 
+/** The first format-2 construct in a block (ADR-0001 §1), or null. */
+function formatTwoConstruct(declarations: Declarations, inState: boolean): string | null {
+  for (const [key, value] of Object.entries(declarations)) {
+    if (key === "web") return "a web block";
+    if (STRUCTURED_PROPERTIES.has(key) && typeof value !== "string") return `a structured ${key}`;
+    if (key.startsWith("slot:") && inState) return `a root -> slot rule (${key})`;
+    if ((key.startsWith("_") || key.startsWith("part:") || key.startsWith("slot:")) && isBlock(value)) {
+      const found = formatTwoConstruct(value, inState || key.startsWith("_"));
+      if (found) return found;
+    }
+  }
+  return null;
+}
+
+/** `format` is absent or 2, and 2 whenever a format-2 construct is used. */
+function assertFormat(recipe: Recipe) {
+  const format = recipe.format as unknown;
+  if (format !== undefined && format !== 1 && format !== 2) {
+    throw new Error(`[prism] Recipe "${recipe.name}" has unsupported format ${JSON.stringify(format)}; expected 1, 2 or none.`);
+  }
+  if (recipe.format === 2) return;
+  const blocks = [
+    recipe.base,
+    ...Object.values(recipe.slots ?? {}),
+    ...Object.values(recipe.variants ?? {}).flatMap((values) => Object.values(values)),
+  ];
+  for (const block of blocks) {
+    const found = formatTwoConstruct(block, false);
+    if (found) throw new Error(`[prism] Recipe "${recipe.name}" uses ${found}: add "format": 2.`);
+  }
+}
+
+/** Every rule, in the order the CSS targets emit them. */
+function collect(recipe: Recipe, ctx: Context): Rule[] {
+  const rules: Rule[] = [];
+  const place = (slot: string, origin: string, chain: Segment[]): Place => ({ slot, origin, chain, scope: [], inWeb: false });
+
+  flatten(recipe.base, place(ROOT_SLOT, "base", []), ctx, rules);
+  for (const [slot, declarations] of Object.entries(recipe.slots ?? {})) {
+    flatten(declarations, place(slot, "base", []), ctx, rules);
+  }
+
+  for (const [dimension, values] of Object.entries(recipe.variants ?? {})) {
+    if (!CAMEL.test(dimension)) {
+      throw new Error(`[prism] Variant dimension "${dimension}" must be camelCase.`);
+    }
+    for (const [value, declarations] of Object.entries(values)) {
+      if (!VARIANT_VALUE.test(value)) {
+        throw new Error(`[prism] Variant value "${value}" in ${dimension} must be letters, digits, "-" or "_".`);
+      }
+      const selector = `[data-${kebab(dimension)}="${value}"]`;
+      const tailwind = `data-[${kebab(dimension)}=${tailwindEscape(value)}]:`;
+      const segment: Segment = { kind: "variant", css: selector, tailwind, label: selector };
+      const origin = `${dimension}.${value}`;
+      const rootDeclarations: Declarations = {};
+      for (const [key, nested] of Object.entries(declarations)) {
+        if (!key.startsWith("slot:")) {
+          rootDeclarations[key] = nested;
+          continue;
+        }
+        const slot = key.slice(5);
+        if (!ctx.slots.includes(slot) || slot === ROOT_SLOT || !isBlock(nested)) {
+          throw new Error(`[prism] "${key}" in ${origin} is not a declared slot.`);
+        }
+        flatten(nested as Declarations, place(slot, origin, [segment]), ctx, rules);
+      }
+      flatten(rootDeclarations, place(ROOT_SLOT, origin, [segment]), ctx, rules);
+    }
+  }
+  return rules;
+}
+
+/**
+ * Native lowering's view of a recipe: every rule in CSS emission order,
+ * `web` rules kept and flagged rather than replacing the portable rule they
+ * override. Validates exactly as `flattenRecipe` does.
+ */
+export function flattenRecipeKeepingWeb(recipe: Recipe): FlattenedRecipe {
+  const { slots, tokens } = flattenRecipe(recipe);
+  return { slots, rules: collect(recipe, { tokens: new Set(), slots, keepWeb: true }), tokens };
+}
+
+/**
+ * Two root -> slot rules setting one slot property, able to apply together,
+ * with equal specificity: vanilla CSS and native take the later one, but
+ * Tailwind orders arbitrary variants by their text, so it may pick the other.
+ */
+function assertScopedTiesOrdered(recipe: Recipe, rules: Rule[]) {
+  const scoped = rules.filter((r) => r.scope.length > 0);
+  const dimension = (r: Rule) => (r.origin === "base" ? null : r.origin.split(".", 2)[0]);
+  const coApply = (a: Rule, b: Rule) => a.origin === b.origin || dimension(a) !== dimension(b) || dimension(a) === null;
+  const rank = (r: Rule) => specificity(`.r${r.scope.map((s) => s.css).join("")} .s${r.chain.map((s) => s.css).join("")}`).join(",");
+  const where = (r: Rule) => `${r.origin} ${[...r.scope, ...r.chain].map((s) => s.label).join(" > ")}`;
+  for (const [i, a] of scoped.entries()) {
+    for (const b of scoped.slice(i + 1)) {
+      if (a.slot !== b.slot || a.property !== b.property || labels(a.scope) === labels(b.scope)) continue;
+      if (labels(a.chain) !== labels(b.chain) || !coApply(a, b) || rank(a) !== rank(b)) continue;
+      throw new Error(
+        `[prism] Recipe "${recipe.name}": "${a.property}" on slot ${a.slot} is set by root -> slot rules ` +
+          `(${where(a)}) and (${where(b)}) of equal specificity. Tailwind can't order them as CSS does; ` +
+          `make one condition more specific or set the property in one rule.`,
+      );
+    }
+  }
+}
+
 export function flattenRecipe(recipe: Recipe): FlattenedRecipe {
   if (!/^[a-z][a-z0-9-]*$/.test(recipe.name)) {
     throw new Error(`[prism] Recipe name "${recipe.name}" must be kebab-case.`);
@@ -191,36 +344,7 @@ export function flattenRecipe(recipe: Recipe): FlattenedRecipe {
   }
 
   const tokens = new Set<TokenPath>();
-  const rules: Rule[] = [];
-
-  flatten(recipe.base, ROOT_SLOT, "base", [], tokens, rules);
-  for (const [slot, declarations] of Object.entries(recipe.slots ?? {})) {
-    flatten(declarations, slot, "base", [], tokens, rules);
-  }
-
-  for (const [dimension, values] of Object.entries(recipe.variants ?? {})) {
-    if (!CAMEL.test(dimension)) {
-      throw new Error(`[prism] Variant dimension "${dimension}" must be camelCase.`);
-    }
-    for (const [value, declarations] of Object.entries(values)) {
-      const selector = `[data-${kebab(dimension)}="${value}"]`;
-      const segment: Segment = { kind: "variant", css: selector, tailwind: "", label: selector };
-      const origin = `${dimension}.${value}`;
-      const rootDeclarations: Declarations = {};
-      for (const [key, nested] of Object.entries(declarations)) {
-        if (!key.startsWith("slot:")) {
-          rootDeclarations[key] = nested;
-          continue;
-        }
-        const slot = key.slice(5);
-        if (!slots.includes(slot) || slot === ROOT_SLOT || !isBlock(nested)) {
-          throw new Error(`[prism] "${key}" in ${origin} is not a declared slot.`);
-        }
-        flatten(nested as Declarations, slot, origin, [segment], tokens, rules);
-      }
-      flatten(rootDeclarations, ROOT_SLOT, origin, [segment], tokens, rules);
-    }
-  }
+  const rules = collect(recipe, { tokens, slots, keepWeb: false });
 
   for (const [dimension, value] of Object.entries(recipe.defaultVariants ?? {})) {
     if (!recipe.variants?.[dimension]?.[value]) {
@@ -237,7 +361,7 @@ export function flattenRecipe(recipe: Recipe): FlattenedRecipe {
   // border-right-color) would also be resolved by Tailwind's class order.
   const bySignature = new Map<string, Set<string>>();
   for (const rule of rules) {
-    const where = rule.slot + "|" + rule.chain.map((s) => s.label).join(">");
+    const where = rule.slot + "|" + [...rule.scope.map((s) => `root${s.label}`), ...rule.chain.map((s) => s.label)].join(">");
     const set = bySignature.get(where) ?? new Set<string>();
     set.add(rule.property);
     bySignature.set(where, set);
@@ -265,7 +389,10 @@ export function flattenRecipe(recipe: Recipe): FlattenedRecipe {
   for (const rule of rules) {
     const signature = [
       rule.slot,
-      rule.chain.filter((s) => s.kind !== "variant").map((s) => s.label).join(">"),
+      [
+        ...rule.scope.filter((s) => s.kind !== "variant").map((s) => `root${s.label}`),
+        ...rule.chain.filter((s) => s.kind !== "variant").map((s) => s.label),
+      ].join(">"),
       rule.property,
     ].join("|");
     const dimension = rule.origin === "base" ? "base" : rule.origin.split(".")[0]!;
@@ -283,6 +410,11 @@ export function flattenRecipe(recipe: Recipe): FlattenedRecipe {
       );
     }
   }
+
+  assertScopedTiesOrdered(recipe, rules);
+
+  // Last, so a malformed block reports its own error first
+  assertFormat(recipe);
 
   return { slots, rules, tokens: [...tokens].sort() };
 }
@@ -333,14 +465,28 @@ export function compileRecipeCss(
   // Group declarations by selector, preserving first-seen order
   const blocks = new Map<string, string[]>();
   for (const rule of rules) {
-    const selector = `.${classNames[rule.slot]}` + rule.chain.map((s) => s.css).join("");
+    const own = `.${classNames[rule.slot]}` + rule.chain.map((s) => s.css).join("");
+    // Root -> slot rules (D3.2) reach down to the next instance of the
+    // component, so an outer instance's state never styles a nested one's
+    // slots. The scoping root is matched by a zero-weight `:where(:scope)`
+    // with the root's condition repeated on it, so the rule weighs what
+    // `.root:is(…) .slot` does. Not `&`: lightningcss lowers it to `:scope`
+    // (0,1,0) for older targets (Vite's default minify), changing the cascade.
+    // A slot must not sit inside a nested instance's root: the boundary cuts it off.
+    const root = `.${classNames[ROOT_SLOT]}`;
+    const condition = `${root}${rule.scope.map((s) => s.css).join("")}`;
+    const selector = rule.scope.length ? `@scope (${condition}) to (${root}) {\n  :where(:scope)${condition} ${own}` : own;
     const list = blocks.get(selector) ?? [];
     list.push(...declare(rule.property, rule.value, target));
     blocks.set(selector, list);
   }
 
   const css = [...blocks]
-    .map(([selector, declarations]) => `${selector} {\n  ${declarations.join("\n  ")}\n}`)
+    .map(([selector, declarations]) =>
+      selector.startsWith("@scope")
+        ? `${selector} {\n    ${declarations.join("\n    ")}\n  }\n}`
+        : `${selector} {\n  ${declarations.join("\n  ")}\n}`,
+    )
     .join("\n\n");
 
   return {
@@ -360,6 +506,26 @@ const escapeArbitrary = (value: string) =>
   value.replace(/_/g, "\\_").replace(/\s+/g, "_");
 
 /**
+ * The Tailwind condition for a root -> slot rule (D3.2): an arbitrary
+ * variant spelling out the vanilla selector, `[.prism-switch:is(…)_&…]:`, so
+ * it has the vanilla specificity and wins against the slot's own rules as
+ * vanilla CSS does. The root carries the plain `prism-<name>` class as the
+ * anchor. Vanilla CSS stops at a nested instance with @scope, which a class
+ * can't express; `:not(:where(…))` (no added specificity) leaves out slots
+ * under a nested instance that doesn't match, and differs from @scope only
+ * for three alternating levels (matching > not matching > matching).
+ */
+function scopePrefix(scope: Segment[], name: string): string {
+  if (!scope.length) return "";
+  const root = `.prism-${name}`;
+  // Class names can't hold double quotes or spaces: [a="b"] -> [a='b'], " " -> "_"
+  const condition = tailwindEscape(scope.map((s) => s.css).join(""))
+    .replace(/"/g, "'")
+    .replace(/\s+/g, "_");
+  return `[${root}${condition}_&:not(:where(${root}${condition}_${root}:not(${condition})_&))]:`;
+}
+
+/**
  * Tailwind classes. Declarations become real utilities where one exists
  * (`bg-primary`, `px-4`, `flex`), so the output reads like hand-written
  * Tailwind and `className` overrides merge with it; anything else stays an
@@ -370,18 +536,25 @@ export function compileRecipeTailwind(recipe: Recipe): TailwindCompileResult {
 
   const toClass = (rule: Rule) => {
     const utility = tailwindUtility(rule.property, rule.value, rule.token);
-    return rule.chain.map((s) => s.tailwind).join("") + (utility ?? `[${rule.property}:${escapeArbitrary(rule.value)}]`);
+    return (
+      scopePrefix(rule.scope, recipe.name) +
+      rule.chain.map((s) => s.tailwind).join("") +
+      (utility ?? `[${rule.property}:${escapeArbitrary(rule.value)}]`)
+    );
   };
 
   const out: Record<string, { base: string[]; variants: Record<string, Record<string, string[]>> }> =
     Object.fromEntries(slots.map((slot) => [slot, { base: [], variants: {} }]));
+
+  // Root -> slot rules select the root by its plain class (D3.2)
+  if (rules.some((rule) => rule.scope.length > 0)) out[ROOT_SLOT]!.base.push(`prism-${recipe.name}`);
 
   for (const rule of rules) {
     const slot = out[rule.slot]!;
     if (rule.origin === "base") {
       slot.base.push(toClass(rule));
     } else {
-      const [dimension, value] = rule.origin.split(".") as [string, string];
+      const [dimension, value] = rule.origin.split(".", 2) as [string, string];
       ((slot.variants[dimension] ??= {})[value] ??= []).push(toClass(rule));
     }
   }

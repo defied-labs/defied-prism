@@ -3,14 +3,14 @@
     "base": "rounded-prism-sm [text-underline-offset:0.2em] cursor-pointer [transition:color_var(--prism-duration-fast)_var(--prism-easing-standard)] focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:var(--prism-focus-ring-offset)] [&_[data-part=external-hint]]:absolute [&_[data-part=external-hint]]:w-[1px] [&_[data-part=external-hint]]:h-[1px] [&_[data-part=external-hint]]:p-0 [&_[data-part=external-hint]]:m-[-1px] [&_[data-part=external-hint]]:overflow-hidden [&_[data-part=external-hint]]:[clip-path:inset(50%)] [&_[data-part=external-hint]]:whitespace-nowrap [&_[data-part=external-hint]]:border-0",
     "variants": {
       "tone": {
-        "primary": "text-prism-link not-aria-disabled:hover:text-prism-link-hover",
-        "neutral": "text-prism-fg",
-        "muted": "text-prism-muted-fg"
+        "primary": "data-[tone=primary]:text-prism-link data-[tone=primary]:not-aria-disabled:hover:text-prism-link-hover",
+        "neutral": "data-[tone=neutral]:text-prism-fg",
+        "muted": "data-[tone=muted]:text-prism-muted-fg"
       },
       "underline": {
-        "always": "underline",
-        "hover": "no-underline not-aria-disabled:hover:underline focus-visible:underline",
-        "none": "no-underline"
+        "always": "data-[underline=always]:underline",
+        "hover": "data-[underline=hover]:no-underline data-[underline=hover]:not-aria-disabled:hover:underline data-[underline=hover]:focus-visible:underline",
+        "none": "data-[underline=none]:no-underline"
       }
     }
   }

@@ -3,8 +3,8 @@
     "base": "font-prism-sans text-prism-muted-fg leading-prism-normal",
     "variants": {
       "size": {
-        "sm": "text-prism-xs",
-        "md": "text-prism-sm"
+        "sm": "data-[size=sm]:text-prism-xs",
+        "md": "data-[size=md]:text-prism-sm"
       }
     }
   },
@@ -12,8 +12,8 @@
     "base": "flex flex-wrap items-center m-0 p-0 list-none",
     "variants": {
       "size": {
-        "sm": "gap-prism-1",
-        "md": "gap-prism-1-5"
+        "sm": "data-[size=sm]:gap-prism-1",
+        "md": "data-[size=md]:gap-prism-1-5"
       }
     }
   },

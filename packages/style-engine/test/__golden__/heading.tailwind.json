@@ -3,12 +3,12 @@
     "base": "m-0 font-prism-sans text-prism-fg [text-wrap:balance]",
     "variants": {
       "size": {
-        "display": "text-prism-display leading-prism-tight font-prism-bold [letter-spacing:-0.025em]",
-        "xl": "text-prism-3xl leading-prism-tight font-prism-bold [letter-spacing:-0.02em]",
-        "lg": "text-prism-2xl leading-prism-tight font-prism-semibold [letter-spacing:-0.015em]",
-        "md": "text-prism-xl leading-prism-snug font-prism-semibold [letter-spacing:-0.01em]",
-        "sm": "text-prism-lg leading-prism-snug font-prism-semibold [letter-spacing:0]",
-        "xs": "text-prism-md leading-prism-snug font-prism-semibold [letter-spacing:0]"
+        "display": "data-[size=display]:text-prism-display data-[size=display]:leading-prism-tight data-[size=display]:font-prism-bold data-[size=display]:[letter-spacing:-0.025em]",
+        "xl": "data-[size=xl]:text-prism-3xl data-[size=xl]:leading-prism-tight data-[size=xl]:font-prism-bold data-[size=xl]:[letter-spacing:-0.02em]",
+        "lg": "data-[size=lg]:text-prism-2xl data-[size=lg]:leading-prism-tight data-[size=lg]:font-prism-semibold data-[size=lg]:[letter-spacing:-0.015em]",
+        "md": "data-[size=md]:text-prism-xl data-[size=md]:leading-prism-snug data-[size=md]:font-prism-semibold data-[size=md]:[letter-spacing:-0.01em]",
+        "sm": "data-[size=sm]:text-prism-lg data-[size=sm]:leading-prism-snug data-[size=sm]:font-prism-semibold data-[size=sm]:[letter-spacing:0]",
+        "xs": "data-[size=xs]:text-prism-md data-[size=xs]:leading-prism-snug data-[size=xs]:font-prism-semibold data-[size=xs]:[letter-spacing:0]"
       }
     }
   }

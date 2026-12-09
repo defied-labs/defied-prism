@@ -3,11 +3,11 @@
     "base": "flex items-start gap-prism-3 py-prism-3 px-prism-4 border border-solid rounded-prism-lg font-prism-sans text-prism-sm leading-prism-normal data-[state=open]:[animation:prism-expand_var(--prism-duration-normal)_var(--prism-easing-emphasized),_prism-fade-in_var(--prism-duration-normal)_var(--prism-easing-standard)] data-[state=closed]:pointer-events-none data-[state=closed]:[animation:prism-collapse_var(--prism-duration-normal)_var(--prism-easing-exit)_forwards,_prism-fade-out_var(--prism-duration-fast)_var(--prism-easing-exit)_forwards]",
     "variants": {
       "status": {
-        "neutral": "bg-prism-neutral-bg text-prism-neutral-fg border-prism-neutral-border",
-        "info": "bg-prism-info-bg text-prism-info-fg border-prism-info-border",
-        "success": "bg-prism-success-bg text-prism-success-fg border-prism-success-border",
-        "warning": "bg-prism-warning-bg text-prism-warning-fg border-prism-warning-border",
-        "danger": "bg-prism-danger-bg text-prism-danger-fg border-prism-danger-border"
+        "neutral": "data-[status=neutral]:bg-prism-neutral-bg data-[status=neutral]:text-prism-neutral-fg data-[status=neutral]:border-prism-neutral-border",
+        "info": "data-[status=info]:bg-prism-info-bg data-[status=info]:text-prism-info-fg data-[status=info]:border-prism-info-border",
+        "success": "data-[status=success]:bg-prism-success-bg data-[status=success]:text-prism-success-fg data-[status=success]:border-prism-success-border",
+        "warning": "data-[status=warning]:bg-prism-warning-bg data-[status=warning]:text-prism-warning-fg data-[status=warning]:border-prism-warning-border",
+        "danger": "data-[status=danger]:bg-prism-danger-bg data-[status=danger]:text-prism-danger-fg data-[status=danger]:border-prism-danger-border"
       }
     }
   },

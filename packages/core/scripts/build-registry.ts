@@ -14,6 +14,17 @@ const only = new Set(args.filter((a) => !a.startsWith("--")));
 
 const stale: string[] = [];
 
+/**
+ * Components with a web vs native parity test (ADR-0001 D8 V9) in the
+ * conformance suite, which CI runs; a test there keeps this list equal to
+ * the parity test files.
+ */
+const parityTested: ReadonlySet<string> = new Set(
+  JSON.parse(
+    await readFile(path.resolve(componentsDir, "../../conformance/parity.json"), "utf8"),
+  ).components,
+);
+
 /** Write `content` to `file` unless it's unchanged; in --check mode, record it as stale. */
 async function emit(file: string, content: string, label: string) {
   const existing = await readFile(file, "utf8").catch(() => null);
@@ -48,9 +59,9 @@ for (const entry of await readdir(componentsDir, { withFileTypes: true })) {
   manifest.tokens = tokens.map((name) => ({ name, required: true }));
   // So is its native portability (ADR-0001 D5): which declarations block a
   // native target, and what native renders without
-  // parity: no web vs native parity tests exist yet (ADR-0001 phase 1), so a
-  // fully portable component is "unverified", never "ready".
-  manifest.portability = classifyRecipe(recipe, { parity: false });
+  // A fully portable component is "ready" only once its parity test runs in CI,
+  // "unverified" until then.
+  manifest.portability = classifyRecipe(recipe, { parity: parityTested.has(entry.name) });
   await emit(
     manifestPath,
     JSON.stringify(manifest, null, 2) + "\n",

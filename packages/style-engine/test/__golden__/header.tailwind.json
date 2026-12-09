@@ -3,13 +3,13 @@
     "base": "box-border flex items-center gap-prism-4 w-full px-prism-4 py-prism-3 border-solid border-prism-border [background:color-mix(in_oklab,_var(--prism-color-bg)_70%,_transparent)] [backdrop-filter:blur(12px)] text-prism-fg font-prism-sans leading-prism-normal data-[state=open]:[backdrop-filter:none]",
     "variants": {
       "variant": {
-        "bar": "[border-width:0_0_1px_0] [border-radius:0] [max-width:none] [margin-inline:0] [margin-block-start:0] shadow-none",
-        "floating": "border [border-radius:1rem] max-w-[64rem] [margin-inline:auto] [margin-block-start:var(--prism-space-5)] shadow-prism-md"
+        "bar": "data-[variant=bar]:[border-width:0_0_1px_0] data-[variant=bar]:[border-radius:0] data-[variant=bar]:[max-width:none] data-[variant=bar]:[margin-inline:0] data-[variant=bar]:[margin-block-start:0] data-[variant=bar]:shadow-none",
+        "floating": "data-[variant=floating]:border data-[variant=floating]:[border-radius:1rem] data-[variant=floating]:max-w-[64rem] data-[variant=floating]:[margin-inline:auto] data-[variant=floating]:[margin-block-start:var(--prism-space-5)] data-[variant=floating]:shadow-prism-md"
       },
       "position": {
-        "static": "relative",
-        "sticky": "sticky [top:0] [inset-inline:auto] z-(--prism-z-sticky)",
-        "fixed": "fixed [top:0] [inset-inline:0] z-(--prism-z-sticky)"
+        "static": "data-[position=static]:relative",
+        "sticky": "data-[position=sticky]:sticky data-[position=sticky]:[top:0] data-[position=sticky]:[inset-inline:auto] data-[position=sticky]:z-(--prism-z-sticky)",
+        "fixed": "data-[position=fixed]:fixed data-[position=fixed]:[top:0] data-[position=fixed]:[inset-inline:0] data-[position=fixed]:z-(--prism-z-sticky)"
       }
     }
   },

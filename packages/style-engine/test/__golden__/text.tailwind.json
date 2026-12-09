@@ -3,27 +3,27 @@
     "base": "m-0 font-prism-sans",
     "variants": {
       "size": {
-        "lg": "text-prism-lg",
-        "md": "text-prism-md",
-        "sm": "text-prism-sm",
-        "xs": "text-prism-xs"
+        "lg": "data-[size=lg]:text-prism-lg",
+        "md": "data-[size=md]:text-prism-md",
+        "sm": "data-[size=sm]:text-prism-sm",
+        "xs": "data-[size=xs]:text-prism-xs"
       },
       "tone": {
-        "body": "text-prism-fg leading-prism-normal",
-        "lead": "text-prism-muted-fg [line-height:1.625]",
-        "muted": "text-prism-muted-fg leading-prism-normal",
-        "success": "text-prism-success-fg leading-prism-normal",
-        "warning": "text-prism-warning-fg leading-prism-normal",
-        "danger": "text-prism-danger-fg leading-prism-normal"
+        "body": "data-[tone=body]:text-prism-fg data-[tone=body]:leading-prism-normal",
+        "lead": "data-[tone=lead]:text-prism-muted-fg data-[tone=lead]:[line-height:1.625]",
+        "muted": "data-[tone=muted]:text-prism-muted-fg data-[tone=muted]:leading-prism-normal",
+        "success": "data-[tone=success]:text-prism-success-fg data-[tone=success]:leading-prism-normal",
+        "warning": "data-[tone=warning]:text-prism-warning-fg data-[tone=warning]:leading-prism-normal",
+        "danger": "data-[tone=danger]:text-prism-danger-fg data-[tone=danger]:leading-prism-normal"
       },
       "weight": {
-        "regular": "font-prism-regular",
-        "medium": "font-prism-medium",
-        "semibold": "font-prism-semibold",
-        "bold": "font-prism-bold"
+        "regular": "data-[weight=regular]:font-prism-regular",
+        "medium": "data-[weight=medium]:font-prism-medium",
+        "semibold": "data-[weight=semibold]:font-prism-semibold",
+        "bold": "data-[weight=bold]:font-prism-bold"
       },
       "truncate": {
-        "true": "overflow-hidden [text-overflow:ellipsis] whitespace-nowrap"
+        "true": "data-[truncate=true]:overflow-hidden data-[truncate=true]:[text-overflow:ellipsis] data-[truncate=true]:whitespace-nowrap"
       }
     }
   }

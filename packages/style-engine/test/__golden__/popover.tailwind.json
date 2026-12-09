@@ -7,15 +7,15 @@
     "base": "absolute z-(--prism-z-dropdown) box-border [width:max-content] max-w-[20rem] p-prism-4 rounded-prism-md border border-solid border-prism-border bg-prism-bg text-prism-fg shadow-prism-md font-prism-sans text-prism-sm leading-prism-normal [animation:prism-roll-in_var(--prism-duration-normal)_var(--prism-easing-emphasized)] data-[state=closed]:pointer-events-none data-[state=closed]:[animation:prism-roll-out_var(--prism-duration-fast)_var(--prism-easing-exit)_forwards] focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:var(--prism-focus-ring-offset)]",
     "variants": {
       "side": {
-        "top": "bottom-[100%] left-(--prism-popover-start) right-(--prism-popover-end) [translate:var(--prism-popover-shift)_0] mb-prism-2 [transform-origin:bottom] [--prism-roll-y:1] [--prism-roll-top:100%] [--prism-roll-bottom:0]",
-        "bottom": "top-[100%] left-(--prism-popover-start) right-(--prism-popover-end) [translate:var(--prism-popover-shift)_0] mt-prism-2 [transform-origin:top]",
-        "left": "right-[100%] top-(--prism-popover-start) bottom-(--prism-popover-end) [translate:0_var(--prism-popover-shift)] mr-prism-2 [transform-origin:top]",
-        "right": "left-[100%] top-(--prism-popover-start) bottom-(--prism-popover-end) [translate:0_var(--prism-popover-shift)] ml-prism-2 [transform-origin:top]"
+        "top": "data-[side=top]:bottom-[100%] data-[side=top]:left-(--prism-popover-start) data-[side=top]:right-(--prism-popover-end) data-[side=top]:[translate:var(--prism-popover-shift)_0] data-[side=top]:mb-prism-2 data-[side=top]:[transform-origin:bottom] data-[side=top]:[--prism-roll-y:1] data-[side=top]:[--prism-roll-top:100%] data-[side=top]:[--prism-roll-bottom:0]",
+        "bottom": "data-[side=bottom]:top-[100%] data-[side=bottom]:left-(--prism-popover-start) data-[side=bottom]:right-(--prism-popover-end) data-[side=bottom]:[translate:var(--prism-popover-shift)_0] data-[side=bottom]:mt-prism-2 data-[side=bottom]:[transform-origin:top]",
+        "left": "data-[side=left]:right-[100%] data-[side=left]:top-(--prism-popover-start) data-[side=left]:bottom-(--prism-popover-end) data-[side=left]:[translate:0_var(--prism-popover-shift)] data-[side=left]:mr-prism-2 data-[side=left]:[transform-origin:top]",
+        "right": "data-[side=right]:left-[100%] data-[side=right]:top-(--prism-popover-start) data-[side=right]:bottom-(--prism-popover-end) data-[side=right]:[translate:0_var(--prism-popover-shift)] data-[side=right]:ml-prism-2 data-[side=right]:[transform-origin:top]"
       },
       "align": {
-        "start": "[--prism-popover-start:0] [--prism-popover-end:auto] [--prism-popover-shift:0%]",
-        "center": "[--prism-popover-start:50%] [--prism-popover-end:auto] [--prism-popover-shift:-50%]",
-        "end": "[--prism-popover-start:auto] [--prism-popover-end:0] [--prism-popover-shift:0%]"
+        "start": "data-[align=start]:[--prism-popover-start:0] data-[align=start]:[--prism-popover-end:auto] data-[align=start]:[--prism-popover-shift:0%]",
+        "center": "data-[align=center]:[--prism-popover-start:50%] data-[align=center]:[--prism-popover-end:auto] data-[align=center]:[--prism-popover-shift:-50%]",
+        "end": "data-[align=end]:[--prism-popover-start:auto] data-[align=end]:[--prism-popover-end:0] data-[align=end]:[--prism-popover-shift:0%]"
       }
     }
   }

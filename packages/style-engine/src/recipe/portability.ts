@@ -162,7 +162,10 @@ export function classifyRecipe(recipe: Recipe, { parity = false }: ClassifyOptio
   for (const [dimension, values] of Object.entries(recipe.variants ?? {})) {
     for (const [value, declarations] of Object.entries(block(values, base, `variants.${dimension}`))) {
       const at: Walk = { slot: ROOT, origin: `${dimension}.${value}`, path: [] };
-      classifier.visit(block(declarations, at, ""), at);
+      // Visited in CSS source order: compile emits a variant's slot rules before its root rules
+      const entries = Object.entries(block(declarations, at, ""));
+      const slotsFirst = [...entries.filter(([k]) => k.startsWith("slot:")), ...entries.filter(([k]) => !k.startsWith("slot:"))];
+      classifier.visit(Object.fromEntries(slotsFirst), at);
     }
   }
   return classifier.result(parity);

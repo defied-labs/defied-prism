@@ -7,6 +7,10 @@ import { classifyRecipe, defineRecipe, type Recipe } from "../src/recipe";
 const COMPONENTS = join(import.meta.dirname, "../../core/components");
 const load = (name: string) =>
   JSON.parse(readFileSync(join(COMPONENTS, name, "recipe.json"), "utf8")) as Recipe;
+/** Switch before its format-2 migration (ADR-0001 phase 1): a recipe blocked for real reasons. */
+const switchFormat1 = JSON.parse(
+  readFileSync(join(import.meta.dirname, "fixtures/switch.format1.json"), "utf8"),
+) as Recipe;
 const names = readdirSync(COMPONENTS, { withFileTypes: true })
   .filter((e) => e.isDirectory())
   .map((e) => e.name)
@@ -24,11 +28,19 @@ describe("classifyRecipe on the shipped recipes (ADR-0001 phase 0 exit criteria)
       "form",
       "inline",
       "stack",
+      "switch",
     ]);
   });
 
-  it("explains why switch is blocked, per declaration", () => {
-    const { native, undecided } = classifyRecipe(load("switch"));
+  it("switch (format 2, D8 V1): zero undecided, and its web blocks hold only cursor", () => {
+    const { native, undecided, webOnly } = classifyRecipe(load("switch"));
+    expect(native).toBe("unverified");
+    expect(undecided).toEqual([]);
+    expect(webOnly).toEqual({ root: ["cursor", "_disabled > cursor"] });
+  });
+
+  it("explains why the format-1 switch was blocked, per declaration", () => {
+    const { native, undecided } = classifyRecipe(switchFormat1);
     expect(native).toBe("blocked");
     const reasons = new Set(undecided.map((u) => `${u.property}: ${u.reason}`));
     expect(reasons).toContain("--prism-switch-on: custom property");
@@ -39,7 +51,7 @@ describe("classifyRecipe on the shipped recipes (ADR-0001 phase 0 exit criteria)
   });
 
   it("locates undecided declarations by slot, origin and path", () => {
-    const { undecided } = classifyRecipe(load("switch"));
+    const { undecided } = classifyRecipe(switchFormat1);
     expect(undecided).toContainEqual({
       slot: "root",
       origin: "base",
@@ -66,7 +78,7 @@ describe("classifyRecipe on the shipped recipes (ADR-0001 phase 0 exit criteria)
 
 describe("classifyRecipe rules (D1, D5)", () => {
   const one = (decl: Record<string, unknown>) =>
-    classifyRecipe(defineRecipe({ name: "probe", base: decl as never }));
+    classifyRecipe(defineRecipe({ name: "probe", format: 2, base: decl as never }));
 
   it.each([
     ["display", "inline-flex"],
@@ -135,6 +147,7 @@ describe("classifyRecipe rules (D1, D5)", () => {
     const result = classifyRecipe(
       defineRecipe({
         name: "probe",
+        format: 2,
         base: {
           display: "inline-flex",
           web: { cursor: "pointer", "--prism-x": "1" },

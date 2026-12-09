@@ -449,20 +449,6 @@
         "reason": "needs a structured value"
       },
       {
-        "slot": "root",
-        "origin": "orientation.horizontal",
-        "path": "",
-        "property": "gridTemplateColumns",
-        "reason": "web-only property"
-      },
-      {
-        "slot": "root",
-        "origin": "orientation.horizontal",
-        "path": "",
-        "property": "gridTemplateRows",
-        "reason": "web-only property"
-      },
-      {
         "slot": "panel",
         "origin": "orientation.horizontal",
         "path": "slot:panel",
@@ -485,14 +471,14 @@
       },
       {
         "slot": "root",
-        "origin": "orientation.vertical",
+        "origin": "orientation.horizontal",
         "path": "",
         "property": "gridTemplateColumns",
         "reason": "web-only property"
       },
       {
         "slot": "root",
-        "origin": "orientation.vertical",
+        "origin": "orientation.horizontal",
         "path": "",
         "property": "gridTemplateRows",
         "reason": "web-only property"
@@ -517,6 +503,20 @@
         "path": "slot:indicator",
         "property": "--prism-tabs-indicator",
         "reason": "custom property"
+      },
+      {
+        "slot": "root",
+        "origin": "orientation.vertical",
+        "path": "",
+        "property": "gridTemplateColumns",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "root",
+        "origin": "orientation.vertical",
+        "path": "",
+        "property": "gridTemplateRows",
+        "reason": "web-only property"
       },
       {
         "slot": "list",
@@ -561,27 +561,6 @@
         "reason": "needs a structured value"
       },
       {
-        "slot": "root",
-        "origin": "motion.slide",
-        "path": "_sliding",
-        "property": "overflowX",
-        "reason": "web-only property"
-      },
-      {
-        "slot": "root",
-        "origin": "motion.slide",
-        "path": "_sliding",
-        "property": "overflowY",
-        "reason": "web-only property"
-      },
-      {
-        "slot": "root",
-        "origin": "motion.slide",
-        "path": "_sliding",
-        "property": "overflowClipMargin",
-        "reason": "web-only property"
-      },
-      {
         "slot": "panel",
         "origin": "motion.slide",
         "path": "slot:panel",
@@ -601,6 +580,27 @@
         "path": "slot:panel > _exiting",
         "property": "animation",
         "reason": "needs a structured value"
+      },
+      {
+        "slot": "root",
+        "origin": "motion.slide",
+        "path": "_sliding",
+        "property": "overflowX",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "root",
+        "origin": "motion.slide",
+        "path": "_sliding",
+        "property": "overflowY",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "root",
+        "origin": "motion.slide",
+        "path": "_sliding",
+        "property": "overflowClipMargin",
+        "reason": "web-only property"
       }
     ],
     "webOnly": {}
