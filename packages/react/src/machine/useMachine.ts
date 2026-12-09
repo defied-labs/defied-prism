@@ -5,7 +5,7 @@ import {
   type MachineEvent,
   type MachineState,
   type TransitionResult,
-} from "@defied/prism-core";
+} from "@defied/prism-core/machine";
 
 export type MachineInput<
   TStatus extends string,

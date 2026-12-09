@@ -245,23 +245,28 @@ export function defineContractSuite<Node>({
         }
       });
 
-      it("has no axe violations in any variant", async () => {
-        for (const { prop, values } of enumProps) {
-          for (const value of values) {
-            renderIt({ [prop]: value });
-            expect(await axeViolations(), `${prop}=${value}`).toEqual([]);
+      // One test per variant value and boolean prop, each with its own budget:
+      // a single test holding every axe pass (drawer: 4 sides + 4 sizes + 2
+      // booleans) outgrew 30s on a loaded CI runner, where one Vue drawer pass
+      // takes ~10s (~50ms alone)
+      const axeScenarios: { label: string; props: Props }[] = [
+        ...enumProps.flatMap(({ prop, values }) =>
+          values.map((value) => ({ label: `${prop}=${value}`, props: { [prop]: value } })),
+        ),
+        ...Object.entries(contract.props)
+          .filter(([, spec]) => spec.type === "boolean")
+          .map(([prop]) => ({ label: `${prop}=true`, props: { [prop]: true } })),
+      ];
+      for (const { label, props } of axeScenarios) {
+        it(`has no axe violations: ${label}`, async () => {
+          renderIt(props);
+          try {
+            expect(await axeViolations(), label).toEqual([]);
+          } finally {
             cleanup();
           }
-        }
-        for (const [prop, spec] of Object.entries(contract.props)) {
-          if (spec.type !== "boolean") continue;
-          renderIt({ [prop]: true });
-          expect(await axeViolations(), prop).toEqual([]);
-          cleanup();
-        }
-        // One axe pass per variant value: components with many variants
-        // (drawer: side x size) outgrow the 5s default in a full parallel run
-      }, 30_000);
+        }, 30_000);
+      }
     });
   });
 }

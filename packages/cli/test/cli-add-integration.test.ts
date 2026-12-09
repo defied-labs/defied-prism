@@ -60,6 +60,9 @@ describe("CLI Integration: prism init && prism add button", () => {
   }, 30000);
 });
 
+// Each test spawns the real CLI (add, then sync); a loaded CI runner outgrows the 5s default
+const CLI_TIMEOUT = 30_000;
+
 describe("CLI Integration: registry dependencies", () => {
   let tempDir: string;
   const cliPath = join(__dirname, "../dist/index.js");
@@ -79,7 +82,7 @@ describe("CLI Integration: registry dependencies", () => {
     expect(out).toContain("✓ Added button (required by dialog)");
     expect(await exists("Button.tsx")).toBe(true);
     expect((await config()).components).toEqual(["button", "dialog"]);
-  });
+  }, CLI_TIMEOUT);
 
   it("add keeps a dependency that's already installed (it may be customized)", async () => {
     run("add button");
@@ -88,7 +91,7 @@ describe("CLI Integration: registry dependencies", () => {
     expect(out).toContain("• Kept your existing button (required by dialog)");
     expect(out).not.toContain("✓ Added button");
     expect(await fs.readFile(join(tempDir, "src/components/ui/Button.tsx"), "utf8")).toContain("// customized");
-  });
+  }, CLI_TIMEOUT);
 
   it("sync installs dependencies a component gained after it was installed", async () => {
     run("add toast");
@@ -101,5 +104,5 @@ describe("CLI Integration: registry dependencies", () => {
     expect(out).toContain("✓ Added icon-button");
     expect(await exists("IconButton.tsx")).toBe(true);
     expect((await config()).components.sort()).toEqual(["button", "icon-button", "toast"]);
-  });
+  }, CLI_TIMEOUT);
 });

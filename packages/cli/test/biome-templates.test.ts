@@ -29,25 +29,27 @@ const BIOME_CONFIG = {
 function reactTemplates(): { name: string; source: string }[] {
   return readdirSync(componentsDir, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
-    .flatMap((entry) => {
-      const dir = path.join(componentsDir, entry.name, "templates", "react");
-      let files: string[] = [];
-      try {
-        files = readdirSync(dir).filter((file) => file.endsWith(".tsx"));
-      } catch {
-        return [];
-      }
-      return files.map((file) => ({
-        name: `${entry.name}-${file}`,
-        source: readFileSync(path.join(dir, file), "utf8"),
-      }));
-    });
+    .flatMap((entry) =>
+      ["react", "react-native"].flatMap((framework) => {
+        const dir = path.join(componentsDir, entry.name, "templates", framework);
+        let files: string[] = [];
+        try {
+          files = readdirSync(dir).filter((file) => file.endsWith(".tsx"));
+        } catch {
+          return [];
+        }
+        return files.map((file) => ({
+          name: `${entry.name}-${framework}-${file}`,
+          source: readFileSync(path.join(dir, file), "utf8"),
+        }));
+      }),
+    );
 }
 
 const workDir = mkdtempSync(path.join(os.tmpdir(), "prism-biome-"));
 afterAll(() => rmSync(workDir, { recursive: true, force: true }));
 
-describe("React templates pass Biome", () => {
+describe("React and React Native templates pass Biome", () => {
   it("has no errors or warnings", () => {
     const templates = reactTemplates();
     expect(templates.length).toBeGreaterThan(0);

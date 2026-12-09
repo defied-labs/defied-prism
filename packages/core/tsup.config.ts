@@ -13,6 +13,7 @@ export default defineConfig({
   entry: {
     index: "index.ts",
     machine: "machine/index.ts",
+    styles: "styles/index.ts",
     dom: "dom/index.ts",
     tailwind: "tailwind.ts",
     ...componentEntries,

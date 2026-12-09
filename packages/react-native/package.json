@@ -1,0 +1,38 @@
+{
+  "name": "@defied/prism-react-native",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Defied Prism React Native runtime: renders portable recipes through the core resolver (ADR-0001 §9).",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "check-types": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@defied/prism-core": "workspace:^",
+    "@defied/prism-tokens": "workspace:^"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "react-native": ">=0.85"
+  },
+  "devDependencies": {
+    "@defied/prism-config": "workspace:*",
+    "@defied/prism-react": "workspace:*",
+    "@defied/prism-style-engine": "workspace:*",
+    "@testing-library/react": "^16.3.2",
+    "@types/node": "catalog:",
+    "@types/react": "^19.2.17",
+    "jsdom": "^29.1.1",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
+    "react-native": "0.85.3",
+    "react-native-web": "0.21.4",
+    "typescript": "^6.0.3",
+    "vitest": "4.1.8"
+  },
+  "sideEffects": false
+}

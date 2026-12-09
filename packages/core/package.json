@@ -23,6 +23,7 @@
   "exports": {
     ".": "./index.ts",
     "./machine": "./machine/index.ts",
+    "./styles": "./styles/index.ts",
     "./dom": "./dom/index.ts",
     "./tailwind": "./tailwind.ts",
     "./components/*": "./components/*/index.ts"
@@ -60,6 +61,10 @@
       "./machine": {
         "types": "./dist/machine.d.ts",
         "import": "./dist/machine.js"
+      },
+      "./styles": {
+        "types": "./dist/styles.d.ts",
+        "import": "./dist/styles.js"
       },
       "./dom": {
         "types": "./dist/dom.d.ts",
