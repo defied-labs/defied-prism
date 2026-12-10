@@ -1,13 +1,30 @@
 {
   "name": "@defied/prism-react-native",
-  "private": true,
   "version": "0.0.0",
-  "description": "Defied Prism React Native runtime: renders portable recipes through the core resolver (ADR-0001 §9).",
+  "description": "Defied Prism React Native runtime: renders the components `prism add` generates from portable recipes, with tokens, themes, interaction states and motion.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/defied-labs/defied-prism.git",
+    "directory": "packages/react-native"
+  },
+  "homepage": "https://github.com/defied-labs/defied-prism#readme",
+  "bugs": {
+    "url": "https://github.com/defied-labs/defied-prism/issues"
+  },
+  "keywords": [
+    "defied-prism",
+    "react-native",
+    "components",
+    "design-system",
+    "tokens"
+  ],
   "type": "module",
   "exports": {
     ".": "./src/index.ts"
   },
   "scripts": {
+    "build": "tsup",
     "check-types": "tsc --noEmit",
     "test": "vitest run"
   },
@@ -20,6 +37,7 @@
     "react-native": ">=0.85"
   },
   "devDependencies": {
+    "@defied/prism-cli": "workspace:*",
     "@defied/prism-config": "workspace:*",
     "@defied/prism-react": "workspace:*",
     "@defied/prism-style-engine": "workspace:*",
@@ -31,8 +49,23 @@
     "react-dom": "^19.2.7",
     "react-native": "0.85.3",
     "react-native-web": "0.21.4",
+    "tsup": "^8.5.1",
     "typescript": "^6.0.3",
     "vitest": "4.1.8"
   },
-  "sideEffects": false
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      }
+    }
+  }
 }

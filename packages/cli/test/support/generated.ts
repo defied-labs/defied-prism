@@ -5,7 +5,7 @@ import { pathToFileURL } from "node:url";
 import { regenerateComponent, resolveInstallOrder } from "../../src/commands/add";
 import { ManifestValidator } from "../../src/registry/ManifestValidator";
 import { RecipeValidator } from "../../src/registry/RecipeValidator";
-import type { PrismConfig } from "../../src/config/types";
+import type { PrismConfig, Styling, WebFramework } from "../../src/config/types";
 
 export const registryPath = path.resolve(__dirname, "../../../core");
 export const generatedRoot = path.resolve(__dirname, "../.generated");
@@ -21,7 +21,7 @@ const only = process.env.PRISM_COMPONENTS?.split(",").filter(Boolean);
 /** The registry components under test (all, unless PRISM_COMPONENTS filters them). */
 export const selectedComponents = registryComponents.filter((name) => !only || only.includes(name));
 
-export const STYLINGS: PrismConfig["styling"][] = ["tailwind", "css-modules", "css"];
+export const STYLINGS: Styling[] = ["tailwind", "css-modules", "css"];
 
 export const pascal = (s: string) =>
   s.replace(/(^|-)([a-z])/g, (_m, _dash, c: string) => c.toUpperCase());
@@ -55,9 +55,9 @@ export const componentsFor = (framework: PrismConfig["framework"]) =>
  */
 export async function loadGenerated(
   name: string,
-  styling: PrismConfig["styling"],
+  styling: Styling,
   namespace: string,
-  framework: PrismConfig["framework"] = "react",
+  framework: WebFramework = "react",
 ): Promise<Record<string, any>> {
   const componentsPath = path.join(generatedRoot, namespace, framework, styling, name);
   // Registry dependencies land next to it, as `prism add` installs them

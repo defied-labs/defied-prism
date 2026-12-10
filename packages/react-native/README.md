@@ -1,6 +1,12 @@
 # @defied/prism-react-native
 
-The React Native runtime for Prism components (ADR-0001). It is private while gate 1 (Switch) runs.
+The React Native runtime for Prism components (ADR-0001). Experimental: Switch is the first component with a React Native template.
+
+```sh
+npx @defied/prism-cli init --framework react-native
+npm install @defied/prism-tokens @defied/prism-react-native @defied/prism-react @defied/prism-core
+npx prism add switch
+```
 
 Templates name slots and pass states. The runtime does the rest:
 
@@ -64,10 +70,21 @@ const root = checked ? new Set([...states, "checked"]) : states;
   },
   ```
 
+- **Metro, custom `resolveRequest`:** for RN Windows and macOS, the React Native CLI puts the `react-native` → `react-native-windows` / `react-native-macos` redirect in the default config's `resolveRequest`. A custom `resolveRequest` that replaces it makes Metro bundle stock `react-native` for those platforms, and the build fails. Call the default one instead:
+
+  ```js
+  const defaultConfig = getDefaultConfig(__dirname);
+  const upstream = defaultConfig.resolver.resolveRequest;
+  // in your resolveRequest(context, moduleName, platform):
+  return upstream ? upstream(context, moduleName, platform) : context.resolveRequest(context, moduleName, platform);
+  ```
+
 ## Tests
 
 The tests run through react-native-web in jsdom, on the real `Animated` (`NODE_ENV` is set to `development`, because react-native-web swaps in an instant mock under `test`).
 
 `test/import-graph.test.ts` walks everything Metro would bundle and fails on any DOM module, Node builtin or the core root barrel.
+
+`test/switch-template.test.tsx` generates Switch with the CLI's own pipeline (`regenerateComponent`), so it type-checks and renders exactly what `prism add` writes.
 
 These tests don't cover device behaviour: the Windows focus rect, shadow rendering and real key events. Those are checked on devices.

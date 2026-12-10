@@ -3,7 +3,7 @@ import type { Portability } from "@defied/prism-style-engine";
 
 export const MANIFEST_VERSION = "1.0";
 
-export type Framework = "react" | "vue";
+export type Framework = "react" | "vue" | "react-native";
 export type StylingEngine = "tailwind" | "css-modules" | "vanilla-css";
 
 export type ComponentType = "primitive" | "compound" | "block";

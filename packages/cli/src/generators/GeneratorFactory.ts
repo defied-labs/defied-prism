@@ -27,9 +27,17 @@ export function createGenerator(
     );
   }
 
+  // React Native templates take the native recipe and nothing else does
+  if ((framework === "react-native") !== (options.styling === "native")) {
+    throw new Error(
+      `[prism] Framework "${framework}" can't be generated with styling "${options.styling}".`,
+    );
+  }
+
   switch (framework) {
     case "react":
     case "vue":
+    case "react-native":
       return new TemplateGenerator(framework, registry, options);
     default: {
       const _exhaustive: never = framework;

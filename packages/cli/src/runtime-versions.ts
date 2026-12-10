@@ -15,9 +15,14 @@ function runtimeVersions(): Readonly<Record<string, string>> {
   return __PRISM_RUNTIME_VERSIONS__;
 }
 
-/** Runtime packages generated components import, for a framework. */
+/**
+ * Runtime packages generated components import, for a framework. React
+ * Native templates also use the React hooks (`@defied/prism-react/native`).
+ */
 export function runtimePackageNames(framework: PrismConfig["framework"]): string[] {
-  return ["@defied/prism-tokens", `@defied/prism-${framework}`, "@defied/prism-core"];
+  const adapters =
+    framework === "react-native" ? ["@defied/prism-react-native", "@defied/prism-react"] : [`@defied/prism-${framework}`];
+  return ["@defied/prism-tokens", ...adapters, "@defied/prism-core"];
 }
 
 export function runtimeFloor(name: string): string {

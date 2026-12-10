@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { flattenRecipe, STRUCTURED_PROPERTIES, type Declarations } from "@defied/prism-style-engine";
@@ -56,6 +56,8 @@ describe.each(selectedComponents)("registry component %s", (name) => {
     const own: Record<string, string[]> = {
       react: ["react", "react-dom", "@defied/prism-react"],
       vue: ["vue", "@defied/prism-vue"],
+      // RN templates use the React hooks through @defied/prism-react/native
+      "react-native": ["react", "react-native", "@defied/prism-react-native", "@defied/prism-react"],
     };
     const frameworkPackages = Object.values(own).flat();
     // Shared packages only at the top level: a Vue project must never get React
@@ -69,6 +71,21 @@ describe.each(selectedComponents)("registry component %s", (name) => {
         expect(own[target.framework], `${target.framework}: ${dependency.package}`).toContain(dependency.package);
       }
     }
+  });
+
+  // ADR-0001 §10: `prism add` refuses blocked components, so a template for
+  // one would be dead; and a template on disk the manifest doesn't declare
+  // never ships
+  it("declares a React Native target exactly when it has a template, and only if portable", () => {
+    const target = manifest.compatibility.frameworks.find((f) => f.framework === "react-native");
+    const templates = path.join(dir, "templates/react-native");
+    const onDisk = existsSync(templates)
+      ? readdirSync(templates, { recursive: true, withFileTypes: true })
+          .filter((entry) => entry.isFile())
+          .map((entry) => path.relative(dir, path.join(entry.parentPath, entry.name)).split(path.sep).join("/"))
+      : [];
+    expect(target?.files.map((f) => f.source).sort() ?? []).toEqual(onDisk.sort());
+    if (target) expect(manifest.portability?.native).toMatch(/^(ready|unverified)$/);
   });
 
   it("ships every file it declares", () => {

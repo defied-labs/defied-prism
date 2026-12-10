@@ -29,18 +29,18 @@ program
   .addOption(
     new Option(
       "--framework <framework>",
-      "Framework to generate components for (default: from package.json, else react)",
-    ).choices(["react", "vue"]),
+      "Framework to generate components for; react-native is experimental (default: from package.json, else react)",
+    ).choices(["react", "vue", "react-native"]),
   )
   .addOption(
-    new Option("--style <style>", "Styling engine (default: tailwind if the project uses it, else css-modules)").choices([
+    new Option("--style <style>", "Styling engine, web only (default: tailwind if the project uses it, else css-modules)").choices([
       "tailwind",
       "css-modules",
       "css",
     ]),
   )
   .option("--components-path <path>", "Where components are written (default: src/components/ui)")
-  .option("--primary <color>", "Brand color (hex, rgb() or oklch())")
+  .option("--primary <color>", "Brand color (hex, rgb() or oklch()); web only")
   .addOption(
     new Option("--package-manager <pm>", "Package manager (default: from the lockfile, else npm)").choices([
       "npm",
@@ -55,7 +55,7 @@ program
   .action(initCommand);
 
 const styleOption = () =>
-  new Option("--style <style>", "Styling engine").choices([
+  new Option("--style <style>", "Styling engine (web only)").choices([
     "tailwind",
     "css-modules",
     "css",

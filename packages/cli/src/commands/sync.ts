@@ -1,18 +1,19 @@
-import { loadConfig, recordInstalledComponent, saveConfig } from "../config/loadConfig";
+import { loadConfig, recordInstalledComponent, saveConfig, styleTarget } from "../config/loadConfig";
+import type { Styling } from "../config/types";
 
-import { regenerateComponent, resolveInstallOrder, resolveRegistryPath } from "./add";
+import { assertNativeInstallable, regenerateComponent, resolveInstallOrder, resolveRegistryPath } from "./add";
 import { warnOutdatedRuntimePackages } from "./runtime-check";
 import { warnMissingStylesheetImports } from "./stylesheet-check";
 
 interface SyncOptions {
-  style?: "tailwind" | "css-modules" | "css";
+  style?: Styling;
   registry?: string;
 }
 
 export async function syncCommand(options: SyncOptions) {
   const config = await loadConfig();
 
-  const styling = options.style ?? config.styling;
+  const styling = styleTarget(config, options.style);
 
   const registryPath = resolveRegistryPath(options, config);
 
@@ -31,10 +32,21 @@ export async function syncCommand(options: SyncOptions) {
   }
   const added = components.filter((name) => !installed.includes(name));
 
-  if (options.style && options.style !== config.styling) {
+  // React Native: a component whose dependency can't be generated would
+  // import a file that doesn't exist, so check everything before writing
+  if (config.framework === "react-native" && components.length > 0) {
+    try {
+      for (const warning of await assertNativeInstallable(components, registryPath)) console.warn(`⚠ ${warning}`);
+    } catch (error) {
+      console.error(`✗ Nothing synced:\n${error instanceof Error ? error.message : error}`);
+      process.exitCode = 1;
+      return;
+    }
+  }
+
+  if (config.framework !== "react-native" && options.style && options.style !== config.styling) {
     const previous = config.styling;
-    config.styling = options.style;
-    await saveConfig(config);
+    await saveConfig({ ...config, styling: options.style });
     console.log(
       `✓ Switched styling in prism.json: ${previous} -> ${options.style}`,
     );
@@ -83,7 +95,7 @@ export async function syncCommand(options: SyncOptions) {
   if (failed > 0) process.exitCode = 1;
 
   if (succeeded > 0) {
-    await warnMissingStylesheetImports(styling);
+    if (styling !== "native") await warnMissingStylesheetImports(styling);
     await warnOutdatedRuntimePackages(config.framework);
   }
 }

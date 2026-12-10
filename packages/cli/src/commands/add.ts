@@ -1,13 +1,15 @@
 import {
   loadConfig,
   recordInstalledComponent,
+  styleTarget,
 } from "../config/loadConfig";
-import type { PrismConfig } from "../config/types";
+import type { PrismConfig, Styling, StyleTarget } from "../config/types";
 import { warnOutdatedRuntimePackages } from "./runtime-check";
 import { warnMissingStylesheetImports } from "./stylesheet-check";
 
 import { createRegistryClient } from "../registry/RegistryClient";
 import { defaultRegistryPath } from "../registry/defaultRegistry";
+import { checkNativeInstallable } from "../registry/native";
 
 import { createGenerator } from "../generators/GeneratorFactory";
 import type { GeneratorOptions } from "../generators/TemplateGenerator";
@@ -16,13 +18,12 @@ import type { Framework } from "../registry/ComponentManifest";
 import {
   compileRecipeCss,
   compileRecipeTailwind,
+  lowerRecipeNative,
   type Recipe,
 } from "@defied/prism-style-engine";
 
-type Styling = PrismConfig["styling"];
-
 export interface AddOptions {
-  /** Styling engine for this run only; `prism.json` is not modified. */
+  /** Styling engine for this run only; `prism.json` is not modified. Web only. */
   style?: Styling;
   registry?: string;
   /** Warn when installed runtime packages are older than the templates need. Default true. */
@@ -32,7 +33,11 @@ export interface AddOptions {
 type CompiledStyles = Pick<GeneratorOptions, "slotsExpression" | "styleFile">;
 
 /** Every target emits the same declarations from the same recipe. */
-export function compileStyles(recipe: Recipe, styling: Styling): CompiledStyles {
+export function compileStyles(recipe: Recipe, styling: StyleTarget): CompiledStyles {
+  if (styling === "native") {
+    // A NativeRecipe literal the RN runtime resolves (ADR-0001 §6, §10)
+    return { slotsExpression: JSON.stringify(lowerRecipeNative(recipe), null, 2), styleFile: null };
+  }
   if (styling === "tailwind") {
     return {
       // Pretty-printed: these classes are meant to be read and edited
@@ -55,18 +60,44 @@ export function compileStyles(recipe: Recipe, styling: Styling): CompiledStyles 
   return { slotsExpression: `{ ${entries.join(", ")} }`, styleFile: css };
 }
 
+/**
+ * Throws, listing every refusal, if any of `components` can't be installed
+ * for React Native; returns the warnings.
+ */
+export async function assertNativeInstallable(components: string[], registryPath: string): Promise<string[]> {
+  const registry = createRegistryClient(registryPath);
+  const errors: string[] = [];
+  const warnings: string[] = [];
+  for (const name of components) {
+    const { error, warning } = checkNativeInstallable(await registry.getManifest(name));
+    if (error) errors.push(error);
+    if (warning) warnings.push(warning);
+  }
+  if (errors.length > 0) throw new Error(errors.join("\n"));
+  return warnings;
+}
+
+/** `assertNativeInstallable` over `components` and every registry dependency they bring. */
+export async function assertNativeAddable(components: string[], registryPath: string): Promise<string[]> {
+  return assertNativeInstallable([...(await installOrder(components, registryPath)).keys()], registryPath);
+}
+
 /** Fetch, compile and write one component. Shared by `add` and `sync`. */
 export async function regenerateComponent(
   component: string,
   context: {
     framework: Framework;
-    styling: Styling;
+    styling: StyleTarget;
     registryPath: string;
     componentsPath: string;
   },
 ) {
   const registry = createRegistryClient(context.registryPath);
   const manifest = await registry.getManifest(component);
+  if (context.framework === "react-native") {
+    const { error } = checkNativeInstallable(manifest);
+    if (error) throw new Error(error);
+  }
   const recipe = await registry.getRecipe(component);
   const compiled = compileStyles(recipe, context.styling);
 
@@ -115,42 +146,58 @@ export function resolveRegistryPath(
   return options.registry ?? config.registryPath ?? defaultRegistryPath();
 }
 
+/** Every component a run installs, each after its dependencies, mapped to the requested component that needs it first. */
+async function installOrder(components: string[], registryPath: string): Promise<Map<string, string>> {
+  const requiredBy = new Map<string, string>();
+  for (const component of components) {
+    for (const name of await resolveInstallOrder(component, registryPath)) {
+      if (!requiredBy.has(name)) requiredBy.set(name, component);
+    }
+  }
+  return requiredBy;
+}
+
 export async function addCommand(components: string[], options: AddOptions) {
   const config = await loadConfig();
-  const styling = options.style ?? config.styling;
+  const styling = styleTarget(config, options.style);
   const registryPath = resolveRegistryPath(options, config);
   const context = { framework: config.framework, styling, registryPath, componentsPath: config.componentsPath };
 
+  const order = await installOrder(components, registryPath);
   const installed = new Set(config.components ?? []);
   const requested = new Set(components);
-  const added = new Set<string>();
-  const kept = new Set<string>();
-  for (const component of components) {
-    for (const name of await resolveInstallOrder(component, registryPath)) {
-      // Dependencies already in the project are kept as they are: they may
-      // have been customized. `prism sync` regenerates everything.
-      if (added.has(name) || kept.has(name)) continue;
-      if (!requested.has(name) && installed.has(name)) {
-        kept.add(name);
-        console.log(
-          `• Kept your existing ${name} (required by ${component}). ${component} uses it as it is in your project; run \`prism add ${name}\` to regenerate it from the registry.`,
-        );
-        continue;
-      }
-      await regenerateComponent(name, context);
-      await recordInstalledComponent(name);
-      added.add(name);
-      console.log(
-        name === component
-          ? `✓ Added ${component} (${config.framework} / ${styling})`
-          : `✓ Added ${name} (required by ${component})`,
-      );
+  // Dependencies already in the project are kept as they are: they may have
+  // been customized. `prism sync` regenerates everything.
+  const kept = new Set([...order.keys()].filter((name) => !requested.has(name) && installed.has(name)));
+  // React Native: refuse before anything is written, dependencies included
+  if (config.framework === "react-native") {
+    const written = [...order.keys()].filter((name) => !kept.has(name));
+    for (const warning of await assertNativeInstallable(written, registryPath)) {
+      console.warn(`⚠ ${warning}`);
     }
   }
-  await warnMissingStylesheetImports(styling);
+
+  const added = new Set<string>();
+  for (const [name, component] of order) {
+    if (kept.has(name)) {
+      console.log(
+        `• Kept your existing ${name} (required by ${component}). ${component} uses it as it is in your project; run \`prism add ${name}\` to regenerate it from the registry.`,
+      );
+      continue;
+    }
+    await regenerateComponent(name, context);
+    await recordInstalledComponent(name);
+    added.add(name);
+    console.log(
+      name === component
+        ? `✓ Added ${component} (${config.framework} / ${styling})`
+        : `✓ Added ${name} (required by ${component})`,
+    );
+  }
+  if (styling !== "native") await warnMissingStylesheetImports(styling);
   if (options.checkRuntime !== false && added.size > 0) await warnOutdatedRuntimePackages(config.framework);
 
-  if (options.style && options.style !== config.styling) {
+  if (config.framework !== "react-native" && options.style && options.style !== config.styling) {
     console.log(
       `  Note: prism.json still uses "${config.styling}". Run \`prism sync --style ${options.style}\` to switch the whole project.`,
     );

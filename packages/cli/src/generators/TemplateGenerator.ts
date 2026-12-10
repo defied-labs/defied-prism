@@ -6,12 +6,12 @@ import type { Generator } from "./Generator";
 import type { ComponentManifest } from "../registry/ComponentManifest";
 import type { RegistryClient } from "../registry/RegistryClient";
 import { ManifestValidator } from "../registry/ManifestValidator";
-import type { PrismConfig } from "../config/types";
+import type { StyleTarget } from "../config/types";
 import type { Framework } from "../registry/ComponentManifest";
 
 export interface GeneratorOptions {
-  styling: PrismConfig["styling"];
-  /** JS expression for the template's StyleSlots object. */
+  styling: StyleTarget;
+  /** JS expression for the template's StyleSlots object (React Native: its NativeRecipe). */
   slotsExpression: string;
   /** Stylesheet contents for css-modules / css. */
   styleFile: string | null;
@@ -141,6 +141,11 @@ export class TemplateGenerator implements Generator {
       throw new Error(
         `[prism] Template for component "${componentName}" is missing required style placeholders: ${PLACEHOLDER}.`,
       );
+    }
+
+    // The native recipe is a literal: nothing to import
+    if (this.options.styling === "native") {
+      return content.split(PLACEHOLDER).join(this.options.slotsExpression);
     }
 
     const stylesheet = this.stylesheetName(componentName);

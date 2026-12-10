@@ -132,6 +132,36 @@ describe("developer flow", () => {
     expect(plan).toMatchObject({ framework: "vue", styling: "css", componentsPath: "src/components/ui", add: ["header"] });
   });
 
+  it("for React Native, asks no styling or brand color and offers only installable components", async () => {
+    await writePackageJson({ react: "^19.0.0", "react-native": "^0.85.0" });
+    prompts.select.mockResolvedValueOnce("react-native");
+    prompts.input.mockResolvedValueOnce("");
+    prompts.checkbox.mockResolvedValueOnce(["switch"]);
+
+    const plan = await planInit({ install: false }, dir, false);
+
+    // Only the framework is a select, suggested from package.json, with RN marked experimental
+    expect(prompts.select).toHaveBeenCalledTimes(1);
+    const frameworkPrompt = prompts.select.mock.calls[0]![0];
+    expect(frameworkPrompt).toMatchObject({ message: "Framework", default: "react-native" });
+    expect(frameworkPrompt.choices).toContainEqual(
+      expect.objectContaining({ name: "React Native (experimental)", value: "react-native" }),
+    );
+    // Components directory only: no brand color prompt
+    expect(prompts.input).toHaveBeenCalledTimes(1);
+    const offered = prompts.checkbox.mock.calls[0]![0].choices.map((choice: { value: string }) => choice.value);
+    expect(offered).toEqual(["switch"]);
+    expect(plan).toEqual({
+      framework: "react-native",
+      styling: undefined,
+      componentsPath: "src/components/ui",
+      primary: undefined,
+      packageManager: undefined,
+      add: ["switch"],
+    });
+    expect(automationCommand(plan!)).toBe("npx @defied/prism-cli init --yes --framework react-native --add switch");
+  });
+
   it("asks before overwriting prism.json, and leaves it when declined", async () => {
     await fs.writeFile(join(dir, "prism.json"), `{"framework":"vue"}`);
     prompts.confirm.mockResolvedValueOnce(false);

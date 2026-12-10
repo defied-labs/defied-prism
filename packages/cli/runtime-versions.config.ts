@@ -7,6 +7,7 @@ const RUNTIME_PACKAGES = {
   "@defied/prism-core": "core",
   "@defied/prism-react": "react",
   "@defied/prism-vue": "vue",
+  "@defied/prism-react-native": "react-native",
 } as const;
 
 /**

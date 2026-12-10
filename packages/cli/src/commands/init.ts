@@ -6,10 +6,12 @@ import path from "node:path";
 import { buildThemeCss } from "@defied/prism-tokens";
 import { checkbox, confirm, input, select } from "@inquirer/prompts";
 
-import type { PrismConfig } from "../config/types";
+import type { PrismConfig, Styling } from "../config/types";
 import { defaultRegistryPath } from "../registry/defaultRegistry";
+
 import { runtimeFloor, runtimePackageNames } from "../runtime-versions";
-import { addCommand } from "./add";
+import { validateConfig } from "../config/loadConfig";
+import { addCommand, assertNativeAddable } from "./add";
 
 export type PackageManager = "npm" | "pnpm" | "yarn" | "bun";
 
@@ -21,11 +23,11 @@ export type PackageManager = "npm" | "pnpm" | "yarn" | "bun";
 export interface InitOptions {
   /** Default: detected from package.json, else react. */
   framework?: PrismConfig["framework"];
-  /** Default: tailwind when the project uses Tailwind (or has no package.json), else css-modules. */
-  style?: PrismConfig["styling"];
+  /** Default: tailwind when the project uses Tailwind (or has no package.json), else css-modules. Web only. */
+  style?: Styling;
   /** Where components are written. Default: src/components/ui. */
   componentsPath?: string;
-  /** Brand color. Default: none (Prism's palette). */
+  /** Brand color. Default: none (Prism's palette). Web only for now. */
   primary?: string;
   /** Package manager. Default: from the lockfile, else npm. */
   packageManager?: PackageManager;
@@ -86,7 +88,17 @@ export async function detectProject(cwd: string): Promise<DetectedProject> {
     // An unreadable package.json suggests nothing
   }
   const has = (name: string) => name in deps;
-  const framework = has("vue") || has("nuxt") ? "vue" : has("react") || has("next") ? "react" : undefined;
+  // Checked first: React Native projects (Expo included) also depend on
+  // react. A react-native alias to react-native-web, or Next, means a web app
+  const nativeSpec = deps["react-native"];
+  const nativeApp = nativeSpec !== undefined && !nativeSpec.includes("react-native-web") && !has("next");
+  const framework = nativeApp
+    ? "react-native"
+    : has("vue") || has("nuxt")
+      ? "vue"
+      : has("react") || has("next")
+        ? "react"
+        : undefined;
   return { hasPackageJson: true, framework, tailwind: has("tailwindcss") };
 }
 
@@ -98,6 +110,20 @@ export async function registryComponents(registryPath = defaultRegistryPath()): 
     .filter((entry) => entry.isDirectory() && existsSync(path.join(dir, entry.name, "manifest.json")))
     .map((entry) => entry.name)
     .sort();
+}
+
+/** Registry components `prism add` can install for React Native, dependencies included. */
+export async function nativeComponents(registryPath = defaultRegistryPath()): Promise<string[]> {
+  const names = await registryComponents(registryPath);
+  const installable = await Promise.all(
+    names.map((name) =>
+      assertNativeAddable([name], registryPath).then(
+        () => true,
+        () => false,
+      ),
+    ),
+  );
+  return names.filter((_, i) => installable[i]);
 }
 
 /** The package manager a lockfile commits the project to, if any. */
@@ -195,7 +221,7 @@ export async function findGlobalStylesheet(cwd: string): Promise<string | undefi
  * Adds the Prism imports to a stylesheet, skipping ones already present.
  * Order: tailwindcss → tokens.css → tailwind.css → theme file.
  */
-export function addStylesheetImports(css: string, styling: PrismConfig["styling"], themeImport?: string) {
+export function addStylesheetImports(css: string, styling: Styling, themeImport?: string) {
   const wanted = [`@import "@defied/prism-tokens/tokens.css";`];
   if (styling === "tailwind") wanted.push(`@import "@defied/prism-tokens/tailwind.css";`);
   if (themeImport) wanted.push(`@import "${themeImport}";`);
@@ -245,7 +271,8 @@ function installPackages(cwd: string, pm: PackageManager, framework: PrismConfig
 
 export interface InitPlan {
   framework: PrismConfig["framework"];
-  styling: PrismConfig["styling"];
+  /** Undefined for React Native, which has no styling choice. */
+  styling?: Styling;
   componentsPath: string;
   primary?: string;
   /** Undefined: don't install (no package.json, or `--no-install`). */
@@ -269,6 +296,9 @@ export async function planInit(options: InitOptions, cwd: string, automated: boo
 
   // Fail on bad flags before asking anything
   if (options.primary) validateColor(options.primary);
+  if (options.componentsPath !== undefined && options.componentsPath.trim() === "") {
+    throw new Error("[prism] --components-path can't be empty.");
+  }
   const known = await registryComponents();
   const unknown = (options.add ?? []).filter((name) => !known.includes(name));
   if (unknown.length) {
@@ -287,22 +317,39 @@ export async function planInit(options: InitOptions, cwd: string, automated: boo
           choices: [
             { name: "React", value: "react" },
             { name: "Vue", value: "vue" },
+            {
+              name: "React Native (experimental)",
+              value: "react-native",
+              description: "Components that have a React Native template; more in each release",
+            },
           ],
         }));
 
-  const styling =
-    options.style ??
-    (automated
-      ? suggestedStyling
-      : await select<PrismConfig["styling"]>({
-          message: "Styling",
-          default: suggestedStyling,
-          choices: [
-            { name: "Tailwind CSS", value: "tailwind", description: project.tailwind ? "Detected in package.json" : undefined },
-            { name: "CSS Modules", value: "css-modules" },
-            { name: "Plain CSS", value: "css" },
-          ],
-        }));
+  const native = framework === "react-native";
+  if (native && options.style) {
+    const hint = options.framework ? "" : " (detected from package.json; pass --framework react or vue for a web project)";
+    throw new Error(`[prism] --style doesn't apply to React Native${hint}: components are styled from their recipe at runtime.`);
+  }
+  if (native && options.primary) {
+    throw new Error("[prism] --primary isn't supported for React Native yet; Prism's palette is used.");
+  }
+  // Before prism.json is written: the components and every dependency they bring
+  if (native && options.add?.length) await assertNativeAddable(options.add, defaultRegistryPath());
+
+  const styling: Styling | undefined = native
+    ? undefined
+    : (options.style ??
+      (automated
+        ? suggestedStyling
+        : await select<Styling>({
+            message: "Styling",
+            default: suggestedStyling,
+            choices: [
+              { name: "Tailwind CSS", value: "tailwind", description: project.tailwind ? "Detected in package.json" : undefined },
+              { name: "CSS Modules", value: "css-modules" },
+              { name: "Plain CSS", value: "css" },
+            ],
+          })));
 
   const componentsPath =
     options.componentsPath ??
@@ -311,29 +358,31 @@ export async function planInit(options: InitOptions, cwd: string, automated: boo
       : (await input({ message: "Components directory", default: DEFAULT_COMPONENTS_PATH })).trim() ||
         DEFAULT_COMPONENTS_PATH);
 
-  const primary = options.primary ?? (automated ? undefined : await promptBrandColor());
+  const primary = options.primary ?? (automated || native ? undefined : await promptBrandColor());
 
   const packageManager =
     options.install !== false && project.hasPackageJson
       ? await resolvePackageManager(cwd, options.packageManager, automated)
       : undefined;
 
-  const add =
-    options.add ??
-    (automated
-      ? []
-      : await checkbox<string>({
-          message: "Add components now (Space to select, Enter to continue)",
-          choices: known.map((name) => ({ name, value: name })),
-          pageSize: 12,
-        }));
+  const add = options.add ?? (automated ? [] : await pickComponents(native ? await nativeComponents() : known));
 
   return { framework, styling, componentsPath, primary, packageManager, add };
 }
 
+async function pickComponents(offered: string[]): Promise<string[]> {
+  if (offered.length === 0) return [];
+  return checkbox<string>({
+    message: "Add components now (Space to select, Enter to continue)",
+    choices: offered.map((name) => ({ name, value: name })),
+    pageSize: 12,
+  });
+}
+
 /** The non-interactive command that reproduces a plan, for CI and scripts. */
 export function automationCommand(plan: InitPlan, options: Pick<InitOptions, "install" | "force"> = {}): string {
-  const args = ["npx @defied/prism-cli init --yes", `--framework ${plan.framework}`, `--style ${plan.styling}`];
+  const args = ["npx @defied/prism-cli init --yes", `--framework ${plan.framework}`];
+  if (plan.styling) args.push(`--style ${plan.styling}`);
   if (plan.componentsPath !== DEFAULT_COMPONENTS_PATH) args.push(`--components-path ${JSON.stringify(plan.componentsPath)}`);
   if (plan.primary) args.push(`--primary ${JSON.stringify(plan.primary)}`);
   if (plan.packageManager) args.push(`--package-manager ${plan.packageManager}`);
@@ -343,31 +392,10 @@ export function automationCommand(plan: InitPlan, options: Pick<InitOptions, "in
   return args.join(" ");
 }
 
-export async function initCommand(options: InitOptions = {}) {
-  const cwd = options.cwd ?? process.cwd();
-  const automated = isAutomated(options);
-  const plan = await planInit(options, cwd, automated);
-  if (!plan) {
-    console.log("Cancelled: prism.json was left as it was.");
-    return;
-  }
-  const { framework, styling, componentsPath, primary, packageManager: pm } = plan;
-  const theme = primary ? buildThemeCss({ light: { primary }, dark: { primary } }) : undefined;
-
-  const config: PrismConfig = { framework, styling, componentsPath, components: [] };
-  await fs.writeFile(path.join(cwd, "prism.json"), JSON.stringify(config, null, 2) + "\n");
-  console.log(`✓ Prism initialized (${framework}, ${styling})`);
-
-  // Dependencies
+/** Theme file and stylesheet imports; returns the steps left to the developer. */
+async function setUpWebStyles(cwd: string, styling: Styling, primary: string | undefined): Promise<string[]> {
   const manual: string[] = [];
-  if (pm) {
-    if (installPackages(cwd, pm, framework)) console.log("✓ Installed runtime packages");
-  } else {
-    const reason = options.install === false ? "Install the runtime" : "No package.json found; install the runtime";
-    manual.push(`${reason}:\n       npm install ${runtimePackages(framework).join(" ")}`);
-  }
-
-  // Tokens and theme
+  const theme = primary ? buildThemeCss({ light: { primary }, dark: { primary } }) : undefined;
   const stylesheet = await findGlobalStylesheet(cwd);
   const themeDir = stylesheet ? path.dirname(stylesheet) : path.join(cwd, "src");
   const themePath = path.join(themeDir, "prism-theme.css");
@@ -393,6 +421,45 @@ export async function initCommand(options: InitOptions = {}) {
       `No global stylesheet found; add to it${styling === "tailwind" ? ` (after @import "tailwindcss")` : ""}:\n       ${lines.trim().split("\n").join("\n       ")}`,
     );
   }
+  if (!theme) manual.push(`Use your brand color (optional):\n       npx @defied/prism-cli theme --primary "#0d9488"`);
+  return manual;
+}
+
+/** React Native reads tokens from the provider, not a stylesheet. */
+const NATIVE_PROVIDER_STEP = `Wrap your app root in the provider (it brings Prism's tokens and the theme):
+       import { PrismProvider } from "@defied/prism-react-native";
+       <PrismProvider theme={useColorScheme() === "dark" ? "dark" : "light"}>…</PrismProvider>`;
+
+export async function initCommand(options: InitOptions = {}) {
+  const cwd = options.cwd ?? process.cwd();
+  const automated = isAutomated(options);
+  const plan = await planInit(options, cwd, automated);
+  if (!plan) {
+    console.log("Cancelled: prism.json was left as it was.");
+    return;
+  }
+  const { framework, styling, componentsPath, primary, packageManager: pm } = plan;
+
+  const config: PrismConfig =
+    framework === "react-native"
+      ? { framework, componentsPath, components: [] }
+      : { framework, styling: styling ?? "tailwind", componentsPath, components: [] };
+  // Never write a prism.json the next command would reject
+  validateConfig(config);
+  await fs.writeFile(path.join(cwd, "prism.json"), JSON.stringify(config, null, 2) + "\n");
+  console.log(`✓ Prism initialized (${[framework, config.styling].filter(Boolean).join(", ")})`);
+
+  // Dependencies
+  const manual: string[] = [];
+  if (pm) {
+    if (installPackages(cwd, pm, framework)) console.log("✓ Installed runtime packages");
+  } else {
+    const reason = options.install === false ? "Install the runtime" : "No package.json found; install the runtime";
+    manual.push(`${reason}:\n       npm install ${runtimePackages(framework).join(" ")}`);
+  }
+
+  // Tokens and theme: a stylesheet on the web, the provider on React Native
+  manual.push(...(config.styling ? await setUpWebStyles(cwd, config.styling, primary) : [NATIVE_PROVIDER_STEP]));
 
   // Starter components (`add` reads prism.json from the working directory)
   if (plan.add.length) {
@@ -406,8 +473,9 @@ export async function initCommand(options: InitOptions = {}) {
     }
   }
 
-  if (!theme) manual.push(`Use your brand color (optional):\n       npx @defied/prism-cli theme --primary "#0d9488"`);
-  if (!plan.add.length) manual.push("Add components:\n       npx @defied/prism-cli add button");
+  if (!plan.add.length) {
+    manual.push(`Add components:\n       npx @defied/prism-cli add ${framework === "react-native" ? "switch" : "button"}`);
+  }
   console.log(`\nNext steps:\n${manual.map((step, i) => `  ${i + 1}. ${step}`).join("\n")}`);
 
   if (!automated) {

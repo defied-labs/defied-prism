@@ -13,7 +13,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { compileRecipeTailwind } from "@defied/prism-style-engine";
 
-import type { PrismConfig } from "../../src/config/types";
+import type { Styling, WebFramework } from "../../src/config/types";
 import { STYLINGS, dataSlot, kebab, readRegistryComponent } from "./generated";
 import type { GeneratedModule } from "./fixture";
 
@@ -35,10 +35,10 @@ async function axeViolations() {
 }
 
 export interface ContractTarget<Node> {
-  framework: PrismConfig["framework"];
+  framework: WebFramework;
   components: string[];
   fixtures: Record<string, (m: Module, props: Props) => Node>;
-  load: (name: string, styling: PrismConfig["styling"]) => Promise<Module>;
+  load: (name: string, styling: Styling) => Promise<Module>;
   render: (node: Node) => unknown;
   cleanup: () => void;
 }

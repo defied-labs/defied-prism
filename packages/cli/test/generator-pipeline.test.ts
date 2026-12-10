@@ -132,6 +132,21 @@ describe("Generator Pipeline", () => {
       createGenerator("vue", registry, {} as any, reactOnlyManifest),
     ).toThrow(/does not declare compatibility/);
   });
+
+  it("pairs React Native with the native recipe and nothing else", () => {
+    const manifest: any = {
+      metadata: { name: "switch" },
+      compatibility: { frameworks: [{ framework: "react" }, { framework: "react-native" }] },
+    };
+    const options = (styling: string): any => ({ styling, slotsExpression: "{}", styleFile: null, componentsPath: "." });
+    expect(() => createGenerator("react-native", registry, options("tailwind"), manifest)).toThrow(
+      /"react-native" can't be generated with styling "tailwind"/,
+    );
+    expect(() => createGenerator("react", registry, options("native"), manifest)).toThrow(
+      /"react" can't be generated with styling "native"/,
+    );
+    expect(() => createGenerator("react-native", registry, options("native"), manifest)).not.toThrow();
+  });
 });
 
 describe("Generator Pipeline (Vue SFC)", () => {

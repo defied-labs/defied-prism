@@ -34,7 +34,25 @@ export function parseThemeOptions(options: Omit<ThemeOptions, "out">) {
   return { light, dark: { ...light, ...dark } };
 }
 
+/** The theme is a stylesheet: refuse in a React Native project instead of writing an unusable file. */
+async function assertWebProject() {
+  const raw = await fs.readFile("prism.json", "utf8").catch(() => null);
+  if (raw === null) return; // theming works without prism.json
+  let framework: unknown;
+  try {
+    framework = JSON.parse(raw).framework;
+  } catch {
+    return; // a broken prism.json is for add/sync to report
+  }
+  if (framework === "react-native") {
+    throw new Error(
+      "[prism] prism theme writes a stylesheet, which React Native doesn't use; brand colors for React Native aren't supported yet.",
+    );
+  }
+}
+
 export async function themeCommand(options: ThemeOptions) {
+  await assertWebProject();
   const { css, issues } = buildThemeCss(parseThemeOptions(options));
   const out = path.resolve(options.out);
   await fs.mkdir(path.dirname(out), { recursive: true });

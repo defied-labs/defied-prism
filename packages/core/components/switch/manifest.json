@@ -136,6 +136,44 @@
           "package": "@defied/prism-vue",
           "version": "^0.1.0"
         }
+      },
+      {
+        "framework": "react-native",
+        "minVersion": "0.85.0",
+        "files": [
+          {
+            "source": "templates/react-native/Switch.tsx",
+            "destination": "Switch.tsx",
+            "type": "component",
+            "editable": true
+          }
+        ],
+        "runtimeVersion": {
+          "package": "@defied/prism-react-native",
+          "version": "^0.1.0"
+        },
+        "dependencies": [
+          {
+            "package": "react",
+            "version": ">=18.0.0",
+            "type": "peerDependency"
+          },
+          {
+            "package": "react-native",
+            "version": ">=0.85.0",
+            "type": "peerDependency"
+          },
+          {
+            "package": "@defied/prism-react-native",
+            "version": "^0.1.0",
+            "type": "dependency"
+          },
+          {
+            "package": "@defied/prism-react",
+            "version": "^0.4.0",
+            "type": "dependency"
+          }
+        ]
       }
     ],
     "styling": [

@@ -174,7 +174,7 @@ for (const [name, { dir, manifest }] of workspace) {
 // 2. CLI templates -> runtime packages at the floors `prism init` installs
 const cli = workspace.get("@defied/prism-cli");
 const floors = Object.fromEntries(
-  ["@defied/prism-tokens", "@defied/prism-core", "@defied/prism-react", "@defied/prism-vue"].map((n) => [n, workspace.get(n).manifest.version]),
+  ["@defied/prism-tokens", "@defied/prism-core", "@defied/prism-react", "@defied/prism-vue", "@defied/prism-react-native"].map((n) => [n, workspace.get(n).manifest.version]),
 );
 const registry = path.join(root, "packages", "core", "components");
 for (const file of filesUnder(registry, (f) => f.includes(`${path.sep}templates${path.sep}`))) {
