@@ -1,5 +1,29 @@
 # @defied/prism-core
 
+## 0.5.0
+
+### Minor Changes
+
+- a52b893: Switch is the first native-ready component (ADR-0001 phase 1):
+
+  - **Core:** new `resolveRecipe(recipe, target, input)`, the pure resolver for native platforms. It applies a compiled native recipe for one element and returns plain values: dp lengths, `#rrggbbaa` colors from the active theme, inherited text (font size, line height ratio, color, system font), transitions and animations. Under reduced motion, duration tokens become 0ms, as `tokens.css` makes them on the web; literal durations (the Button spinner's 700ms) keep running on both. A boolean variant set to `false` selects no value, as the web writes no `data-` attribute for it. It throws on anything it can't resolve instead of rendering something different from the web. Also exported: the `NativeRecipe` / `ResolvedStyle` contract types and `NATIVE_STATES`.
+  - **Core:** removed the unused `StyleResolver`, `StyleContext`, `ComponentTokens` and `StyleEngine` placeholder types.
+  - **CLI (Switch):** the checked look now reaches the track and thumb through root → slot rules instead of the `--prism-switch-on` / `--prism-switch-travel` custom properties with `color-mix()` and `calc()`. Computed styles are unchanged in every size, state and theme (measured in Chromium for vanilla CSS and Tailwind). If you overrode `--prism-switch-on` or `--prism-switch-travel`, style the track and thumb directly instead.
+    - Vanilla CSS and CSS Modules emit them as `@scope (.prism-switch:is(…)) to (.prism-switch) { :where(:scope).prism-switch:is(…) .prism-switch-track { … } }`: the root's state stops at a nested instance of the same component, with the specificity of `.prism-switch:is(…) .prism-switch-track`, also after lightningcss lowers the CSS for older targets. A slot must stay outside nested instances' roots. `@scope` needs Chrome/Edge 118+, Safari 17.4+, Firefox 146+. CSS Modules: verified with lightningcss (Vite's `css.transformer: "lightningcss"`, Turbopack); check your postcss-modules version renames classes inside `@scope (…)`.
+    - Tailwind: the root carries a `prism-switch` marker class (keep it if you edit the classes) and the track and thumb use arbitrary variants such as `[.prism-switch:is(…)_&:not(:where(…))]:`. They match like vanilla CSS, except for three alternating nested levels (open > closed > open), where the innermost slot isn't styled.
+  - **CLI (Tailwind, every component):** classes from a variant's lookup table now carry its attribute, e.g. `data-[size=sm]:px-prism-2`, so they weigh what the vanilla `[data-size="sm"]` selector does and win or lose against state classes as vanilla CSS does. The rendered element already carries the attribute; custom templates must keep `data-<variant>` on every slot a variant styles.
+  - **CLI (every component):** variant values must be letters, digits, `-` or `_` (all shipped components already are); others now fail at build instead of producing a selector the browser drops. Root → slot rules can't contain parts yet, and two of them setting one slot property with equal specificity are rejected (Tailwind can't order them as CSS does).
+
+- 756cead: Entry points for React Native:
+
+  - **Core:** the native resolver is also exported from a new `@defied/prism-core/styles` entry, which has no DOM code and no tailwind-merge, so native bundles don't pull in the root barrel.
+  - **React:** new `@defied/prism-react/native` entry with `useMachine`, `useControllableState` and `useComposedRefs`. It is the DOM-free subset for React Native templates. `useMachine` now imports from `@defied/prism-core/machine` instead of the root barrel.
+
+### Patch Changes
+
+- Updated dependencies [a52b893]
+  - @defied/prism-tokens@0.4.0
+
 ## 0.4.0
 
 ### Minor Changes

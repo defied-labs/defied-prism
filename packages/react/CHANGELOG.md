@@ -1,5 +1,20 @@
 # @defied/prism-react
 
+## 0.4.0
+
+### Minor Changes
+
+- 756cead: Entry points for React Native:
+
+  - **Core:** the native resolver is also exported from a new `@defied/prism-core/styles` entry, which has no DOM code and no tailwind-merge, so native bundles don't pull in the root barrel.
+  - **React:** new `@defied/prism-react/native` entry with `useMachine`, `useControllableState` and `useComposedRefs`. It is the DOM-free subset for React Native templates. `useMachine` now imports from `@defied/prism-core/machine` instead of the root barrel.
+
+### Patch Changes
+
+- Updated dependencies [a52b893]
+- Updated dependencies [756cead]
+  - @defied/prism-core@0.5.0
+
 ## 0.3.1
 
 ### Patch Changes

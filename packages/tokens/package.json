@@ -1,6 +1,6 @@
 {
   "name": "@defied/prism-tokens",
-  "version": "0.3.2",
+  "version": "0.4.0",
   "description": "Defied Prism design tokens: CSS variables, Tailwind theme, JSON and native (React Native) tokens from one source.",
   "license": "MIT",
   "repository": {

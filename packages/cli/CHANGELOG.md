@@ -1,5 +1,49 @@
 # @defied/prism-cli
 
+## 0.5.0
+
+### Minor Changes
+
+- 3eabb00: React Native support (experimental):
+
+  - **CLI:** new `react-native` framework.
+    - `prism init --framework react-native` writes a `prism.json` with no `styling`, and `init` also picks the framework when the project's `package.json` has `react-native`.
+    - `prism add` and `prism sync` inject the component's compiled native recipe.
+    - Components whose recipe isn't portable are refused, with the declarations that block them, as are components without a React Native template. `add`, `sync` and `init` check every component they would write, dependencies included, before writing anything, and report every refusal at once.
+    - Portable components with no web/native parity test install with a warning.
+    - `--style` and `--primary` are web only and are rejected for React Native. `prism theme` refuses in a React Native project.
+    - `prism.json` is now validated when it's read: framework, styling, components path, registry path and the components list. `init` rejects an empty `--components-path`.
+  - **Registry:** Switch and Button ship React Native templates, both native "ready" (a parity test checks them against the browser).
+    - Button runs the web Button's machine (`buttonMachineDefinition` through `useMachine`) and publishes its status as `data-state`, as on the web. It has `variant`, `size`, `fullWidth`, `loading` and `disabled`, plus `ButtonIcon` at 1em. There is no `asChild`: wrap the Button instead.
+    - A loading Button keeps focus, ignores presses and long presses, and screen readers announce it as disabled and busy. react-native-web can't announce it as disabled without removing it from the tab order, so there it is only busy.
+  - **`@defied/prism-react-native`:** first release. It renders the components `prism add` generates, with tokens, themes, interaction states and motion.
+    - Keyframe animations run from the token registry on the built-in Animated API, on the JS thread. Each animation keeps its own timeline from the moment it applies, with the delay, direction, iterations, fill mode and timing function applied as CSS does.
+      - Only an animation in effect writes to the style, so transitions run untouched before a delay or after a fill-none end. Among several animations, the last one in effect wins per property, as in CSS.
+      - A run interrupted by a state change resumes where its timeline is.
+      - Anything Animated can't interpolate (a transform needing matrix interpolation) is reported through `onReducedEffect` with the reason, not dropped silently.
+      - Runs don't hold `InteractionManager`, so react-native-web lists keep rendering beside a spinner.
+    - `Slot` takes `dataSet`, rendered as `data-*` attributes on react-native-web and ignored on React Native.
+    - Switch is verified on Android and React Native Windows, Button on Android. iOS and macOS are untested.
+
+### Patch Changes
+
+- f003658: Button's recipe moved to format 2, so the same data drives React Native. On the web, computed styles are unchanged in every variant, size, state and theme (measured in Chromium for vanilla CSS and Tailwind) except one:
+
+  - The root's `transition` no longer lists `box-shadow`. Button sets no box-shadow, so that entry animated nothing. If you added a shadow to Button and relied on it transitioning, add `box-shadow` to the transition yourself.
+  - The spinner's open ring is written as per-side `border-*-color` declarations instead of the `border-color` shorthand, and its animation duration as `700ms`. They compute to the same values.
+
+  Also fixed in the React template: when `loading` or `disabled` turned off, `data-state` kept saying `"loading"` / `"disabled"` for one commit, long enough for the browser to paint the loading look on a finished button. It now says `"idle"` in the same commit.
+
+- a52b893: Switch is the first native-ready component (ADR-0001 phase 1):
+
+  - **Core:** new `resolveRecipe(recipe, target, input)`, the pure resolver for native platforms. It applies a compiled native recipe for one element and returns plain values: dp lengths, `#rrggbbaa` colors from the active theme, inherited text (font size, line height ratio, color, system font), transitions and animations. Under reduced motion, duration tokens become 0ms, as `tokens.css` makes them on the web; literal durations (the Button spinner's 700ms) keep running on both. A boolean variant set to `false` selects no value, as the web writes no `data-` attribute for it. It throws on anything it can't resolve instead of rendering something different from the web. Also exported: the `NativeRecipe` / `ResolvedStyle` contract types and `NATIVE_STATES`.
+  - **Core:** removed the unused `StyleResolver`, `StyleContext`, `ComponentTokens` and `StyleEngine` placeholder types.
+  - **CLI (Switch):** the checked look now reaches the track and thumb through root → slot rules instead of the `--prism-switch-on` / `--prism-switch-travel` custom properties with `color-mix()` and `calc()`. Computed styles are unchanged in every size, state and theme (measured in Chromium for vanilla CSS and Tailwind). If you overrode `--prism-switch-on` or `--prism-switch-travel`, style the track and thumb directly instead.
+    - Vanilla CSS and CSS Modules emit them as `@scope (.prism-switch:is(…)) to (.prism-switch) { :where(:scope).prism-switch:is(…) .prism-switch-track { … } }`: the root's state stops at a nested instance of the same component, with the specificity of `.prism-switch:is(…) .prism-switch-track`, also after lightningcss lowers the CSS for older targets. A slot must stay outside nested instances' roots. `@scope` needs Chrome/Edge 118+, Safari 17.4+, Firefox 146+. CSS Modules: verified with lightningcss (Vite's `css.transformer: "lightningcss"`, Turbopack); check your postcss-modules version renames classes inside `@scope (…)`.
+    - Tailwind: the root carries a `prism-switch` marker class (keep it if you edit the classes) and the track and thumb use arbitrary variants such as `[.prism-switch:is(…)_&:not(:where(…))]:`. They match like vanilla CSS, except for three alternating nested levels (open > closed > open), where the innermost slot isn't styled.
+  - **CLI (Tailwind, every component):** classes from a variant's lookup table now carry its attribute, e.g. `data-[size=sm]:px-prism-2`, so they weigh what the vanilla `[data-size="sm"]` selector does and win or lose against state classes as vanilla CSS does. The rendered element already carries the attribute; custom templates must keep `data-<variant>` on every slot a variant styles.
+  - **CLI (every component):** variant values must be letters, digits, `-` or `_` (all shipped components already are); others now fail at build instead of producing a selector the browser drops. Root → slot rules can't contain parts yet, and two of them setting one slot property with equal specificity are rejected (Tailwind can't order them as CSS does).
+
 ## 0.4.0
 
 ### Minor Changes
