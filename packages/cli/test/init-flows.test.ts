@@ -150,7 +150,7 @@ describe("developer flow", () => {
     // Components directory only: no brand color prompt
     expect(prompts.input).toHaveBeenCalledTimes(1);
     const offered = prompts.checkbox.mock.calls[0]![0].choices.map((choice: { value: string }) => choice.value);
-    expect(offered).toEqual(["switch"]);
+    expect(offered).toEqual(["button", "switch"]);
     expect(plan).toEqual({
       framework: "react-native",
       styling: undefined,

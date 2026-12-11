@@ -1,18 +1,18 @@
 # @defied/prism-react-native
 
-The React Native runtime for Prism components (ADR-0001). Experimental: Switch is the first component with a React Native template.
+The React Native runtime for Prism components (ADR-0001). Experimental: Switch and Button have React Native templates.
 
 ```sh
 npx @defied/prism-cli init --framework react-native
 npm install @defied/prism-tokens @defied/prism-react-native @defied/prism-react @defied/prism-core
-npx prism add switch
+npx prism add switch button
 ```
 
 Templates name slots and pass states. The runtime does the rest:
 
 - resolves each slot through the shared resolver (`@defied/prism-core/styles`)
 - maps the result to RN styles
-- runs transitions
+- runs transitions and keyframe animations
 - carries text inheritance
 
 No design value lives in a template.
@@ -43,8 +43,10 @@ const root = checked ? new Set([...states, "checked"]) : states;
 |---|---|
 | Focus visuals (A1) | A pressable slot whose recipe styles `_focusVisible` gets `enableFocusRing={false}`, so RN Windows draws only the recipe's ring. |
 | `focusVisible` (A2) | Decided by a modality reducer, not by timing. Focus without a pointer press shows the ring. A pointer press hides it. A key press shows it again. Keyboard activation isn't mistaken for a pointer. |
-| Capabilities (A3) | `boxShadow` is dropped on Windows (drawn square there). Keyframe animations and text-property transitions are dropped everywhere until drivers exist (motion is optional, D4). Each drop is reported once per recipe, slot and property through `onReducedEffect` (default: `console.warn`). Override with `capabilities`; unknown keys or values throw. |
+| Capabilities (A3) | `boxShadow` is dropped on Windows (drawn square there). Text-property transitions are dropped everywhere until PrismText animates (motion is optional, D4). Each drop is reported once per recipe, slot and property through `onReducedEffect` (default: `console.warn`). Override with `capabilities`; unknown keys or values throw. |
 | Transitions (A4) | Built-in `Animated`, no Reanimated. Interrupted transitions restart from the value on screen. A transform to or from `none` runs against identity, as in CSS. `animate={false}` and reduced motion snap. |
+| Keyframe animations | Played from the token registry on built-in `Animated` (JS thread). Each animation has its own timeline from the moment it applies: delay, direction, iterations, fill mode and the timing function per segment work as in CSS, and a run interrupted by a state change resumes where its timeline is. Only animations in effect write to the style; the last one wins per property, and transitions run untouched otherwise. Frames are planned against the slot's settled style. What can't be interpolated (a transform function that differs between frames, a `%` translation) is reported through `onReducedEffect` with the reason, and the slot keeps its own value. Reduced motion zeroes duration tokens only, as `tokens.css` does: a literal duration such as the Button spinner's keeps running. |
+| Web attributes | `dataSet` on a slot renders `data-*` on react-native-web and is ignored on React Native. Templates publish the web's `data-state` / `data-slot` with it. |
 | Inline boxes (A5) | `inline-flex` / `inline-block` become `flex`. Inside a flex slot they are plain flex items, as on the web. In block flow (a block slot, or directly under the provider) they shrink: `alignSelf` comes from the inherited `textAlign` (`center` → `center`, `right` → `flex-end`, otherwise `flex-start`). |
 | Text (A6) | Strings inside slots, including inside fragments, are wrapped in `PrismText`, which inherits the nearest slot's resolved text. Never render a raw `<Text>` in a template. |
 | Resolve cache (V8) | Equal inputs share one style object. The cache is LRU-bounded (1000 entries by default). Pass `cache={createResolveCache()}` to share it across providers or read `stats`. Pass a stable `tokens` object: a new one per render makes every slot re-resolve. |

@@ -20,8 +20,15 @@ const size = (
   borderRadius: t(`radius.${radius}`),
 });
 
+const motion = (property: string) => ({ property, duration: t("duration.fast"), easing: t("easing.standard") });
+
+// Portable (ADR-0001 format 2): pointer and text-selection details live in
+// `web`; transitions, the focus ring and the spinner are structured values,
+// and the spinner's open side is per-side border colors, so the same data
+// drives native.
 export default defineRecipe({
   name: "button",
+  format: 2,
   base: {
     position: "relative",
     display: "inline-flex",
@@ -33,27 +40,20 @@ export default defineRecipe({
     fontFamily: t("font.sans"),
     fontWeight: t("weight.medium"),
     lineHeight: t("leading.tight"),
-    whiteSpace: "nowrap",
-    userSelect: "none",
-    cursor: "pointer",
-    transition: [
-      "background-color",
-      "border-color",
-      "color",
-      "box-shadow",
-    ]
-      .map((p) => `${p} ${t("duration.fast")} ${t("easing.standard")}`)
-      .join(", "),
+    // A native label is one line unless its width is constrained
+    web: { whiteSpace: "nowrap", userSelect: "none", cursor: "pointer" },
+    // Button sets no box-shadow, so its transition (format 1) animated nothing
+    transition: [motion("backgroundColor"), motion("borderColor"), motion("color")],
     _focusVisible: {
-      outline: `${t("focus.ring-width")} solid ${t("color.ring")}`,
+      outline: { width: t("focus.ring-width"), style: "solid", color: t("color.ring") },
       outlineOffset: t("focus.ring-offset"),
     },
     _disabled: {
       opacity: t("opacity.disabled"),
-      cursor: "not-allowed",
+      web: { cursor: "not-allowed" },
     },
     _loading: {
-      cursor: "wait",
+      web: { cursor: "wait" },
     },
     "part:icon": {
       display: "inline-flex",
@@ -69,8 +69,12 @@ export default defineRecipe({
       borderRadius: t("radius.full"),
       borderWidth: "2px",
       borderStyle: "solid",
-      borderColor: "currentColor transparent currentColor currentColor",
-      animation: "prism-spin 0.7s linear infinite",
+      // The right side is open: that gap is what reads as spinning
+      borderTopColor: "currentColor",
+      borderRightColor: "transparent",
+      borderBottomColor: "currentColor",
+      borderLeftColor: "currentColor",
+      animation: [{ keyframes: "spin", duration: "700ms", easing: "linear", iterations: "infinite" }],
     },
   },
   variants: {
@@ -97,7 +101,7 @@ export default defineRecipe({
         color: t("color.link"),
         borderColor: "transparent",
         textDecorationLine: "underline",
-        textUnderlineOffset: "0.25em",
+        web: { textUnderlineOffset: "0.25em" },
         _hover: { color: t("color.link-hover") },
       },
     },

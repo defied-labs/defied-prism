@@ -86,7 +86,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 
     const variants = { variant, size, fullWidth };
     const inert = disabled || loading;
-    const state = disabled ? "disabled" : loading ? "loading" : status;
+    // Props own disabled/loading both ways until the effect above catches the machine up
+    const settled = status === "disabled" || status === "loading" ? "idle" : status;
+    const state = disabled ? "disabled" : loading ? "loading" : settled;
 
     const pressKey = asChild ? isLinkPressKey : isPressKey;
     const spinner = loading && <span data-part="spinner" aria-hidden="true" />;

@@ -21,6 +21,11 @@ import type { ComponentManifest } from "../src/registry/ComponentManifest";
 import { checkNativeInstallable } from "../src/registry/native";
 import { pascal, readRegistryComponent, registryPath } from "./support/generated";
 
+// Several tests generate a few components each; under a parallel full-suite run
+// they can pass the 5s default. A timed-out test keeps running after afterEach
+// restores the cwd, and its relative prism.json write then lands in the package.
+vi.setConfig({ testTimeout: 60_000 });
+
 let dir: string;
 let previous: string;
 const logs: string[] = [];
@@ -62,13 +67,13 @@ interface FixtureComponent {
 }
 
 /**
- * A registry with the real switch, button and box, plus components made from
+ * A registry with the real switch, card and box, plus components made from
  * switch (its template, written to their own file) with the given
  * dependencies and portability.
  */
 async function fixtureRegistry(extra: Record<string, FixtureComponent>): Promise<string> {
   const registry = path.join(dir, "registry");
-  for (const name of ["switch", "button", "box"]) {
+  for (const name of ["switch", "card", "box"]) {
     await fs.cp(path.join(registryPath, "components", name), path.join(registry, "components", name), { recursive: true });
   }
   const base = readRegistryComponent("switch").manifest;
@@ -112,19 +117,46 @@ describe("prism add (react-native)", () => {
     expect(output()).not.toContain("tokens.css");
   });
 
+  it("adds button (native ready, gate 2) with its recipe, spinner keyframes included, and no warning", async () => {
+    expect(readRegistryComponent("button").manifest.portability?.native).toBe("ready");
+    await addCommand(["button"], { checkRuntime: false });
+
+    const source = await fs.readFile(path.join(components(), "Button.tsx"), "utf8");
+    const recipe = lowerRecipeNative(readRegistryComponent("button").recipe);
+    expect(injectedRecipe(source)).toEqual(recipe);
+    // Literals, not just the lowering's own output: a broken lowering must fail here too
+    const injected = injectedRecipe(source) as unknown as typeof recipe;
+    expect(injected.keyframes).toEqual({ spin: [{ offset: 1, transform: [{ rotate: "360deg" }] }] });
+    const spinner = injected.rules.find((r) => r.target.part === "spinner")?.style;
+    expect(spinner).toMatchObject({
+      width: "1em",
+      borderTopColor: "currentColor",
+      borderRightColor: "transparent",
+      animation: [{ keyframes: "spin", duration: "700ms", easing: "linear", iterations: "infinite" }],
+    });
+    expect(injected.rules).toContainEqual({
+      target: { slot: "root" },
+      when: { variants: { variant: "primary" }, root: ["hover"] },
+      style: { backgroundColor: "{color.primary-hover}" },
+    });
+    expect(source).toContain('from "@defied/prism-core/components/button"');
+    expect(await fs.readdir(components())).toEqual(["Button.tsx"]);
+    expect(logs).toEqual(["✓ Added button (react-native / native)"]);
+  });
+
   it("refuses a blocked component, lists what blocks it, and writes nothing", async () => {
-    expect(readRegistryComponent("button").manifest.portability?.native).toBe("blocked");
-    const error = await addCommand(["button"], { checkRuntime: false }).catch((e: Error) => e);
+    expect(readRegistryComponent("card").manifest.portability?.native).toBe("blocked");
+    const error = await addCommand(["card"], { checkRuntime: false }).catch((e: Error) => e);
     expect(error).toBeInstanceOf(Error);
-    expect((error as Error).message).toMatch(/"button" isn't available for React Native yet/);
-    expect((error as Error).message).toContain("root › base: whiteSpace (web-only property)");
+    expect((error as Error).message).toMatch(/"card" isn't available for React Native yet/);
+    expect((error as Error).message).toContain("link › base: textDecoration (web-only property)");
     expect(existsSync(components())).toBe(false);
     expect((await readConfig()).components).toEqual([]);
   });
 
   it("reports every refused component at once", async () => {
-    await expect(addCommand(["button", "box", "switch"], { checkRuntime: false })).rejects.toThrow(
-      /"button" isn't available[\s\S]*"box" is portable but has no React Native template yet/,
+    await expect(addCommand(["card", "box", "switch"], { checkRuntime: false })).rejects.toThrow(
+      /"card" isn't available[\s\S]*"box" is portable but has no React Native template yet/,
     );
     expect(existsSync(components())).toBe(false);
   });
@@ -145,9 +177,9 @@ describe("prism add (react-native)", () => {
   });
 
   it("checks every dependency before writing the first one", async () => {
-    const registry = await fixtureRegistry({ row: { registryDependencies: ["switch", "button"] } });
+    const registry = await fixtureRegistry({ row: { registryDependencies: ["switch", "card"] } });
 
-    await expect(addCommand(["row"], { registry, checkRuntime: false })).rejects.toThrow(/"button" isn't available/);
+    await expect(addCommand(["row"], { registry, checkRuntime: false })).rejects.toThrow(/"card" isn't available/);
     expect(existsSync(components())).toBe(false);
     expect((await readConfig()).components).toEqual([]);
   });
@@ -183,13 +215,13 @@ describe("prism add (react-native)", () => {
 
   it("refuses at generation too, for callers that skip the preflight", async () => {
     await expect(
-      regenerateComponent("button", {
+      regenerateComponent("card", {
         framework: "react-native",
         styling: "native",
         registryPath,
         componentsPath: components(),
       }),
-    ).rejects.toThrow(/"button" isn't available for React Native yet/);
+    ).rejects.toThrow(/"card" isn't available for React Native yet/);
     expect(existsSync(components())).toBe(false);
   });
 
@@ -231,12 +263,12 @@ describe("prism sync (react-native)", () => {
   });
 
   it("writes nothing when any component can't be generated, and says why", async () => {
-    await writeConfig({ framework: "react-native", components: ["button", "switch"] });
+    await writeConfig({ framework: "react-native", components: ["card", "switch"] });
 
     await syncCommand({});
 
     expect(process.exitCode).toBe(1);
-    expect(output()).toMatch(/✗ Nothing synced:\n\[prism\] "button" isn't available for React Native/);
+    expect(output()).toMatch(/✗ Nothing synced:\n\[prism\] "card" isn't available for React Native/);
     expect(existsSync(components())).toBe(false);
   });
 
@@ -264,8 +296,8 @@ describe("web targets are unchanged", () => {
 
   it("a web project still installs a blocked component", async () => {
     await writeConfig({ framework: "vue", styling: "css", components: [] });
-    await addCommand(["button"], { checkRuntime: false });
-    expect(existsSync(path.join(components(), "button"))).toBe(true);
+    await addCommand(["card"], { checkRuntime: false });
+    expect(existsSync(path.join(components(), "card"))).toBe(true);
   });
 });
 
@@ -376,7 +408,7 @@ describe("prism init (react-native)", () => {
   it("rejects web-only flags, bad paths and uninstallable components before writing prism.json", async () => {
     await expect(init({ style: "css" })).rejects.toThrow(/--style doesn't apply/);
     await expect(init({ primary: "#0d9488" })).rejects.toThrow(/--primary isn't supported for React Native/);
-    await expect(init({ add: ["button"] })).rejects.toThrow(/"button" isn't available for React Native/);
+    await expect(init({ add: ["card"] })).rejects.toThrow(/"card" isn't available for React Native/);
     await expect(init({ componentsPath: "" })).rejects.toThrow(/--components-path can't be empty/);
     expect(existsSync(path.join(dir, "prism.json"))).toBe(false);
   });
@@ -390,7 +422,7 @@ describe("prism init (react-native)", () => {
 
   it("offers only components whose dependencies can be generated too", async () => {
     const registry = await fixtureRegistry({
-      row: { registryDependencies: ["switch", "button"] },
+      row: { registryDependencies: ["switch", "card"] },
       toggle: { registryDependencies: ["switch"] },
     });
     expect(await nativeComponents(registry)).toEqual(["switch", "toggle"]);

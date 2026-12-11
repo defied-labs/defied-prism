@@ -8,6 +8,7 @@ import { Animated, Platform, Pressable, type GestureResponderEvent, type Pressab
 import type { NativeRecipe } from "@defied/prism-core/styles";
 
 import { useEnv } from "./env";
+import { useKeyframes } from "./keyframes";
 import { LayoutContext } from "./layout";
 import { useTransitions } from "./motion";
 import { flowOf, toNativeStyle } from "./style";
@@ -101,6 +102,12 @@ export interface SlotProps extends Omit<PressableProps, "style" | "children"> {
   self?: ReadonlySet<string>;
   /** Renders a Pressable (the focusable, pressable element) instead of a View */
   pressable?: boolean;
+  /**
+   * `data-*` attributes on react-native-web (`{ state: "pressed" }` renders
+   * `data-state="pressed"`); React Native drops it. Templates publish the
+   * same data-state and data-slot the web templates do.
+   */
+  dataSet?: Readonly<Record<string, string>>;
   /** Keyboard events: RN Windows/macOS and react-native-web; ignored elsewhere */
   onKeyDown?: KeyHandler;
   onKeyUp?: KeyHandler;
@@ -146,7 +153,15 @@ export const Slot = forwardRef<View, SlotProps>(function Slot(
     if (textTransitionsDropped) report({ recipe: recipeName, slot: target, property: "textTransition", platform });
   }, [dropped, animationsDropped, textTransitionsDropped, report, platform, recipeName, name, part]);
 
-  const style = useTransitions(base, resolved.motion.transitions, env.animate);
+  const transitioned = useTransitions(base, resolved.motion.transitions, env.animate);
+  const keyframes = useKeyframes(transitioned, base, resolved.motion.animations, env.animate && !animationsDropped);
+  const style = keyframes.style;
+  // What the driver can't play is a reduced effect too, never silent
+  const unplayed = keyframes.dropped.join("; ");
+  useEffect(() => {
+    if (!unplayed) return;
+    report({ recipe: recipeName, slot: part ? `${name}.${part}` : name, property: "animation", platform, detail: unplayed });
+  }, [unplayed, report, platform, recipeName, name, part]);
   const content = (
     <TextContext.Provider value={resolved.text}>
       <LayoutContext.Provider value={flowOf(resolved.box.display)}>{wrapStrings(children)}</LayoutContext.Provider>

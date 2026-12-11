@@ -1,4 +1,4 @@
-import type { ResolvedStyle } from "@defied/prism-core";
+import type { ResolvedAnimation, ResolvedStyle } from "@defied/prism-core";
 import { describe, expect, it } from "vitest";
 
 import { comparedAs, declaredProperties, expectedCss, sameValue, visible } from "./parity";
@@ -26,6 +26,17 @@ describe("visible", () => {
     // Transparent but offset or blurred: kept, a later comparison decides
     expect(visible("boxShadow", "rgba(0, 0, 0, 0) 0px 1px 0px 0px")).toBe("rgba(0, 0, 0, 0) 0px 1px 0px 0px");
     expect(visible("outlineColor", "rgba(0, 0, 0, 0) 0px 0px 0px 0px")).toBe("rgba(0, 0, 0, 0) 0px 0px 0px 0px");
+  });
+
+  it("spells timing keywords as the curves they name, in timing functions only", () => {
+    expect(visible("animationTimingFunction", "linear")).toBe("cubic-bezier(0, 0, 1, 1)");
+    expect(visible("transitionTimingFunction", "ease, ease-in-out, cubic-bezier(0.2, 0, 0, 1)")).toBe(
+      "cubic-bezier(0.25, 0.1, 0.25, 1), cubic-bezier(0.42, 0, 0.58, 1), cubic-bezier(0.2, 0, 0, 1)",
+    );
+    expect(visible("transitionTimingFunction", "ease-in, ease-out")).toBe("cubic-bezier(0.42, 0, 1, 1), cubic-bezier(0, 0, 0.58, 1)");
+    // linear() with stops is a different function, not the keyword
+    expect(visible("animationTimingFunction", "linear(0, 1)")).toBe("linear(0, 1)");
+    expect(visible("display", "linear")).toBe("linear");
   });
 });
 
@@ -59,6 +70,74 @@ describe("expectedCss", () => {
     });
   });
 
+  it("spells logical padding, per-side borders and % widths as computed CSS", () => {
+    const out = expectedCss(
+      style({ paddingInline: 16, borderStyle: "solid", borderColor: "#00000000", borderRightColor: "#ff0000ff", width: "50%", minHeight: 40 }),
+      { inFlex: false, declared: new Set(), containerWidth: 368 },
+    );
+    expect(out).toMatchObject({
+      paddingLeft: "16px",
+      paddingRight: "16px",
+      borderTopStyle: "solid",
+      borderLeftStyle: "solid",
+      borderTopColor: "rgba(0, 0, 0, 0)",
+      borderRightColor: "rgba(255, 0, 0, 1)",
+      borderLeftColor: "rgba(0, 0, 0, 0)",
+      width: "184px",
+      minHeight: "40px",
+    });
+    expect(out).not.toHaveProperty("paddingTop");
+    expect(() => expectedCss(style({ width: "100%" }), { inFlex: false, declared: new Set() })).toThrow(/needs the container's width/);
+    const block = expectedCss(style({ paddingBlock: 8 }), { inFlex: false, declared: new Set() });
+    expect([block.paddingTop, block.paddingBottom]).toEqual(["8px", "8px"]);
+    expect(block).not.toHaveProperty("paddingLeft");
+  });
+
+  it("compares textDecorationLine only where it's declared (CSS doesn't inherit the computed value)", () => {
+    const text = { fontSize: 16, lineHeight: 1.25, color: "#000000ff", fontFamily: null, fontWeight: "400", letterSpacing: 0, textDecorationLine: "underline" as const };
+    expect(expectedCss(style({}, { text }), { inFlex: false, declared: new Set(["textDecorationLine"]) }).textDecorationLine).toBe("underline");
+    expect(expectedCss(style({}, { text }), { inFlex: false, declared: new Set() })).not.toHaveProperty("textDecorationLine");
+    expect(expectedCss(style({}), { inFlex: false, declared: new Set(["textDecorationLine"]) }).textDecorationLine).toBe("none");
+  });
+
+  it("spells animations as computed CSS, frames as the browser lists them with the implicit ones", () => {
+    const spin = { keyframes: [{ offset: 1, transform: [{ rotate: "360deg" }] }], duration: 700, easing: [0, 0, 1, 1] as ResolvedAnimation["easing"], delay: 0, iterations: "infinite" as const, direction: "normal" as const, fill: "none" as const };
+    const fade = { ...spin, keyframes: [{ offset: 0, opacity: 0 }], duration: 150, iterations: 1, fill: "both" as const };
+    const out = expectedCss(style({ opacity: 0.5 }, { motion: { transitions: [], animations: [spin, fade] } }), { inFlex: false, declared: new Set(["animation"]) });
+    expect(out).toMatchObject({
+      animationDuration: "0.7s, 0.15s",
+      animationTimingFunction: "cubic-bezier(0, 0, 1, 1), cubic-bezier(0, 0, 1, 1)",
+      animationDelay: "0s, 0s",
+      animationIterationCount: "infinite, 1",
+      animationDirection: "normal, normal",
+      animationFillMode: "none, both",
+      // A missing first or last frame is the element's own value
+      animationKeyframes: "0 transform none; 1 transform rotate(360deg) | 0 opacity 0; 1 opacity 0.5",
+    });
+    // Every field is spelled from the animation, none assumed
+    const odd = { ...spin, easing: [0.42, 0, 1, 1] as ResolvedAnimation["easing"], delay: 250, direction: "alternate" as const };
+    expect(expectedCss(style({}, { motion: { transitions: [], animations: [odd] } }), { inFlex: false, declared: new Set(["animation"]) })).toMatchObject({
+      animationTimingFunction: "cubic-bezier(0.42, 0, 1, 1)",
+      animationDelay: "0.25s",
+      animationDirection: "alternate",
+    });
+    // Frames sorted, multi-op transforms in order, a missing opacity is 1
+    const wobble = {
+      ...spin,
+      keyframes: [
+        { offset: 1, opacity: 0.2 },
+        { offset: 0.5, transform: [{ translateX: 4 }, { scale: 2 }] },
+      ],
+    };
+    expect(expectedCss(style({}, { motion: { transitions: [], animations: [wobble] } }), { inFlex: false, declared: new Set(["animation"]) }).animationKeyframes).toBe(
+      "0 opacity 1; 0 transform none; 0.5 transform translateX(4px) scale(2); 1 opacity 0.2; 1 transform none",
+    );
+    // Declared but not running now: no animation, like animation: none
+    expect(expectedCss(style({}), { inFlex: false, declared: new Set(["animation"]) })).toMatchObject({ animationDuration: "0s", animationKeyframes: "" });
+    // Not declared: not compared
+    expect(expectedCss(style({}), { inFlex: false, declared: new Set() })).not.toHaveProperty("animationDuration");
+  });
+
   it("blockifies inline-flex inside a flex parent only", () => {
     expect(expectedCss(style({ display: "inline-flex" }), { inFlex: true, declared: new Set() }).display).toBe("flex");
     expect(expectedCss(style({ display: "inline-flex" }), { inFlex: false, declared: new Set() }).display).toBe("inline-flex");
@@ -79,6 +158,8 @@ describe("declaredProperties", () => {
     });
     expect(Object.fromEntries([...declared].map(([k, v]) => [k, [...v].sort()]))).toEqual({
       root: ["display", "fontSize"],
+      // A part is its own element
+      icon: ["width"],
       track: ["backgroundColor", "opacity"],
       thumb: ["transform"],
     });
@@ -88,5 +169,9 @@ describe("declaredProperties", () => {
     expect(comparedAs("padding")).toEqual(["paddingTop"]);
     expect(comparedAs("opacity")).toEqual(["opacity"]);
     expect(comparedAs("fontFamily")).toEqual([]);
+    expect(comparedAs("borderColor")).toEqual(["borderTopColor"]);
+    expect(comparedAs("animation")).toEqual(["animationDuration", "animationKeyframes"]);
+    expect(comparedAs("paddingInline")).toEqual(["paddingLeft"]);
+    expect(comparedAs("borderStyle")).toEqual(["borderTopStyle"]);
   });
 });

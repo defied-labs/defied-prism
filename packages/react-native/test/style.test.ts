@@ -93,9 +93,9 @@ describe("capabilities", () => {
     expect(capabilitiesFor("ios").boxShadow).toBe("supported");
   });
 
-  it("drops keyframe animations and text transitions everywhere until drivers exist", () => {
+  it("runs keyframe animations everywhere (keyframes.ts); drops text transitions until PrismText animates", () => {
     for (const platform of ["android", "ios", "windows", "macos"]) {
-      expect(capabilitiesFor(platform)).toMatchObject({ animation: "drop", textTransition: "drop" });
+      expect(capabilitiesFor(platform)).toMatchObject({ animation: "supported", textTransition: "drop" });
     }
   });
 

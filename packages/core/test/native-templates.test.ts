@@ -29,6 +29,8 @@ const COLOR_BEFORE = /(#|\b(rgba?|hsla?|oklch|color-mix)\()$/i;
 
 /** The only modules a template imports from */
 const MODULES = new Set(["react", "react-native", "@defied/prism-react/native", "@defied/prism-react-native"]);
+/** A component's behavior (its machine and events): DOM-free, shared with the web template */
+const BEHAVIOR = /^@defied\/prism-core\/components\/[a-z][a-z0-9-]*$/;
 /** Values a template may take from react-native; types are always fine */
 const RN_VALUES = new Set(["Platform", "AccessibilityInfo", "I18nManager"]);
 /** Literal JSX attributes that aren't design: semantics, counts, timings of gestures */
@@ -77,7 +79,7 @@ function checkImport(node: ts.ImportDeclaration | ts.ExportDeclaration, at: (n: 
   if (!spec || !ts.isStringLiteral(spec)) return;
   const from = spec.text;
   if (ts.isExportDeclaration(node)) return at(node, `re-export from "${from}"`);
-  if (!MODULES.has(from) && !from.startsWith("./")) return at(node, `import from "${from}"`);
+  if (!MODULES.has(from) && !BEHAVIOR.test(from) && !from.startsWith("./")) return at(node, `import from "${from}"`);
   if (from !== "react-native") return;
   const clause = node.importClause;
   if (!clause || clause.isTypeOnly) return;
@@ -151,9 +153,10 @@ describe("React Native templates hold no design values (V4)", () => {
   const templates = nativeTemplates();
 
   it("finds the templates to scan", () => {
-    expect(templates.map((t) => path.relative(COMPONENTS, t.file).replaceAll("\\", "/"))).toContain(
+    expect(templates.map((t) => path.relative(COMPONENTS, t.file).replaceAll("\\", "/")).sort()).toEqual([
+      "button/templates/react-native/Button.tsx",
       "switch/templates/react-native/Switch.tsx",
-    );
+    ]);
   });
 
   it.each(templates.map((t) => [path.relative(COMPONENTS, t.file), t] as const))("%s is clean", (_name, t) => {
@@ -193,6 +196,9 @@ describe("the scan catches each kind of design value (negative controls)", () =>
     ['import * as RN from "react-native";', "namespace import of react-native"],
     ['import RN from "react-native";', "default import of react-native"],
     ['import Animated from "react-native-reanimated";', 'import from "react-native-reanimated"'],
+    // Core's root and its style helpers are the web's; only a component's behavior is shared
+    ['import { slotClass } from "@defied/prism-core";', 'import from "@defied/prism-core"'],
+    ['import { x } from "@defied/prism-core/components/button/templates";', 'import from "@defied/prism-core/components/button/templates"'],
     ['export { View } from "react-native";', 're-export from "react-native"'],
     ['const { View } = require("react-native");', "require()"],
   ])("%s", (code, expected) => {
@@ -206,6 +212,7 @@ describe("the scan catches each kind of design value (negative controls)", () =>
 import { type GestureResponderEvent, Platform } from "react-native";
 import { useMemo } from "react";
 import { Slot } from "@defied/prism-react-native";
+import { buttonMachineDefinition, ButtonEvents } from "@defied/prism-core/components/button";
 import { Thumb } from "./Thumb";
 type Size = "sm" | "md";
 const recipe = {{STYLE_SLOTS}};

@@ -194,13 +194,17 @@ if (missingTokens.length) {
   failures.push(`registry recipes reference tokens missing from ${tokens.origin} tokens.css: ${missingTokens.join(", ")}`);
 }
 
-// Keyframes recipes animate with (`animation: prism-slide-in 300ms …`) ship in tokens.css too
+// Keyframes recipes animate with ship in tokens.css too: CSS strings
+// (`animation: prism-slide-in 300ms …`) and structured values ({"keyframes": "spin"})
 const keyframeRefs = new Set(
-  filesUnder(registry, (f) => f.endsWith("recipe.json")).flatMap((f) =>
-    [...readFileSync(f, "utf8").matchAll(/"animation(?:Name)?":\s*"([^"]+)"/g)].flatMap((m) =>
+  filesUnder(registry, (f) => f.endsWith("recipe.json")).flatMap((f) => {
+    const json = readFileSync(f, "utf8");
+    const css = [...json.matchAll(/"animation(?:Name)?":\s*"([^"]+)"/g)].flatMap((m) =>
       [...m[1].matchAll(/(?<![\w-])prism-[a-z0-9-]+/g)].map((k) => k[0]),
-    ),
-  ),
+    );
+    const structured = [...json.matchAll(/"keyframes":\s*"([a-z0-9-]+)"/g)].map((m) => `prism-${m[1]}`);
+    return [...css, ...structured];
+  }),
 );
 const missingKeyframes = [...keyframeRefs].filter((name) => !tokenCss.includes(`@keyframes ${name} {`));
 if (missingKeyframes.length) {

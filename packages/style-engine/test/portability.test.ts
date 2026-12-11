@@ -21,6 +21,7 @@ describe("classifyRecipe on the shipped recipes (ADR-0001 phase 0 exit criteria)
     const ready = names.filter((n) => classifyRecipe(load(n)).native === "unverified");
     expect(ready).toEqual([
       "box",
+      "button",
       "container",
       "divider",
       "empty-state",
@@ -37,6 +38,43 @@ describe("classifyRecipe on the shipped recipes (ADR-0001 phase 0 exit criteria)
     expect(native).toBe("unverified");
     expect(undecided).toEqual([]);
     expect(webOnly).toEqual({ root: ["cursor", "_disabled > cursor"] });
+  });
+
+  it("button (format 2, gate 2): zero undecided; web blocks hold only text and cursor affordances", () => {
+    const { native, undecided, webOnly } = classifyRecipe(load("button"));
+    expect(native).toBe("unverified");
+    expect(undecided).toEqual([]);
+    expect(webOnly).toEqual({
+      root: [
+        "whiteSpace",
+        "userSelect",
+        "cursor",
+        "_disabled > cursor",
+        "_loading > cursor",
+        "variant.link: textUnderlineOffset",
+      ],
+    });
+  });
+
+  it("explains why the format-1 button was blocked, per declaration", () => {
+    const { native, undecided } = classifyRecipe(
+      JSON.parse(
+        readFileSync(join(import.meta.dirname, "fixtures/button.format1.json"), "utf8"),
+      ) as Recipe,
+    );
+    expect(native).toBe("blocked");
+    expect(new Set(undecided.map((u) => `${u.property}: ${u.reason}`))).toEqual(
+      new Set([
+        "whiteSpace: web-only property",
+        "userSelect: web-only property",
+        "cursor: web-only property",
+        "transition: needs a structured value",
+        "outline: needs a structured value",
+        "borderColor: multi-value shorthand",
+        "animation: needs a structured value",
+        "textUnderlineOffset: web-only property",
+      ]),
+    );
   });
 
   it("explains why the format-1 switch was blocked, per declaration", () => {

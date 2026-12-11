@@ -10,7 +10,7 @@ export type Support = "supported" | "drop";
 export interface Capabilities {
   /** Box shadows; RN Windows 0.85 draws them square, ignoring borderRadius. */
   boxShadow: Support;
-  /** Keyframe animations: no native driver yet; motion is optional (D4). */
+  /** Keyframe animations, driven by keyframes.ts over Animated */
   animation: Support;
   /** Transitions of text properties (color, fontSize, …): PrismText doesn't animate yet */
   textTransition: Support;
@@ -21,7 +21,7 @@ const BY_PLATFORM: Record<string, Partial<Capabilities>> = {
   windows: { boxShadow: "drop" },
 };
 
-const DEFAULTS: Capabilities = { boxShadow: "supported", animation: "drop", textTransition: "drop" };
+const DEFAULTS: Capabilities = { boxShadow: "supported", animation: "supported", textTransition: "drop" };
 
 export function capabilitiesFor(platform: string, overrides: Partial<Capabilities> = {}): Capabilities {
   for (const [key, value] of Object.entries(overrides)) {
@@ -38,15 +38,17 @@ export interface ReducedEffect {
   slot: string;
   property: keyof Capabilities;
   platform: string;
+  /** Why, when the platform supports the property but not this use of it */
+  detail?: string;
 }
 
 export type ReducedEffectReporter = (effect: ReducedEffect) => void;
 
-/** Passes each recipe, slot and property on once: a report, not a stream per re-render. */
+/** Passes each recipe, slot, property and reason on once: a report, not a stream per re-render. */
 export function reportOnce(report: ReducedEffectReporter): ReducedEffectReporter {
   const seen = new Set<string>();
   return (effect) => {
-    const key = JSON.stringify([effect.recipe, effect.slot, effect.property]);
+    const key = JSON.stringify([effect.recipe, effect.slot, effect.property, effect.detail ?? null]);
     if (seen.has(key)) return;
     seen.add(key);
     report(effect);
@@ -54,4 +56,7 @@ export function reportOnce(report: ReducedEffectReporter): ReducedEffectReporter
 }
 
 export const warnReducedEffect = (warn: (message: string) => void = console.warn): ReducedEffectReporter => (effect) =>
-  warn(`[prism] ${effect.platform}: dropped ${effect.property} on ${effect.recipe} ${effect.slot} (not rendered faithfully on this platform).`);
+  warn(
+    `[prism] ${effect.platform}: dropped ${effect.property} on ${effect.recipe} ${effect.slot} ` +
+      (effect.detail ? `(${effect.detail}).` : "(not rendered faithfully on this platform)."),
+  );

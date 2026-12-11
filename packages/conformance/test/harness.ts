@@ -20,6 +20,8 @@ export interface Snapshot {
   focusVisible?: boolean;
   /** Emulate prefers-reduced-motion: reduce. */
   reducedMotion?: boolean;
+  /** Put the mouse over the first selector's element ("hover"), and press its button ("active"). */
+  pointer?: "hover" | "active";
 }
 
 export type Measured = Record<string, Record<string, string>>;
@@ -43,7 +45,7 @@ export async function closeBrowser(): Promise<void> {
  * `properties` (camelCase names; "all" for every standard longhand the
  * browser computes, kebab-case, custom properties left out) plus `box`: the painted `x y width height`
  * (transforms included) relative to the first selector's element, so page
- * layout doesn't leak in.
+ * layout doesn't leak in, and `animationKeyframes` (see `read`).
  */
 export async function measure(
   css: string,
@@ -58,8 +60,54 @@ export async function measure(
       `<body style="margin:0;padding:16px">${snapshot.html}</body></html>`,
   );
   if (snapshot.focusVisible) await page.keyboard.press("Tab");
-  const raw = await page.evaluate(
+  try {
+    if (snapshot.pointer) {
+      await page.hover(Object.values(selectors)[0]!);
+      if (snapshot.pointer === "active") await page.mouse.down();
+    }
+    return normalizeAll(await read(page, selectors, properties));
+  } finally {
+    // The mouse outlives the page content: park it, released, outside every element
+    if (snapshot.pointer) {
+      await page.mouse.up();
+      await page.mouse.move(0, 0);
+    }
+  }
+}
+
+/**
+ * The computed values, once state changes have settled: transitions are
+ * finished (a hover would otherwise read mid-fade) and running animations
+ * are held at their start, so two renders compare equal whenever they took.
+ * "animationKeyframes" reads the element's CSS animations from the browser,
+ * as "<offset> <property> <value>" frames ("|" between animations).
+ */
+function read(page: Page, selectors: Record<string, string>, properties: readonly string[] | "all") {
+  return page.evaluate(
     ({ selectors, properties }) => {
+      for (const animation of document.getAnimations()) {
+        if (animation instanceof CSSTransition) animation.finish();
+        else {
+          animation.pause();
+          animation.currentTime = 0;
+        }
+      }
+      const keyframes = (el: Element) =>
+        el
+          .getAnimations()
+          .filter((a) => a instanceof CSSAnimation)
+          .map((a) =>
+            (a.effect as KeyframeEffect)
+              .getKeyframes()
+              .flatMap((k) =>
+                Object.entries(k)
+                  .filter(([p]) => !["offset", "computedOffset", "easing", "composite"].includes(p))
+                  .sort(([a], [b]) => (a < b ? -1 : 1))
+                  .map(([p, v]) => `${k.offset} ${p} ${v}`),
+              )
+              .join("; "),
+          )
+          .join(" | ");
       const kebab = (p: string) => p.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
       const elements = Object.entries(selectors).map(([name, selector]) => {
         const el = document.querySelector(selector);
@@ -78,12 +126,16 @@ export async function measure(
           );
           // The painted box (transforms included), relative to the first element.
           values.box = `${rect.x - origin.x} ${rect.y - origin.y} ${rect.width} ${rect.height}`;
+          values.animationKeyframes = keyframes(el);
           return [name, values];
         }),
       );
     },
     { selectors, properties },
   );
+}
+
+function normalizeAll(raw: Record<string, Record<string, string>>): Measured {
   return Object.fromEntries(
     Object.entries(raw).map(([name, values]) => [
       name,

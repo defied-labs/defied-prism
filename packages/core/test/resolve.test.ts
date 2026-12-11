@@ -203,6 +203,24 @@ describe("resolveRecipe: edge cases", () => {
     expect(root(r, { variants: { size: "sm" } }).box.width).toBe(1);
   });
 
+  it("reads a boolean variant like the web's data- attribute: true matches, false selects nothing", () => {
+    const r = recipe([rule({ width: "1px" }), rule({ width: "100%" }, { variants: { fullWidth: "true" } })], {
+      variants: { fullWidth: ["true"] },
+      defaultVariants: {},
+    });
+    expect(root(r, { variants: { fullWidth: true } }).box.width).toBe("100%");
+    expect(root(r, { variants: { fullWidth: false } }).box.width).toBe(1);
+    // false also turns off a default, since the web writes no attribute for it
+    const on = recipe([rule({ width: "1px" }), rule({ width: "100%" }, { variants: { fullWidth: "true" } })], {
+      variants: { fullWidth: ["true"] },
+      defaultVariants: { fullWidth: "true" },
+    });
+    expect(root(on).box.width).toBe("100%");
+    expect(root(on, { variants: { fullWidth: false } }).box.width).toBe(1);
+    // An unknown dimension is still an error, whatever the value
+    expect(() => root(r, { variants: { wide: false } })).toThrow(/variant dimension/);
+  });
+
   it("matches self states against the element's own states only", () => {
     const r = recipe([rule({ opacity: "0.5" }, { self: ["selected"] })]);
     expect(root(r, { root: new Set(["selected"]) }).box.opacity).toBeUndefined();
@@ -215,17 +233,35 @@ describe("resolveRecipe: edge cases", () => {
     expect(root(r, { root: new Set(["checked", "disabled"]) }).box.opacity).toBe(0.5);
   });
 
-  it("collapses delays and animations under reduced motion, keeping the end state", () => {
+  it("under reduced motion, zeroes duration tokens like tokens.css: token motion snaps, literal motion runs", () => {
     const r = recipe(
-      [rule({ transition: [{ property: "opacity", duration: "200ms", delay: "50ms", easing: "linear" }], animation: [{ keyframes: "spin", duration: "1000ms", delay: "10ms" }] })],
+      [
+        rule({
+          transition: [{ property: "opacity", duration: "{duration.normal}", delay: "{duration.fast}", easing: "linear" }],
+          animation: [
+            { keyframes: "spin", duration: "{duration.slow}", delay: "{duration.fast}" },
+            { keyframes: "spin", duration: "1000ms", delay: "10ms" },
+          ],
+        }),
+      ],
       { keyframes: { spin: tokens.keyframes.spin } },
     );
     const moving = root(r).motion;
-    expect(moving.transitions).toEqual([{ property: "opacity", duration: 200, delay: 50, easing: [0, 0, 1, 1] }]);
-    expect(moving.animations[0]).toMatchObject({ duration: 1000, delay: 10 });
+    expect(moving.transitions).toEqual([
+      { property: "opacity", duration: tokens.duration.normal, delay: tokens.duration.fast, easing: [0, 0, 1, 1] },
+    ]);
+    expect(moving.animations.map((a) => [a.duration, a.delay])).toEqual([
+      [tokens.duration.slow, tokens.duration.fast],
+      [1000, 10],
+    ]);
+    expect(tokens.duration.fast).toBeGreaterThan(0);
     const still = root(r, { reducedMotion: true }).motion;
-    expect(still.transitions[0]).toMatchObject({ duration: 0, delay: 0, easing: [0, 0, 1, 1] });
-    expect(still.animations).toEqual([{ ...moving.animations[0], duration: 0, delay: 0 }]);
+    expect(still.transitions).toEqual([{ ...moving.transitions[0], duration: 0, delay: 0 }]);
+    expect(still.animations).toEqual([
+      { ...moving.animations[0], duration: 0, delay: 0 },
+      // A literal is the author's choice to keep moving (the web keeps it too)
+      moving.animations[1],
+    ]);
   });
 
   it("passes the text keywords through to the inherited text", () => {

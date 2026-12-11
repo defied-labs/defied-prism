@@ -35,7 +35,8 @@ function variantKey(variants: ResolveRequest["variants"]): [string, string][] {
   return Object.keys(variants)
     .filter((k) => variants[k] !== undefined)
     .sort()
-    .map((k) => [k, String(variants[k])]);
+    // JSON, not String: false (no value) and "false" (the value named false) resolve differently
+    .map((k) => [k, JSON.stringify(variants[k])]);
 }
 
 /** @param limit entries kept before the least recently used is evicted */

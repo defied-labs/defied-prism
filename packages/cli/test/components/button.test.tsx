@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { rmSync } from "node:fs";
 import path from "node:path";
-import { createElement as h, createRef, Suspense } from "react";
+import { createElement as h, createRef, Fragment, Suspense, useLayoutEffect } from "react";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 
@@ -31,6 +31,23 @@ describe("Button composition attributes", () => {
     expect(button().getAttribute("data-state")).toBe("disabled");
     rerender(h(m.Button, { loading: true }, "Save"));
     expect(button().getAttribute("data-state")).toBe("loading");
+  });
+
+  it.each([
+    ["loading", { loading: true }],
+    ["disabled", { disabled: true }],
+  ])("never commits a stale data-state when %s turns off", (_name, on) => {
+    // What a sibling's layout effect reads, before the browser paints
+    const seen: (string | null)[] = [];
+    function Spy() {
+      useLayoutEffect(() => void seen.push(button().getAttribute("data-state")));
+      return null;
+    }
+    const ui = (props: Record<string, unknown>) => h(Fragment, null, h(m.Button, props, "Save"), h(Spy));
+    const { rerender } = render(ui(on));
+    seen.length = 0;
+    rerender(ui({}));
+    expect(seen[0]).toBe("idle");
   });
 
   it("lets a composing component name the slot and own data-state", () => {

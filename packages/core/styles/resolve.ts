@@ -283,11 +283,17 @@ const TEXT = new Set([
 ]);
 
 function variantsOf(recipe: NativeRecipe, given: ResolveInput["variants"]): Record<string, string> {
-  const chosen: Record<string, string> = { ...recipe.defaultVariants };
+  let chosen: Record<string, string> = { ...recipe.defaultVariants };
   for (const [dimension, value] of Object.entries(given)) {
     if (value === undefined) continue;
     const declared = recipe.variants[dimension];
     if (!declared) fail(`variant dimension of ${recipe.name}`, dimension);
+    if (value === false) {
+      // As on the web, where variantData() writes no data- attribute for false
+      const { [dimension]: _off, ...rest } = chosen;
+      chosen = rest;
+      continue;
+    }
     const name = String(value);
     if (!declared.includes(name)) fail(`${recipe.name} ${dimension}`, name);
     chosen[dimension] = name;
@@ -297,6 +303,18 @@ function variantsOf(recipe: NativeRecipe, given: ResolveInput["variants"]): Reco
 
 function checkStates(states: ReadonlySet<string> | undefined) {
   for (const state of states ?? []) if (!NATIVE_STATES.has(state)) fail("state", state);
+}
+
+/**
+ * Reduced motion as tokens.css does it on the web: every duration token is
+ * 0ms, so motion written with tokens snaps (durations and delays alike),
+ * while a literal duration keeps running. A recipe that must keep moving
+ * under reduced motion, like a loading spinner, writes a literal.
+ */
+function motionTokens(input: ResolveInput): NativeTokens {
+  if (!input.reducedMotion) return input.tokens;
+  const duration = Object.fromEntries(Object.keys(input.tokens.duration).map((k) => [k, 0])) as NativeTokens["duration"];
+  return { ...input.tokens, duration };
 }
 
 export function resolveRecipe(
@@ -320,7 +338,7 @@ export function resolveRecipe(
   }
 
   const text = resolveText(declared, input);
-  const ctx: Ctx = { tokens: input.tokens, theme: input.theme, fontSize: text.fontSize, color: text.color };
+  const ctx: Ctx = { tokens: motionTokens(input), theme: input.theme, fontSize: text.fontSize, color: text.color };
   let box: Record<string, unknown> = {};
   let transitions: ResolvedTransition[] = [];
   let animations: ResolvedAnimation[] = [];
@@ -331,10 +349,6 @@ export function resolveRecipe(
     else if (property === "animation") animations = resolveAnimations(value as AnimationSpec[] | string, ctx, recipe);
     else if (property === "placeholderColor") placeholderColor = resolveColor(value as string, ctx);
     else box = { ...box, [property === "background" ? "backgroundColor" : property]: resolveBox(property, value, ctx) };
-  }
-  if (input.reducedMotion) {
-    transitions = transitions.map((t) => ({ ...t, duration: 0, delay: 0 }));
-    animations = animations.map((a) => ({ ...a, duration: 0, delay: 0 }));
   }
   return { box, text, motion: { transitions, animations }, ...(placeholderColor ? { placeholderColor } : {}) };
 }

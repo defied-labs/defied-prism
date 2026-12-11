@@ -18,7 +18,7 @@ import { tokens } from "./fixtures";
 
 const REGISTRY = resolve(__dirname, "../../core");
 const TEMPLATE = resolve(REGISTRY, "components/switch/templates/react-native/Switch.tsx");
-const OUT = resolve(__dirname, ".generated");
+const OUT = resolve(__dirname, ".generated/switch");
 const GENERATED = resolve(OUT, "Switch.tsx");
 
 const source = readFileSync(TEMPLATE, "utf8");

@@ -90,7 +90,11 @@ export interface InheritedText {
 }
 
 export interface ResolveInput {
-  /** Missing dimensions take the recipe's defaults; booleans match "true" / "false". */
+  /**
+   * Missing dimensions take the recipe's defaults. `true` matches "true";
+   * `false` selects no value of the dimension, as on the web, where
+   * variantData() writes no attribute for it.
+   */
   variants: Record<string, string | boolean | undefined>;
   /** States of the root element */
   root: ReadonlySet<string>;
@@ -99,6 +103,7 @@ export interface ResolveInput {
   tokens: NativeTokens;
   theme: string;
   inherited: InheritedText;
+  /** Duration tokens become 0ms, as in tokens.css; literal durations still run. */
   reducedMotion: boolean;
 }
 

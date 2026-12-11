@@ -31,12 +31,12 @@ Components are written to `src/components/ui` by default. Edit them freely; they
 ```sh
 npx @defied/prism-cli init --framework react-native   # detected when package.json has react-native
 npm install @defied/prism-tokens @defied/prism-react-native @defied/prism-react @defied/prism-core
-npx prism add switch
+npx prism add switch button
 ```
 
 Wrap your app root in `<PrismProvider theme="light">` from `@defied/prism-react-native`. It brings the tokens; there is no stylesheet and no `--style`. Each component carries its compiled recipe, which the runtime resolves per theme, size and state.
 
-`add` installs a component only when its recipe is fully portable and it has a React Native template; Switch is the first. Every component the command would write, dependencies included, is checked before anything is written. For a component whose recipe isn't portable, the refusal lists the declarations that have no native equivalent yet. `prism theme` is web only.
+`add` installs a component only when its recipe is fully portable and it has a React Native template: Switch and Button so far. Every component the command would write, dependencies included, is checked before anything is written. For a component whose recipe isn't portable, the refusal lists the declarations that have no native equivalent yet. `prism theme` is web only.
 
 ## Commands
 

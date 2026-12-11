@@ -98,10 +98,25 @@ describe("PrismProvider", () => {
     expect(effects.map((e) => `${e.slot}:${e.property}`)).toEqual(["thumb:boxShadow"]);
   });
 
-  it("reports keyframe animations and text transitions it can't run, with a warning by default", () => {
+  it("runs keyframe animations without a report; reports text transitions it can't run", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     render(
       <PrismProvider theme="light">
+        <RecipeScope recipe={probeNative} variants={{}} root={new Set()}>
+          <Slot name="item" />
+          <Slot name="spinner" />
+        </RecipeScope>
+      </PrismProvider>,
+    );
+    expect(warn.mock.calls.map((c) => String(c[0]))).toEqual([
+      "[prism] web: dropped textTransition on probe item (not rendered faithfully on this platform).",
+    ]);
+  });
+
+  it("reports keyframe animations a platform override drops, with a warning by default", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    render(
+      <PrismProvider theme="light" capabilities={{ animation: "drop" }}>
         <RecipeScope recipe={probeNative} variants={{}} root={new Set()}>
           <Slot name="item" />
           <Slot name="spinner" />

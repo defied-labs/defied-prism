@@ -52,6 +52,15 @@ describe("resolve cache (V8)", () => {
     expect(cache.stats.hits).toBe(0);
   });
 
+  it("keeps false (no value) and the string \"false\" apart", () => {
+    const cache = createResolveCache();
+    const inherited = text();
+    cache.resolve(request({ inherited, variants: { size: false } }));
+    // "false" names a size the recipe doesn't have: it must resolve, and throw, not hit false's entry
+    expect(() => cache.resolve(request({ inherited, variants: { size: "false" } }))).toThrow(/size/);
+    expect(cache.stats).toMatchObject({ hits: 0, misses: 2 });
+  });
+
   it("keys on the inherited text, so a child under a differently coloured parent re-resolves", () => {
     const cache = createResolveCache();
     const a = cache.resolve(request({ slot: "track", inherited: text() }));

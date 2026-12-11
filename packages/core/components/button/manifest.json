@@ -2,7 +2,7 @@
   "metadata": {
     "name": "button",
     "displayName": "Button",
-    "description": "A versatile button component with state-driven interactions, and asChild to style a link as a button.",
+    "description": "A versatile button component with state-driven interactions, and, on the web, asChild to style a link as a button.",
     "since": "0.1.0",
     "manifestVersion": "1.0",
     "type": "primitive",
@@ -158,6 +158,44 @@
           "package": "@defied/prism-vue",
           "version": "^0.1.0"
         }
+      },
+      {
+        "framework": "react-native",
+        "minVersion": "0.85.0",
+        "files": [
+          {
+            "source": "templates/react-native/Button.tsx",
+            "destination": "Button.tsx",
+            "type": "component",
+            "editable": true
+          }
+        ],
+        "runtimeVersion": {
+          "package": "@defied/prism-react-native",
+          "version": "^0.1.0"
+        },
+        "dependencies": [
+          {
+            "package": "react",
+            "version": ">=18.0.0",
+            "type": "peerDependency"
+          },
+          {
+            "package": "react-native",
+            "version": ">=0.85.0",
+            "type": "peerDependency"
+          },
+          {
+            "package": "@defied/prism-react-native",
+            "version": "^0.1.0",
+            "type": "dependency"
+          },
+          {
+            "package": "@defied/prism-react",
+            "version": "^0.4.0",
+            "type": "dependency"
+          }
+        ]
       }
     ],
     "styling": [
@@ -377,79 +415,17 @@
   "migrations": [],
   "registryPath": "components/button",
   "portability": {
-    "native": "blocked",
-    "undecided": [
-      {
-        "slot": "root",
-        "origin": "base",
-        "path": "",
-        "property": "whiteSpace",
-        "reason": "web-only property"
-      },
-      {
-        "slot": "root",
-        "origin": "base",
-        "path": "",
-        "property": "userSelect",
-        "reason": "web-only property"
-      },
-      {
-        "slot": "root",
-        "origin": "base",
-        "path": "",
-        "property": "cursor",
-        "reason": "web-only property"
-      },
-      {
-        "slot": "root",
-        "origin": "base",
-        "path": "",
-        "property": "transition",
-        "reason": "needs a structured value"
-      },
-      {
-        "slot": "root",
-        "origin": "base",
-        "path": "_focusVisible",
-        "property": "outline",
-        "reason": "needs a structured value"
-      },
-      {
-        "slot": "root",
-        "origin": "base",
-        "path": "_disabled",
-        "property": "cursor",
-        "reason": "web-only property"
-      },
-      {
-        "slot": "root",
-        "origin": "base",
-        "path": "_loading",
-        "property": "cursor",
-        "reason": "web-only property"
-      },
-      {
-        "slot": "root",
-        "origin": "base",
-        "path": "part:spinner",
-        "property": "borderColor",
-        "reason": "multi-value shorthand"
-      },
-      {
-        "slot": "root",
-        "origin": "base",
-        "path": "part:spinner",
-        "property": "animation",
-        "reason": "needs a structured value"
-      },
-      {
-        "slot": "root",
-        "origin": "variant.link",
-        "path": "",
-        "property": "textUnderlineOffset",
-        "reason": "web-only property"
-      }
-    ],
-    "webOnly": {}
+    "native": "ready",
+    "undecided": [],
+    "webOnly": {
+      "root": [
+        "whiteSpace",
+        "userSelect",
+        "cursor",
+        "_disabled > cursor",
+        "_loading > cursor",
+        "variant.link: textUnderlineOffset"
+      ]
+    }
   }
 }
