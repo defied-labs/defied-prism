@@ -1,5 +1,12 @@
 # @defied/prism-style-engine
 
+## 0.4.1
+
+### Patch Changes
+
+- Updated dependencies [a52b893]
+  - @defied/prism-tokens@0.4.0
+
 ## 0.4.0
 
 ### Minor Changes
