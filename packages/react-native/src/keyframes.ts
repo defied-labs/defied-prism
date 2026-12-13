@@ -6,24 +6,42 @@
  * One Animated.Value per animation is the progress through one iteration,
  * driven linearly; each animated value interpolates across the frame offsets
  * with the animation's timing function applied per segment, which is how
- * CSS applies animation-timing-function between keyframes. Progress -1 means
- * "not applying": the element shows its own value.
+ * CSS applies animation-timing-function between keyframes. The timing
+ * function is baked into sampled points (the native driver ignores
+ * interpolate's easing), so both drivers paint the same curve. Progress -1
+ * means "not applying": the element shows its own value.
  *
  * Each animation has its own timeline from the moment it applies, as in CSS:
  * its phase and progress are functions of elapsed time, so a run Animated
  * stopped (its props detached) resumes where the timeline is. Only animations
  * in effect write to the style; the last one wins per property.
  *
- * Runs on the JS thread (useNativeDriver: false), as transitions do: the
- * native driver can't animate every property a recipe may.
+ * Runs on the native driver where the caller allows it (Android and iOS, on
+ * a slot nothing JS-driven shares a style with; see keyframe-loop.ts):
+ * keyframes animate only opacity and transform, which it can, and every
+ * endless run is one native loop, so a spinner keeps turning while JS is
+ * busy. Elsewhere (Windows, macOS, web) it runs on the JS thread.
  */
 import { useEffect, useReducer, useRef } from "react";
 import { Animated, Easing } from "react-native";
 import type { ResolvedAnimation } from "@defied/prism-core/styles";
 
+import {
+  bakeEasing,
+  INACTIVE,
+  type KeyframeTrack,
+  loopsNatively,
+  loopTimeAt,
+  loopTrack,
+  now,
+  periodOf,
+  periodsPerLoop,
+  reversed,
+  waitUntil,
+} from "./keyframe-loop";
 import type { Animatable } from "./motion-plan";
 
-const INACTIVE = -1;
+export type { KeyframeTrack } from "./keyframe-loop";
 
 /** What CSS interpolates a missing transform function as */
 const IDENTITY: Readonly<Record<string, Animatable>> = {
@@ -35,14 +53,6 @@ const IDENTITY: Readonly<Record<string, Animatable>> = {
   rotate: "0deg",
 };
 const ANGLE = /^-?\d*\.?\d+deg$/;
-
-export interface KeyframeTrack {
-  /** "opacity", or "transform.<index>.<function>" for one transform op */
-  key: string;
-  /** Frame offsets, led by INACTIVE (the element's own value) */
-  inputRange: number[];
-  outputRange: Animatable[];
-}
 
 /** The tracks Animated can play, and what it can't, with the reason */
 export interface KeyframePlan {
@@ -130,14 +140,6 @@ interface Segment {
 
 type Timing = Pick<ResolvedAnimation, "iterations" | "direction" | "duration" | "delay" | "fill">;
 
-/** Whether iteration i plays backward */
-function reversed(direction: ResolvedAnimation["direction"], i: number): boolean {
-  if (direction === "reverse") return true;
-  if (direction === "alternate") return i % 2 === 1;
-  if (direction === "alternate-reverse") return i % 2 === 0;
-  return false;
-}
-
 const count = (a: Pick<Timing, "iterations">) => (a.iterations === "infinite" ? Number.POSITIVE_INFINITY : a.iterations);
 
 /** Iteration i's progress segment (pure); the last one is partial for a fractional count */
@@ -177,19 +179,17 @@ export function progressAt(animation: Timing, elapsed: number): number {
   return s.from + Math.sign(s.to - s.from) * (into - i);
 }
 
-function timing(value: Animated.Value, toValue: number, duration: number): Animated.CompositeAnimation {
+function timing(value: Animated.Value, toValue: number, duration: number, native: boolean): Animated.CompositeAnimation {
   // isInteraction false: an endless run must not hold InteractionManager (FlatList waits on it)
-  return Animated.timing(value, { toValue, duration, easing: Easing.linear, useNativeDriver: false, isInteraction: false });
+  return Animated.timing(value, { toValue, duration, easing: Easing.linear, useNativeDriver: native, isInteraction: false });
 }
 
 /** Whole iterations [from, to): a jump to each one's start, then its run */
-function iterations(value: Animated.Value, a: Timing, from: number, to: number): Animated.CompositeAnimation[] {
-  const out: Animated.CompositeAnimation[] = [];
-  for (let i = from; i < to; i++) {
-    const s = segmentAt(a, i);
-    out.push(timing(value, s.from, 0), timing(value, s.to, a.duration * s.length));
-  }
-  return out;
+function iterations(value: Animated.Value, a: Timing, from: number, to: number, native: boolean): Animated.CompositeAnimation[] {
+  return Array.from({ length: Math.max(0, to - from) }, (_, k) => {
+    const s = segmentAt(a, from + k);
+    return [timing(value, s.from, 0, native), timing(value, s.to, a.duration * s.length, native)];
+  }).flat();
 }
 
 /**
@@ -197,32 +197,56 @@ function iterations(value: Animated.Value, a: Timing, from: number, to: number):
  * as a loop of one period (two when alternating), so a large count costs
  * nothing up front.
  */
-function playFrom(value: Animated.Value, a: Timing, into: number): Animated.CompositeAnimation {
+function playFrom(value: Animated.Value, a: Timing, into: number, native: boolean): Animated.CompositeAnimation {
   const i = Math.floor(into / a.duration);
   const s = segmentAt(a, i);
   const rest = (s.length - (into / a.duration - i)) * a.duration;
-  const period = a.direction.startsWith("alternate") ? 2 : 1;
+  const period = periodOf(a.direction);
   const next = i + 1;
   const aligned = Math.ceil(next / period) * period;
+  const play = (from: number, to: number) => iterations(value, a, from, to, native);
+  // Not reset between iterations: each period starts with its own jump, and a
+  // reset would jump to the value's starting value first
   const loop = (times: number) =>
-    Animated.loop(Animated.sequence(iterations(value, a, aligned, aligned + period)), { iterations: times });
-  const steps = [timing(value, s.to, rest)];
-  if (a.iterations === "infinite") {
-    steps.push(...iterations(value, a, next, aligned), loop(-1));
-    return Animated.sequence(steps);
-  }
+    Animated.loop(Animated.sequence(play(aligned, aligned + period)), { iterations: times, resetBeforeIteration: false });
+  const first = timing(value, s.to, rest, native);
+  if (a.iterations === "infinite") return Animated.sequence([first, ...play(next, aligned), loop(-1)]);
   const end = Math.ceil(count(a));
   const periods = Math.max(0, Math.floor((Math.floor(count(a)) - aligned) / period));
-  if (periods === 0) {
-    steps.push(...iterations(value, a, next, end));
-  } else {
-    steps.push(...iterations(value, a, next, aligned), loop(periods), ...iterations(value, a, aligned + periods * period, end));
-  }
-  return Animated.sequence(steps);
+  if (periods === 0) return Animated.sequence([first, ...play(next, end)]);
+  return Animated.sequence([first, ...play(next, aligned), loop(periods), ...play(aligned + periods * period, end)]);
 }
 
-/** Plays one timeline from `elapsed`; `onPhase` fires when it enters its next phase. Returns its stop. */
-function run(value: Animated.Value, a: Timing, elapsed: number, onPhase: () => void): () => void {
+/**
+ * An endless run on the native driver: one native loop of `value` 0 -> n
+ * periods, the timeline's offset in `phase` (the time shown is
+ * (value + phase) mod period). A native loop restarts each iteration from
+ * where it started, 0, with no JS between iterations; only a delay's end
+ * goes through a JS timer. Detached (nothing it animates is shown), it runs
+ * nothing but that timer. Returns its stop.
+ */
+function runLoop(value: Animated.Value, phase: Animated.Value, a: Timing, start: number, attached: boolean, onPhase: () => void): () => void {
+  const span = periodsPerLoop(a) * periodOf(a.direction);
+  value.setValue(0);
+  phase.setValue(loopTimeAt(a, now() - start));
+  const loop = attached ? Animated.loop(timing(value, span, a.duration * span, true), { iterations: -1 }) : null;
+  if (phaseAt(a, now() - start) === "active") {
+    loop?.start();
+    return () => loop?.stop();
+  }
+  const cancel = waitUntil(start + a.delay, () => {
+    onPhase();
+    loop?.start();
+  });
+  return () => {
+    cancel();
+    loop?.stop();
+  };
+}
+
+/** Plays one timeline from where it is; `onPhase` fires when it enters its next phase. Returns its stop. */
+function run(value: Animated.Value, a: Timing, start: number, native: boolean, onPhase: () => void): () => void {
+  const elapsed = now() - start;
   value.setValue(progressAt(a, elapsed));
   const phase = phaseAt(a, elapsed);
   if (phase === "after") return () => {};
@@ -233,7 +257,7 @@ function run(value: Animated.Value, a: Timing, elapsed: number, onPhase: () => v
       onPhase();
       return;
     }
-    const animation = playFrom(value, a, into);
+    const animation = playFrom(value, a, into, native);
     animation.start(({ finished }) => {
       if (!finished) return;
       value.setValue(endProgress(a));
@@ -245,11 +269,10 @@ function run(value: Animated.Value, a: Timing, elapsed: number, onPhase: () => v
     play(elapsed - a.delay);
   } else {
     // A plain timer, not Animated.delay: Animated doesn't stop a delay's own value on unmount
-    const timer = setTimeout(() => {
+    stop = waitUntil(start + a.delay, () => {
       onPhase();
       play(0);
-    }, a.delay - elapsed);
-    stop = () => clearTimeout(timer);
+    });
   }
   return () => stop();
 }
@@ -281,10 +304,14 @@ export interface KeyframeResult {
 
 interface Timelines {
   key: string;
+  native: boolean;
   animations: readonly ResolvedAnimation[];
-  /** When they applied (Date.now) */
+  /** When they applied (now()) */
   start: number;
+  /** Progress per animation; for a native loop, time driven 0 -> period */
   values: Animated.Value[];
+  /** A native loop's offset in its period (unused otherwise) */
+  phases: Animated.Value[];
 }
 
 /**
@@ -293,25 +320,36 @@ interface Timelines {
  * @param enabled false when no driver should run (PrismProvider animate=false,
  *   or the platform's animation capability is "drop"); reduced motion arrives
  *   from the resolver as zero token durations.
+ * @param native run on the native driver; only when nothing JS-driven shares
+ *   the element's style (a value made native takes its style node with it)
  */
 export function useKeyframes(
   style: Style,
   base: Style,
   animations: readonly ResolvedAnimation[],
   enabled: boolean,
+  native = false,
 ): KeyframeResult {
   const active = enabled ? animations : [];
-  // New timelines only when what is animated changes, not on every resolve
-  const key = JSON.stringify(active);
+  // New timelines only when what is animated changes, not on every resolve;
+  // a value once native stays native, so the driver is part of the key
+  const key = JSON.stringify([native, active]);
   const timelines = useRef<Timelines | null>(null);
   if (timelines.current?.key !== key) {
-    timelines.current = { key, animations: active, start: Date.now(), values: active.map((a) => new Animated.Value(progressAt(a, 0))) };
+    timelines.current = {
+      key,
+      native,
+      animations: active,
+      start: now(),
+      values: active.map((a) => new Animated.Value(loopsNatively(a, native) ? 0 : progressAt(a, 0))),
+      phases: active.map(() => new Animated.Value(0)),
+    };
   }
   const t = timelines.current;
   // Re-render when a timeline changes phase: what's in effect may change
   const [, onPhase] = useReducer((n: number) => n + 1, 0);
 
-  const elapsed = Date.now() - t.start;
+  const elapsed = now() - t.start;
   const plans = active.map((a) => planKeyframes(a, base));
   // Per property, the last animation in effect wins; the rest leave the style alone
   const winner = new Map<string, number>();
@@ -321,12 +359,14 @@ export function useKeyframes(
   });
   const animated = new Map<string, unknown>();
   const attached = active.map((a, i) => {
-    const easing = Easing.bezier(...a.easing);
+    const looped = loopsNatively(a, t.native);
     const value = t.values[i] as Animated.Value;
+    const driver = looped ? Animated.modulo(Animated.add(value, t.phases[i] as Animated.Value), periodOf(a.direction)) : value;
     const mine = (plans[i]?.tracks ?? []).filter((track) => winner.get(propertyOf(track.key)) === i);
     for (const track of mine) {
-      const outputRange = track.outputRange as number[] | string[];
-      animated.set(track.key, value.interpolate({ inputRange: track.inputRange, outputRange, easing, extrapolate: "clamp" }));
+      const baked = bakeEasing(track, a.easing);
+      const { inputRange, outputRange } = looped ? loopTrack(baked, a.direction) : baked;
+      animated.set(track.key, driver.interpolate({ inputRange, outputRange: outputRange as number[] | string[], extrapolate: "clamp" }));
     }
     return mine.map((track) => track.key);
   });
@@ -334,12 +374,18 @@ export function useKeyframes(
   // Animated stops a value whose last interpolation detaches: whenever what's
   // attached changes, the runs restart from where their timelines are
   const signature = JSON.stringify(attached);
-  const runs = useRef<{ timelines: Timelines; signature: string } | null>(null);
-  if (runs.current?.timelines !== t || runs.current.signature !== signature) runs.current = { timelines: t, signature };
+  const runs = useRef<{ timelines: Timelines; signature: string; attached: string[][] } | null>(null);
+  if (runs.current?.timelines !== t || runs.current.signature !== signature) runs.current = { timelines: t, signature, attached };
   const current = runs.current;
   useEffect(() => {
-    const { animations: list, start, values } = current.timelines;
-    const stops = list.map((a, i) => run(values[i] as Animated.Value, a, Date.now() - start, onPhase));
+    const { animations: list, start, values, phases, native: onNative } = current.timelines;
+    const stops = list.map((a, i) => {
+      const value = values[i] as Animated.Value;
+      if (loopsNatively(a, onNative)) {
+        return runLoop(value, phases[i] as Animated.Value, a, start, (current.attached[i]?.length ?? 0) > 0, onPhase);
+      }
+      return run(value, a, start, onNative, onPhase);
+    });
     return () => {
       for (const stop of stops) stop();
     };

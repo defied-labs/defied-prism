@@ -1,7 +1,9 @@
 import { defineRecipe, token as t } from "@defied/prism-style-engine";
 
+// Portable (ADR-0001 format 2): the not-allowed cursor lives in `web`.
 export default defineRecipe({
   name: "label",
+  format: 2,
   base: {
     display: "inline-flex",
     alignItems: "baseline",
@@ -18,7 +20,7 @@ export default defineRecipe({
       md: { fontSize: t("text.sm") },
     },
     dimmed: {
-      true: { opacity: t("opacity.disabled"), cursor: "not-allowed" },
+      true: { opacity: t("opacity.disabled"), web: { cursor: "not-allowed" } },
     },
   },
   defaultVariants: { size: "md" },

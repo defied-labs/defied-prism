@@ -11,6 +11,7 @@
     "backgroundColor": "transparent",
     "color": "{color.fg}",
     "fontFamily": "{font.sans}",
+    "fontWeight": "{weight.regular}",
     "lineHeight": "{leading.tight}",
     "web": {
       "cursor": "pointer"

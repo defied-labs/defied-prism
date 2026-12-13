@@ -12,13 +12,16 @@ const size = (
   letterSpacing,
 });
 
+// Portable (ADR-0001 format 2): balanced wrapping lives in `web`; native
+// text wraps greedily.
 export default defineRecipe({
   name: "heading",
+  format: 2,
   base: {
     margin: "0",
     fontFamily: t("font.sans"),
     color: t("color.fg"),
-    textWrap: "balance",
+    web: { textWrap: "balance" },
   },
   variants: {
     size: {

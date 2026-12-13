@@ -162,7 +162,8 @@ describe("prism add (react-native)", () => {
   });
 
   it("refuses a portable component without an RN template", async () => {
-    expect(readRegistryComponent("box").manifest.portability?.native).toBe("unverified");
+    // Verified ready by its parity test, but no template renders it natively yet
+    expect(readRegistryComponent("box").manifest.portability?.native).toBe("ready");
     await expect(addCommand(["box"], { checkRuntime: false })).rejects.toThrow(
       '"box" is portable but has no React Native template yet',
     );

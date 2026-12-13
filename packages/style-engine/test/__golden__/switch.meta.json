@@ -16,7 +16,8 @@
     "shadow.sm",
     "space.2",
     "text.md",
-    "text.sm"
+    "text.sm",
+    "weight.regular"
   ],
   "classNames": {
     "root": "prism-switch",

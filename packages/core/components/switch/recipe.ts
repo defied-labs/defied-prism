@@ -16,6 +16,9 @@ export default defineRecipe({
     backgroundColor: "transparent",
     color: t("color.fg"),
     fontFamily: t("font.sans"),
+    // Vanilla CSS gives a form control the UA's weight; Tailwind (preflight) and
+    // native inherit the parent's. Set, all three agree
+    fontWeight: t("weight.regular"),
     lineHeight: t("leading.tight"),
     web: { cursor: "pointer" },
     _checked: { "slot:track": { backgroundColor: t("color.primary") } },

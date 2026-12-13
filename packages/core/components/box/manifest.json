@@ -167,7 +167,7 @@
   "migrations": [],
   "registryPath": "components/box",
   "portability": {
-    "native": "unverified",
+    "native": "ready",
     "undecided": [],
     "webOnly": {}
   }

@@ -1,5 +1,6 @@
 {
   "name": "icon-button",
+  "format": 2,
   "base": {
     "position": "relative",
     "display": "inline-flex",
@@ -11,19 +12,46 @@
     "borderWidth": "1px",
     "borderStyle": "solid",
     "lineHeight": "1",
-    "userSelect": "none",
-    "cursor": "pointer",
-    "transition": "background-color {duration.fast} {easing.standard}, border-color {duration.fast} {easing.standard}, color {duration.fast} {easing.standard}, box-shadow {duration.fast} {easing.standard}",
+    "fontWeight": "{weight.regular}",
+    "web": {
+      "userSelect": "none",
+      "cursor": "pointer"
+    },
+    "transition": [
+      {
+        "property": "backgroundColor",
+        "duration": "{duration.fast}",
+        "easing": "{easing.standard}"
+      },
+      {
+        "property": "borderColor",
+        "duration": "{duration.fast}",
+        "easing": "{easing.standard}"
+      },
+      {
+        "property": "color",
+        "duration": "{duration.fast}",
+        "easing": "{easing.standard}"
+      }
+    ],
     "_focusVisible": {
-      "outline": "{focus.ring-width} solid {color.ring}",
+      "outline": {
+        "width": "{focus.ring-width}",
+        "style": "solid",
+        "color": "{color.ring}"
+      },
       "outlineOffset": "{focus.ring-offset}"
     },
     "_disabled": {
       "opacity": "{opacity.disabled}",
-      "cursor": "not-allowed"
+      "web": {
+        "cursor": "not-allowed"
+      }
     },
     "_loading": {
-      "cursor": "wait"
+      "web": {
+        "cursor": "wait"
+      }
     },
     "part:icon": {
       "display": "inline-flex",
@@ -39,8 +67,18 @@
       "borderRadius": "{radius.full}",
       "borderWidth": "2px",
       "borderStyle": "solid",
-      "borderColor": "currentColor transparent currentColor currentColor",
-      "animation": "prism-spin 0.7s linear infinite"
+      "borderTopColor": "currentColor",
+      "borderRightColor": "transparent",
+      "borderBottomColor": "currentColor",
+      "borderLeftColor": "currentColor",
+      "animation": [
+        {
+          "keyframes": "spin",
+          "duration": "700ms",
+          "easing": "linear",
+          "iterations": "infinite"
+        }
+      ]
     }
   },
   "variants": {
@@ -91,7 +129,9 @@
       },
       "ghost": {
         "background": "transparent",
-        "color": "inherit",
+        "web": {
+          "color": "inherit"
+        },
         "borderColor": "transparent",
         "_hover": {
           "background": "{color.ghost-hover}"

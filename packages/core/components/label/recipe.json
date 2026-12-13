@@ -1,5 +1,6 @@
 {
   "name": "label",
+  "format": 2,
   "base": {
     "display": "inline-flex",
     "alignItems": "baseline",
@@ -24,7 +25,9 @@
     "dimmed": {
       "true": {
         "opacity": "{opacity.disabled}",
-        "cursor": "not-allowed"
+        "web": {
+          "cursor": "not-allowed"
+        }
       }
     }
   },

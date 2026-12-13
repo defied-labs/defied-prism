@@ -6,8 +6,12 @@ const size = (box: "sm" | "md" | "lg" | "xl" | "xs", text: "xs" | "sm" | "md" | 
   fontSize: t(`text.${text}`),
 });
 
+// Portable (ADR-0001 format 2): vertical alignment, text selection and the
+// image's object-fit live in `web` (React Native's Image already covers its
+// box: resizeMode defaults to "cover"); the fade-in is a structured animation.
 export default defineRecipe({
   name: "avatar",
+  format: 2,
   base: {
     position: "relative",
     display: "inline-flex",
@@ -15,23 +19,22 @@ export default defineRecipe({
     justifyContent: "center",
     flexShrink: "0",
     overflow: "hidden",
-    verticalAlign: "middle",
     background: t("color.muted"),
     color: t("color.muted-fg"),
     fontFamily: t("font.sans"),
     fontWeight: t("weight.medium"),
     lineHeight: "1",
-    userSelect: "none",
+    web: { verticalAlign: "middle", userSelect: "none" },
   },
   slots: {
     // No display here: the image uses the `hidden` attribute until loaded.
     image: {
       width: "100%",
       height: "100%",
-      objectFit: "cover",
+      web: { objectFit: "cover" },
       // data-state="open" only when the image arrives after a visible load,
       // so cached images (and remounted lists) don't fade every time
-      _open: { animation: `prism-fade-in ${t("duration.normal")} ${t("easing.standard")}` },
+      _open: { animation: [{ keyframes: "fade-in", duration: t("duration.normal"), easing: t("easing.standard") }] },
     },
     fallback: {
       textTransform: "uppercase",

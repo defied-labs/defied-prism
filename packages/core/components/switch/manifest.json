@@ -262,6 +262,10 @@
     {
       "name": "text.sm",
       "required": true
+    },
+    {
+      "name": "weight.regular",
+      "required": true
     }
   ],
   "accessibility": {

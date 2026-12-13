@@ -134,6 +134,12 @@ export interface ResolvedStyle {
   box: Record<string, unknown>;
   /** The effective inheritable text for this element and its descendants. */
   text: InheritedText;
+  /**
+   * Text properties this element declares itself; the rest of `text` is
+   * inherited. A runtime animating inherited text needs the difference: an
+   * element that sets a property doesn't follow its parent's transition.
+   */
+  ownText: readonly string[];
   motion: { transitions: ResolvedTransition[]; animations: ResolvedAnimation[] };
   placeholderColor?: string;
 }

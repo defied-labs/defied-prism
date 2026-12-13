@@ -1,6 +1,6 @@
 {
   "root": {
-    "base": "relative inline-flex items-center justify-center shrink-0 overflow-hidden align-middle bg-prism-muted text-prism-muted-fg font-prism-sans font-prism-medium [line-height:1] select-none",
+    "base": "relative inline-flex items-center justify-center shrink-0 overflow-hidden bg-prism-muted text-prism-muted-fg font-prism-sans font-prism-medium [line-height:1] align-middle select-none",
     "variants": {
       "size": {
         "sm": "data-[size=sm]:w-(--prism-control-xs) data-[size=sm]:h-(--prism-control-xs) data-[size=sm]:text-prism-xs",
@@ -15,7 +15,7 @@
     }
   },
   "image": {
-    "base": "w-full h-full [object-fit:cover] data-[state=open]:[animation:prism-fade-in_var(--prism-duration-normal)_var(--prism-easing-standard)]",
+    "base": "w-full h-full data-[state=open]:[animation:prism-fade-in_var(--prism-duration-normal)_var(--prism-easing-standard)] [object-fit:cover]",
     "variants": {}
   },
   "fallback": {

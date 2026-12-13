@@ -131,7 +131,7 @@
   "migrations": [],
   "registryPath": "components/form",
   "portability": {
-    "native": "unverified",
+    "native": "ready",
     "undecided": [],
     "webOnly": {}
   }

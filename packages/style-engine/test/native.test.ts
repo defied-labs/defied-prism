@@ -72,8 +72,9 @@ describe("lowerRecipeNative: cascade order", () => {
   });
 
   it("keeps stylesheet order between equal specificities", () => {
-    const recipe = probe({ base: { _checked: { opacity: "0.5" }, _disabled: { opacity: "0.4" } } });
-    expect(rules(recipe).map((r) => r.when)).toEqual([{ root: ["checked"] }, { root: ["disabled"] }]);
+    // Written _disabled first: the other order is a tie Tailwind resolves the other way (state-ties.test.ts)
+    const recipe = probe({ base: { _disabled: { opacity: "0.4" }, _checked: { opacity: "0.5" } } });
+    expect(rules(recipe).map((r) => r.when)).toEqual([{ root: ["disabled"] }, { root: ["checked"] }]);
   });
 
   it("drops web declarations, but keeps the portable value a web block overrides", () => {

@@ -185,7 +185,7 @@
   "migrations": [],
   "registryPath": "components/inline",
   "portability": {
-    "native": "unverified",
+    "native": "ready",
     "undecided": [],
     "webOnly": {}
   }

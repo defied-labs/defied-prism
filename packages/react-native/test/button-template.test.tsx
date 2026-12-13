@@ -18,6 +18,7 @@ import ts from "typescript";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { regenerateComponent } from "../../cli/src/commands/add";
+import { variantData } from "@defied/prism-core";
 import { PrismProvider } from "../src";
 import { tokens } from "./fixtures";
 
@@ -132,6 +133,30 @@ describe("Button template", () => {
     // Leaving them undefined falls back to the machine, as the web's ?? does
     show({ dataSet: { state: undefined, other: "x" } });
     expect([root().getAttribute("data-state"), root().getAttribute("data-slot"), root().getAttribute("data-other")]).toEqual(["idle", "button", "x"]);
+  });
+
+  it.each([
+    [{}, { variant: "primary", size: "md", fullWidth: false }],
+    [{ variant: "ghost", size: "lg", fullWidth: true }, { variant: "ghost", size: "lg", fullWidth: true }],
+  ])("publishes the web's variant attributes: %o", (props, variants) => {
+    show(props);
+    const published = Object.fromEntries(
+      [...root().attributes].filter((a) => /^data-(?!state$|slot$)/.test(a.name)).map((a) => [a.name, a.value]),
+    );
+    // The web Button spreads variantData(variants) on its root: same names, same values, no false
+    expect(published).toEqual(variantData(variants));
+  });
+
+  it("lets the variant win over a template's dataSet, as the web spreads variantData last", () => {
+    show({ size: "sm", dataSet: { size: "custom" } });
+    expect(root().getAttribute("data-size")).toBe("sm");
+  });
+
+  it("marks the spinner and icon parts with data-part only, as the web's spans", () => {
+    show({ variant: "outline", size: "lg", loading: true, children: [<ButtonIcon key="i">+</ButtonIcon>, "Save"] });
+    const parts = [...root().querySelectorAll('[aria-hidden="true"]')];
+    const data = parts.map((part) => [...part.attributes].filter((a) => a.name.startsWith("data-")).map((a) => `${a.name}=${a.value}`));
+    expect(data).toEqual([["data-part=spinner"], ["data-part=icon"]]);
   });
 
   it.each([

@@ -5,7 +5,7 @@ import { buildTokensNative, type NativeTokens } from "@defied/prism-tokens";
 
 import { createResolveCache, type ResolveCache } from "./cache";
 import { capabilitiesFor, reportOnce, warnReducedEffect, type Capabilities, type ReducedEffectReporter } from "./capabilities";
-import { TextContext } from "./text";
+import { TextContext, TextMotionContext } from "./text";
 import { LayoutContext } from "./layout";
 
 export interface PrismEnv {
@@ -109,7 +109,10 @@ export function PrismProvider(props: PrismProviderProps) {
   return (
     <EnvContext.Provider value={env}>
       <LayoutContext.Provider value="block">
-        <TextContext.Provider value={rootText}>{props.children}</TextContext.Provider>
+        <TextContext.Provider value={rootText}>
+          {/* A nested provider starts fresh: its theme and animate setting, not an outer slot's text motion */}
+          <TextMotionContext.Provider value={null}>{props.children}</TextMotionContext.Provider>
+        </TextContext.Provider>
       </LayoutContext.Provider>
     </EnvContext.Provider>
   );

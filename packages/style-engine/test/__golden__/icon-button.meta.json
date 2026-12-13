@@ -34,7 +34,8 @@
     "text.lg",
     "text.md",
     "text.sm",
-    "text.xl"
+    "text.xl",
+    "weight.regular"
   ],
   "classNames": {
     "root": "prism-icon-button"

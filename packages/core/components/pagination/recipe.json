@@ -1,5 +1,6 @@
 {
   "name": "pagination",
+  "format": 2,
   "base": {
     "fontFamily": "{font.sans}",
     "color": "{color.fg}"
@@ -12,7 +13,9 @@
       "gap": "{space.1}",
       "margin": "0",
       "padding": "0",
-      "listStyle": "none"
+      "web": {
+        "listStyle": "none"
+      }
     },
     "item": {
       "display": "inline-flex"
@@ -29,33 +32,52 @@
       "borderRadius": "{radius.md}",
       "background": "transparent",
       "color": "{color.fg}",
-      "fontFamily": "inherit",
       "fontWeight": "{weight.medium}",
       "lineHeight": "{leading.tight}",
       "textDecorationLine": "none",
-      "whiteSpace": "nowrap",
-      "cursor": "pointer",
-      "transition": "background-color {duration.fast} {easing.standard}",
+      "web": {
+        "fontFamily": "inherit",
+        "whiteSpace": "nowrap",
+        "cursor": "pointer"
+      },
+      "transition": [
+        {
+          "property": "backgroundColor",
+          "duration": "{duration.fast}",
+          "easing": "{easing.standard}"
+        }
+      ],
       "_current": {
         "borderColor": "{color.border-strong}",
-        "background": "{color.bg-subtle}"
+        "background": "{color.bg-subtle}",
+        "_hoverAny": {
+          "background": "{color.ghost-hover}"
+        }
       },
       "_hoverAny": {
         "background": "{color.ghost-hover}"
       },
       "_focusVisible": {
-        "outline": "{focus.ring-width} solid {color.ring}",
+        "outline": {
+          "width": "{focus.ring-width}",
+          "style": "solid",
+          "color": "{color.ring}"
+        },
         "outlineOffset": "{focus.ring-offset}"
       },
       "_disabled": {
         "opacity": "{opacity.disabled}",
-        "cursor": "not-allowed",
-        "background": "transparent"
+        "background": "transparent",
+        "web": {
+          "cursor": "not-allowed"
+        }
       },
       "_ariaDisabled": {
         "opacity": "{opacity.disabled}",
-        "cursor": "not-allowed",
-        "background": "transparent"
+        "background": "transparent",
+        "web": {
+          "cursor": "not-allowed"
+        }
       }
     },
     "previous": {
@@ -70,33 +92,45 @@
       "borderRadius": "{radius.md}",
       "background": "transparent",
       "color": "{color.fg}",
-      "fontFamily": "inherit",
       "fontWeight": "{weight.medium}",
       "lineHeight": "{leading.tight}",
       "textDecorationLine": "none",
-      "whiteSpace": "nowrap",
-      "cursor": "pointer",
-      "transition": "background-color {duration.fast} {easing.standard}",
-      "_current": {
-        "borderColor": "{color.border-strong}",
-        "background": "{color.bg-subtle}"
+      "web": {
+        "fontFamily": "inherit",
+        "whiteSpace": "nowrap",
+        "cursor": "pointer"
       },
+      "transition": [
+        {
+          "property": "backgroundColor",
+          "duration": "{duration.fast}",
+          "easing": "{easing.standard}"
+        }
+      ],
       "_hoverAny": {
         "background": "{color.ghost-hover}"
       },
       "_focusVisible": {
-        "outline": "{focus.ring-width} solid {color.ring}",
+        "outline": {
+          "width": "{focus.ring-width}",
+          "style": "solid",
+          "color": "{color.ring}"
+        },
         "outlineOffset": "{focus.ring-offset}"
       },
       "_disabled": {
         "opacity": "{opacity.disabled}",
-        "cursor": "not-allowed",
-        "background": "transparent"
+        "background": "transparent",
+        "web": {
+          "cursor": "not-allowed"
+        }
       },
       "_ariaDisabled": {
         "opacity": "{opacity.disabled}",
-        "cursor": "not-allowed",
-        "background": "transparent"
+        "background": "transparent",
+        "web": {
+          "cursor": "not-allowed"
+        }
       }
     },
     "next": {
@@ -111,33 +145,45 @@
       "borderRadius": "{radius.md}",
       "background": "transparent",
       "color": "{color.fg}",
-      "fontFamily": "inherit",
       "fontWeight": "{weight.medium}",
       "lineHeight": "{leading.tight}",
       "textDecorationLine": "none",
-      "whiteSpace": "nowrap",
-      "cursor": "pointer",
-      "transition": "background-color {duration.fast} {easing.standard}",
-      "_current": {
-        "borderColor": "{color.border-strong}",
-        "background": "{color.bg-subtle}"
+      "web": {
+        "fontFamily": "inherit",
+        "whiteSpace": "nowrap",
+        "cursor": "pointer"
       },
+      "transition": [
+        {
+          "property": "backgroundColor",
+          "duration": "{duration.fast}",
+          "easing": "{easing.standard}"
+        }
+      ],
       "_hoverAny": {
         "background": "{color.ghost-hover}"
       },
       "_focusVisible": {
-        "outline": "{focus.ring-width} solid {color.ring}",
+        "outline": {
+          "width": "{focus.ring-width}",
+          "style": "solid",
+          "color": "{color.ring}"
+        },
         "outlineOffset": "{focus.ring-offset}"
       },
       "_disabled": {
         "opacity": "{opacity.disabled}",
-        "cursor": "not-allowed",
-        "background": "transparent"
+        "background": "transparent",
+        "web": {
+          "cursor": "not-allowed"
+        }
       },
       "_ariaDisabled": {
         "opacity": "{opacity.disabled}",
-        "cursor": "not-allowed",
-        "background": "transparent"
+        "background": "transparent",
+        "web": {
+          "cursor": "not-allowed"
+        }
       }
     },
     "ellipsis": {

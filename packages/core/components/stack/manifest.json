@@ -176,7 +176,7 @@
   "migrations": [],
   "registryPath": "components/stack",
   "portability": {
-    "native": "unverified",
+    "native": "ready",
     "undecided": [],
     "webOnly": {}
   }

@@ -4,6 +4,7 @@
   box-sizing: border-box;
   color: var(--prism-color-fg);
   font-family: var(--prism-font-sans);
+  font-weight: var(--prism-weight-regular);
   line-height: var(--prism-leading-normal);
   border-width: 1px;
   border-style: solid;

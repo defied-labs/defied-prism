@@ -1,7 +1,13 @@
 import { defineRecipe, token as t } from "@defied/prism-style-engine";
 
+const motion = (property: string) => ({ property, duration: t("duration.normal"), easing: t("easing.standard") });
+
+// Portable (ADR-0001 format 2): the native-radio reset and the pointer live in
+// `web`; the radio's transitions, its focus ring and the indicator's fade-in
+// are structured values.
 export default defineRecipe({
   name: "radio-group",
+  format: 2,
   base: {
     display: "flex",
     gap: t("space.3"),
@@ -22,7 +28,8 @@ export default defineRecipe({
       // Rendered only on the checked radio: the inner dot, fading in with the
       // radio's primary fill. No transform, so nothing can shift it off center;
       // sized as 50% of the ring so its offsets land on whole pixels (5px at
-      // md, 4px at sm)
+      // md, 4px at sm). The control has no size of its own: the radio inside
+      // lays it out, so the dot follows a radio resized through className
       "part:indicator": {
         position: "absolute",
         inset: "0",
@@ -32,11 +39,10 @@ export default defineRecipe({
         borderRadius: t("radius.full"),
         background: t("color.primary-fg"),
         pointerEvents: "none",
-        animation: `prism-fade-in ${t("duration.normal")} ${t("easing.standard")}`,
+        animation: [{ keyframes: "fade-in", duration: t("duration.normal"), easing: t("easing.standard") }],
       },
     },
     radio: {
-      appearance: "none",
       boxSizing: "border-box",
       display: "block",
       margin: "0",
@@ -45,16 +51,25 @@ export default defineRecipe({
       borderColor: t("color.border-strong"),
       borderRadius: t("radius.full"),
       background: t("color.bg"),
-      cursor: "pointer",
-      transition: [`border-color ${t("duration.normal")} ${t("easing.standard")}`, `background-color ${t("duration.normal")} ${t("easing.standard")}`].join(", "),
+      web: { appearance: "none", cursor: "pointer" },
+      transition: [motion("borderColor"), motion("backgroundColor")],
       _hover: { borderColor: t("color.fg") },
-      _checked: { borderColor: t("color.primary"), background: t("color.primary") },
+      _checked: {
+        borderColor: t("color.primary"),
+        background: t("color.primary"),
+        // Checked and invalid both set the border. Their selectors are equally
+        // specific: CSS lets the later _invalid win (the danger border), but
+        // Tailwind emits arbitrary variants such as _checked's after
+        // aria-invalid:, so the primary border would win there: say it
+        // explicitly
+        _invalid: { borderColor: t("color.danger-solid") },
+      },
       _focusVisible: {
-        outline: `${t("focus.ring-width")} solid ${t("color.ring")}`,
+        outline: { width: t("focus.ring-width"), style: "solid", color: t("color.ring") },
         outlineOffset: t("focus.ring-offset"),
       },
       _invalid: { borderColor: t("color.danger-solid") },
-      _disabled: { opacity: t("opacity.disabled"), cursor: "not-allowed" },
+      _disabled: { opacity: t("opacity.disabled"), web: { cursor: "not-allowed" } },
     },
   },
   variants: {

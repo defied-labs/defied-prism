@@ -5,10 +5,17 @@
  * default color instead, which on Windows follows the system theme.
  */
 import { Children, cloneElement, createContext, Fragment, isValidElement, useContext, type ReactElement, type ReactNode } from "react";
-import { Text, type TextProps, type TextStyle } from "react-native";
+import { Animated, type TextProps, type TextStyle } from "react-native";
 import type { InheritedText } from "@defied/prism-core/styles";
 
 export const TextContext = createContext<InheritedText | null>(null);
+
+/**
+ * Text values in flight (Animated nodes) from the nearest slot: its own
+ * text transitions, plus its parent's for properties it doesn't set, as CSS
+ * inheritance passes a transitioning value down frame by frame.
+ */
+export const TextMotionContext = createContext<Readonly<Record<string, unknown>> | null>(null);
 
 export function textStyle(t: InheritedText): TextStyle {
   return {
@@ -34,9 +41,11 @@ export function useInheritedText(): InheritedText {
 
 export type PrismTextProps = Omit<TextProps, "style">;
 
-/** Text styled like CSS-inherited text from the nearest Prism slot. */
+/** Text styled like CSS-inherited text from the nearest Prism slot, transitions included. */
 export function PrismText(props: PrismTextProps) {
-  return <Text {...props} style={textStyle(useInheritedText())} />;
+  const style = textStyle(useInheritedText());
+  const motion = useContext(TextMotionContext);
+  return <Animated.Text {...props} style={motion ? { ...style, ...motion } : style} />;
 }
 
 /**

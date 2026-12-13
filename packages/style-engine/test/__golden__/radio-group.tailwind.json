@@ -27,7 +27,7 @@
     }
   },
   "radio": {
-    "base": "appearance-none box-border block m-0 border border-solid border-prism-border-strong rounded-prism-full bg-prism-bg cursor-pointer [transition:border-color_var(--prism-duration-normal)_var(--prism-easing-standard),_background-color_var(--prism-duration-normal)_var(--prism-easing-standard)] enabled:not-aria-disabled:hover:border-prism-fg [&:is(:checked,[aria-checked=true])]:border-prism-primary [&:is(:checked,[aria-checked=true])]:bg-prism-primary focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:var(--prism-focus-ring-offset)] aria-invalid:border-prism-danger-solid disabled:opacity-(--prism-opacity-disabled) disabled:cursor-not-allowed",
+    "base": "box-border block m-0 border border-solid border-prism-border-strong rounded-prism-full bg-prism-bg [transition:border-color_var(--prism-duration-normal)_var(--prism-easing-standard),_background-color_var(--prism-duration-normal)_var(--prism-easing-standard)] enabled:not-aria-disabled:hover:border-prism-fg [&:is(:checked,[aria-checked=true])]:border-prism-primary [&:is(:checked,[aria-checked=true])]:bg-prism-primary [&:is(:checked,[aria-checked=true])]:aria-invalid:border-prism-danger-solid focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:var(--prism-focus-ring-offset)] aria-invalid:border-prism-danger-solid disabled:opacity-(--prism-opacity-disabled) disabled:cursor-not-allowed appearance-none cursor-pointer",
     "variants": {
       "size": {
         "sm": "data-[size=sm]:w-[1rem] data-[size=sm]:h-[1rem]",

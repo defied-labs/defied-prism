@@ -1,6 +1,6 @@
 {
   "root": {
-    "base": "prism-switch inline-flex items-center gap-prism-2 p-0 border-0 rounded-prism-full bg-transparent text-prism-fg font-prism-sans leading-prism-tight focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:var(--prism-focus-ring-offset)] disabled:opacity-(--prism-opacity-disabled) disabled:cursor-not-allowed cursor-pointer",
+    "base": "prism-switch inline-flex items-center gap-prism-2 p-0 border-0 rounded-prism-full bg-transparent text-prism-fg font-prism-sans font-prism-regular leading-prism-tight focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:var(--prism-focus-ring-offset)] disabled:opacity-(--prism-opacity-disabled) disabled:cursor-not-allowed cursor-pointer",
     "variants": {
       "size": {
         "sm": "data-[size=sm]:text-prism-sm",

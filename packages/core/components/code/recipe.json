@@ -1,10 +1,10 @@
 {
   "name": "code",
+  "format": 2,
   "base": {
     "fontFamily": "{font.mono}",
     "fontSize": "0.85em",
     "fontWeight": "{weight.medium}",
-    "lineHeight": "inherit",
     "color": "{color.fg}",
     "background": "{color.muted}",
     "borderWidth": "1px",
@@ -13,8 +13,11 @@
     "borderRadius": "{radius.md}",
     "paddingBlock": "0.1em",
     "paddingInline": "0.4em",
-    "whiteSpace": "break-spaces",
-    "overflowWrap": "anywhere",
-    "boxDecorationBreak": "clone"
+    "web": {
+      "lineHeight": "inherit",
+      "whiteSpace": "break-spaces",
+      "overflowWrap": "anywhere",
+      "boxDecorationBreak": "clone"
+    }
   }
 }

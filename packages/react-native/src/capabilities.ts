@@ -12,7 +12,7 @@ export interface Capabilities {
   boxShadow: Support;
   /** Keyframe animations, driven by keyframes.ts over Animated */
   animation: Support;
-  /** Transitions of text properties (color, fontSize, …): PrismText doesn't animate yet */
+  /** Transitions of text properties (color, fontSize, …), run by text-motion.ts into PrismText */
   textTransition: Support;
 }
 
@@ -21,7 +21,7 @@ const BY_PLATFORM: Record<string, Partial<Capabilities>> = {
   windows: { boxShadow: "drop" },
 };
 
-const DEFAULTS: Capabilities = { boxShadow: "supported", animation: "supported", textTransition: "drop" };
+const DEFAULTS: Capabilities = { boxShadow: "supported", animation: "supported", textTransition: "supported" };
 
 export function capabilitiesFor(platform: string, overrides: Partial<Capabilities> = {}): Capabilities {
   for (const [key, value] of Object.entries(overrides)) {

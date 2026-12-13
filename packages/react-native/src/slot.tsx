@@ -5,14 +5,16 @@
  */
 import { createContext, forwardRef, useContext, useEffect, useMemo, type ReactNode } from "react";
 import { Animated, Platform, Pressable, type GestureResponderEvent, type PressableProps, type View } from "react-native";
-import type { NativeRecipe } from "@defied/prism-core/styles";
+import { type NativeRecipe, TEXT_PROPERTIES } from "@defied/prism-core/styles";
 
 import { useEnv } from "./env";
+import { nativeKeyframesFor } from "./keyframe-loop";
 import { useKeyframes } from "./keyframes";
 import { LayoutContext } from "./layout";
 import { useTransitions } from "./motion";
 import { flowOf, toNativeStyle } from "./style";
-import { TextContext, useInheritedText, wrapStrings } from "./text";
+import { TextContext, TextMotionContext, useInheritedText, wrapStrings } from "./text";
+import { useTextMotion } from "./text-motion";
 
 export interface RecipeScopeValue {
   recipe: NativeRecipe;
@@ -31,8 +33,21 @@ export function RecipeScope({ children, ...value }: RecipeScopeValue & { childre
 }
 
 const ROOT = "root";
-/** Rendered by PrismText from resolved.text, outside the box driver */
-const TEXT_PROPERTIES = new Set(["color", "fontSize", "fontWeight", "lineHeight", "letterSpacing", "fontFamily"]);
+
+/**
+ * The web's data attributes as dataSet. Every slot element carries
+ * variantData (data-<variant> for every value but false or unset), as the web
+ * templates spread it on each; a part carries only data-part, as the web's
+ * parts do (the web styles a part through its slot's attributes).
+ */
+export function webDataSet(variants: RecipeScopeValue["variants"], part?: string): Record<string, string> {
+  if (part !== undefined) return { part };
+  return Object.fromEntries(
+    Object.entries(variants)
+      .filter(([, value]) => value !== false && value != null)
+      .map(([dimension, value]) => [dimension, String(value)]),
+  );
+}
 const focusVisibleStyled = new WeakMap<NativeRecipe, Set<string>>();
 
 /**
@@ -123,6 +138,7 @@ export const Slot = forwardRef<View, SlotProps>(function Slot(
   const env = useEnv();
   const inherited = useInheritedText();
   const parentFlow = useContext(LayoutContext);
+  const parentTextMotion = useContext(TextMotionContext);
 
   const resolved = env.cache.resolve({
     recipe: scope.recipe,
@@ -143,6 +159,7 @@ export const Slot = forwardRef<View, SlotProps>(function Slot(
   const animationsDropped = resolved.motion.animations.length > 0 && env.capabilities.animation === "drop";
   const textTransitionsDropped =
     env.capabilities.textTransition === "drop" && resolved.motion.transitions.some((t) => TEXT_PROPERTIES.has(t.property));
+  const textMotion = useTextMotion(resolved, parentTextMotion, env.animate && !textTransitionsDropped);
 
   const { report, platform } = env;
   const recipeName = scope.recipe.name;
@@ -154,19 +171,31 @@ export const Slot = forwardRef<View, SlotProps>(function Slot(
   }, [dropped, animationsDropped, textTransitionsDropped, report, platform, recipeName, name, part]);
 
   const transitioned = useTransitions(base, resolved.motion.transitions, env.animate);
-  const keyframes = useKeyframes(transitioned, base, resolved.motion.animations, env.animate && !animationsDropped);
+  // The native driver on Android and iOS for a slot whose recipe never
+  // transitions a box property; Windows and macOS stay on the JS driver
+  const nativeKeyframes = nativeKeyframesFor(Platform.OS, scope.recipe, name, part);
+  const keyframes = useKeyframes(transitioned, base, resolved.motion.animations, env.animate && !animationsDropped, nativeKeyframes);
   const style = keyframes.style;
-  // What the driver can't play is a reduced effect too, never silent
+  // What a driver can't play is a reduced effect too, never silent
   const unplayed = keyframes.dropped.join("; ");
+  const unplayedText = textTransitionsDropped ? "" : textMotion.unplayable.join(", ");
   useEffect(() => {
-    if (!unplayed) return;
-    report({ recipe: recipeName, slot: part ? `${name}.${part}` : name, property: "animation", platform, detail: unplayed });
-  }, [unplayed, report, platform, recipeName, name, part]);
+    const target = part ? `${name}.${part}` : name;
+    if (unplayed) report({ recipe: recipeName, slot: target, property: "animation", platform, detail: unplayed });
+    if (unplayedText) {
+      report({ recipe: recipeName, slot: target, property: "textTransition", platform, detail: `${unplayedText} can't animate on React Native` });
+    }
+  }, [unplayed, unplayedText, report, platform, recipeName, name, part]);
   const content = (
     <TextContext.Provider value={resolved.text}>
-      <LayoutContext.Provider value={flowOf(resolved.box.display)}>{wrapStrings(children)}</LayoutContext.Provider>
+      <TextMotionContext.Provider value={textMotion.motion}>
+        <LayoutContext.Provider value={flowOf(resolved.box.display)}>{wrapStrings(children)}</LayoutContext.Provider>
+      </TextMotionContext.Provider>
     </TextContext.Provider>
   );
+  // The web spreads data-<variant> after the rest, so the variant wins
+  // (react-native-web reads dataSet; React Native's types don't know it and RN drops it)
+  const web = { dataSet: { ...rest.dataSet, ...webDataSet(scope.variants, part) } } as object;
 
   if (pressable) {
     // RN Windows draws a system focus rect over the recipe's own ring (A1)
@@ -179,6 +208,7 @@ export const Slot = forwardRef<View, SlotProps>(function Slot(
         {...spaceActivation(rest)}
         {...platformFocus}
         focusable={focusable}
+        {...web}
         ref={ref as never}
         style={style}
       >
@@ -187,7 +217,7 @@ export const Slot = forwardRef<View, SlotProps>(function Slot(
     );
   }
   return (
-    <Animated.View {...(rest as object)} ref={ref as never} style={style}>
+    <Animated.View {...(rest as object)} {...web} ref={ref as never} style={style}>
       {content}
     </Animated.View>
   );

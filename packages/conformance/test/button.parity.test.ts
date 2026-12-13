@@ -1,4 +1,4 @@
-import { type InheritedText, type NativeRecipe, resolveRecipe } from "@defied/prism-core";
+import { type NativeRecipe, resolveRecipe } from "@defied/prism-core";
 import { lowerRecipeNative } from "@defied/prism-style-engine";
 import { buildTokensNative } from "@defied/prism-tokens";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -16,6 +16,7 @@ import {
   tailwind,
   vanilla,
 } from "./button-fixture";
+import { PAGE_TEXT } from "./component";
 import { closeBrowser, measure, openBrowser } from "./harness";
 import { comparedAs, declaredProperties, expectedCss, NOT_COMPARED, PARITY_PROPERTIES, sameValue, visible } from "./parity";
 
@@ -33,16 +34,6 @@ import { comparedAs, declaredProperties, expectedCss, NOT_COMPARED, PARITY_PROPE
 const native: NativeRecipe = lowerRecipeNative(recipe);
 const declared = declaredProperties(recipe);
 const tokens = buildTokensNative();
-
-/** What the page gives the root: the browser default, 16px and black. */
-const PAGE_TEXT: InheritedText = {
-  fontSize: 16,
-  lineHeight: 1.2,
-  color: "#000000ff",
-  fontFamily: null,
-  fontWeight: "400",
-  letterSpacing: 0,
-};
 
 /** The root states the RN Button derives from its props and interaction */
 function nativeStates(c: Combination): Set<string> {
@@ -80,7 +71,7 @@ async function compare(n: NativeRecipe, styling: Styling) {
   for (const c of combinations) {
     const computed = await measure(styling.css, snapshot(styling, c), selectors(c), PARITY_PROPERTIES);
     for (const [element, { style, inFlex }] of Object.entries(resolveAll(n, c))) {
-      const options = { inFlex, declared: declared.get(element) ?? new Set<string>(), containerWidth: CONTAINER_WIDTH };
+      const options = { inFlex, declared: declared.get(element) ?? new Set<string>(), container: { width: CONTAINER_WIDTH } };
       for (const [property, expected] of Object.entries(expectedCss(style, options))) {
         const raw = computed[element]![property];
         if (raw === undefined) throw new Error(`parity: ${property} isn't measured; add it to PARITY_PROPERTIES`);

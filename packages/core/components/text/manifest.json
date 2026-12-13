@@ -221,23 +221,13 @@
   "migrations": [],
   "registryPath": "components/text",
   "portability": {
-    "native": "blocked",
-    "undecided": [
-      {
-        "slot": "root",
-        "origin": "truncate.true",
-        "path": "",
-        "property": "textOverflow",
-        "reason": "web-only property"
-      },
-      {
-        "slot": "root",
-        "origin": "truncate.true",
-        "path": "",
-        "property": "whiteSpace",
-        "reason": "web-only property"
-      }
-    ],
-    "webOnly": {}
+    "native": "ready",
+    "undecided": [],
+    "webOnly": {
+      "root": [
+        "truncate.true: textOverflow",
+        "truncate.true: whiteSpace"
+      ]
+    }
   }
 }

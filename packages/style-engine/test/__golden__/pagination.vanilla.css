@@ -30,18 +30,22 @@
   border-radius: var(--prism-radius-md);
   background: transparent;
   color: var(--prism-color-fg);
-  font-family: inherit;
   font-weight: var(--prism-weight-medium);
   line-height: var(--prism-leading-tight);
   text-decoration-line: none;
+  transition: background-color var(--prism-duration-fast) var(--prism-easing-standard);
+  font-family: inherit;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color var(--prism-duration-fast) var(--prism-easing-standard);
 }
 
 .prism-pagination-link:is([aria-current]:not([aria-current="false"])) {
   border-color: var(--prism-color-border-strong);
   background: var(--prism-color-bg-subtle);
+}
+
+.prism-pagination-link:is([aria-current]:not([aria-current="false"])):hover:not([aria-disabled="true"]) {
+  background: var(--prism-color-ghost-hover);
 }
 
 .prism-pagination-link:hover:not([aria-disabled="true"]) {
@@ -55,14 +59,14 @@
 
 .prism-pagination-link:disabled {
   opacity: var(--prism-opacity-disabled);
-  cursor: not-allowed;
   background: transparent;
+  cursor: not-allowed;
 }
 
 .prism-pagination-link[aria-disabled="true"] {
   opacity: var(--prism-opacity-disabled);
-  cursor: not-allowed;
   background: transparent;
+  cursor: not-allowed;
 }
 
 .prism-pagination-previous {
@@ -77,18 +81,13 @@
   border-radius: var(--prism-radius-md);
   background: transparent;
   color: var(--prism-color-fg);
-  font-family: inherit;
   font-weight: var(--prism-weight-medium);
   line-height: var(--prism-leading-tight);
   text-decoration-line: none;
+  transition: background-color var(--prism-duration-fast) var(--prism-easing-standard);
+  font-family: inherit;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color var(--prism-duration-fast) var(--prism-easing-standard);
-}
-
-.prism-pagination-previous:is([aria-current]:not([aria-current="false"])) {
-  border-color: var(--prism-color-border-strong);
-  background: var(--prism-color-bg-subtle);
 }
 
 .prism-pagination-previous:hover:not([aria-disabled="true"]) {
@@ -102,14 +101,14 @@
 
 .prism-pagination-previous:disabled {
   opacity: var(--prism-opacity-disabled);
-  cursor: not-allowed;
   background: transparent;
+  cursor: not-allowed;
 }
 
 .prism-pagination-previous[aria-disabled="true"] {
   opacity: var(--prism-opacity-disabled);
-  cursor: not-allowed;
   background: transparent;
+  cursor: not-allowed;
 }
 
 .prism-pagination-next {
@@ -124,18 +123,13 @@
   border-radius: var(--prism-radius-md);
   background: transparent;
   color: var(--prism-color-fg);
-  font-family: inherit;
   font-weight: var(--prism-weight-medium);
   line-height: var(--prism-leading-tight);
   text-decoration-line: none;
+  transition: background-color var(--prism-duration-fast) var(--prism-easing-standard);
+  font-family: inherit;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color var(--prism-duration-fast) var(--prism-easing-standard);
-}
-
-.prism-pagination-next:is([aria-current]:not([aria-current="false"])) {
-  border-color: var(--prism-color-border-strong);
-  background: var(--prism-color-bg-subtle);
 }
 
 .prism-pagination-next:hover:not([aria-disabled="true"]) {
@@ -149,14 +143,14 @@
 
 .prism-pagination-next:disabled {
   opacity: var(--prism-opacity-disabled);
-  cursor: not-allowed;
   background: transparent;
+  cursor: not-allowed;
 }
 
 .prism-pagination-next[aria-disabled="true"] {
   opacity: var(--prism-opacity-disabled);
-  cursor: not-allowed;
   background: transparent;
+  cursor: not-allowed;
 }
 
 .prism-pagination-ellipsis {

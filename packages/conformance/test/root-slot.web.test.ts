@@ -5,6 +5,7 @@ import { compileRecipeCss, compileRecipeTailwind, lowerRecipeNative, type Recipe
 import { buildTailwindCss, buildTokensNative } from "@defied/prism-tokens";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { PAGE_TEXT } from "./component";
 import { closeBrowser, measure, openBrowser } from "./harness";
 
 /**
@@ -62,7 +63,7 @@ describe("nested instances", () => {
         root: new Set(open ? ["open"] : []),
         tokens,
         theme: "light",
-        inherited: { fontSize: 16, lineHeight: 1.2, color: "#000000ff", fontFamily: null, fontWeight: "400", letterSpacing: 0 },
+        inherited: PAGE_TEXT,
         reducedMotion: false,
       });
       return String(resolved.box.opacity);
@@ -130,7 +131,7 @@ describe("a root -> slot rule tying a slot's own rule", () => {
         self: new Set(["open"]),
         tokens,
         theme: "light",
-        inherited: { fontSize: 16, lineHeight: 1.2, color: "#000000ff", fontFamily: null, fontWeight: "400", letterSpacing: 0 },
+        inherited: PAGE_TEXT,
         reducedMotion: false,
       }).box.opacity,
     );

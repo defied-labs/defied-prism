@@ -1,5 +1,6 @@
 import { act, cleanup, fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { AccessibilityInfo } from "react-native";
+import { lowerRecipeNative, type Recipe } from "@defied/prism-style-engine";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { PrismProvider, RecipeScope, Slot, useInteraction, type ReducedEffect } from "../src";
@@ -98,13 +99,25 @@ describe("PrismProvider", () => {
     expect(effects.map((e) => `${e.slot}:${e.property}`)).toEqual(["thumb:boxShadow"]);
   });
 
-  it("runs keyframe animations without a report; reports text transitions it can't run", () => {
+  it("runs keyframe animations and text transitions without a report", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     render(
       <PrismProvider theme="light">
         <RecipeScope recipe={probeNative} variants={{}} root={new Set()}>
           <Slot name="item" />
           <Slot name="spinner" />
+        </RecipeScope>
+      </PrismProvider>,
+    );
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it("reports text transitions a platform override drops", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    render(
+      <PrismProvider theme="light" capabilities={{ textTransition: "drop" }}>
+        <RecipeScope recipe={probeNative} variants={{}} root={new Set()}>
+          <Slot name="item" />
         </RecipeScope>
       </PrismProvider>,
     );
@@ -125,9 +138,51 @@ describe("PrismProvider", () => {
       </PrismProvider>,
     );
     expect(warn.mock.calls.map((c) => String(c[0]))).toEqual([
-      "[prism] web: dropped textTransition on probe item (not rendered faithfully on this platform).",
       "[prism] web: dropped animation on probe spinner (not rendered faithfully on this platform).",
     ]);
+  });
+});
+
+describe("variant attributes", () => {
+  const sizeOf = (id: string) => screen.getByTestId(id).getAttribute("data-size");
+
+  it("puts data-size on every slot the size styles, as the web Switch's root, track and thumb", () => {
+    render(
+      <PrismProvider theme="light">
+        <TestSwitch size="sm" />
+      </PrismProvider>,
+    );
+    expect(["root", "track", "thumb"].map(sizeOf)).toEqual(["sm", "sm", "sm"]);
+  });
+
+  it("puts every variant on every slot, styled by it or not, as the web templates spread variantData on each", () => {
+    const recipe = lowerRecipeNative({
+      name: "probe",
+      format: 2,
+      base: { display: "flex" },
+      slots: { styled: { display: "flex" }, plain: { display: "flex" } },
+      variants: { size: { sm: { "slot:styled": { width: "4px" } }, md: { "slot:styled": { width: "8px" } } } },
+    } as unknown as Recipe);
+    render(
+      <PrismProvider theme="light">
+        <RecipeScope recipe={recipe} variants={{ size: "sm" }} root={new Set()}>
+          <Slot name="root" testID="root">
+            <Slot name="styled" testID="styled" />
+            <Slot name="plain" testID="plain" />
+          </Slot>
+        </RecipeScope>
+      </PrismProvider>,
+    );
+    expect(["root", "styled", "plain"].map(sizeOf)).toEqual(["sm", "sm", "sm"]);
+  });
+
+  it("writes nothing for a variant left unset", () => {
+    render(
+      <PrismProvider theme="light">
+        <TestSwitch />
+      </PrismProvider>,
+    );
+    expect(["root", "track", "thumb"].map(sizeOf)).toEqual([null, null, null]);
   });
 });
 

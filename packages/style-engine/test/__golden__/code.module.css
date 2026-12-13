@@ -3,7 +3,6 @@
   font-family: var(--prism-font-mono);
   font-size: 0.85em;
   font-weight: var(--prism-weight-medium);
-  line-height: inherit;
   color: var(--prism-color-fg);
   background: var(--prism-color-muted);
   border-width: 1px;
@@ -12,6 +11,7 @@
   border-radius: var(--prism-radius-md);
   padding-block: 0.1em;
   padding-inline: 0.4em;
+  line-height: inherit;
   white-space: break-spaces;
   overflow-wrap: anywhere;
   box-decoration-break: clone;

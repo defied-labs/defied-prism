@@ -203,6 +203,14 @@ describe("resolveRecipe: edge cases", () => {
     expect(root(r, { variants: { size: "sm" } }).box.width).toBe(1);
   });
 
+  it("lists the text properties the element sets itself, so inherited motion stops there", () => {
+    const r = recipe([rule({ color: "#ff0000", width: "1px" }), rule({ fontSize: "20px" }, { self: ["hover"] })]);
+    // Inherited values are in text, but only what matched here is own; box properties aren't text
+    expect(root(r).ownText).toEqual(["color"]);
+    expect(new Set(root(r, { self: new Set(["hover"]) }).ownText)).toEqual(new Set(["color", "fontSize"]));
+    expect(root(recipe([rule({ width: "1px" })])).ownText).toEqual([]);
+  });
+
   it("reads a boolean variant like the web's data- attribute: true matches, false selects nothing", () => {
     const r = recipe([rule({ width: "1px" }), rule({ width: "100%" }, { variants: { fullWidth: "true" } })], {
       variants: { fullWidth: ["true"] },

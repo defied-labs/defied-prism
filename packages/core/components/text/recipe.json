@@ -1,5 +1,6 @@
 {
   "name": "text",
+  "format": 2,
   "base": {
     "margin": "0",
     "fontFamily": "{font.sans}"
@@ -62,8 +63,10 @@
     "truncate": {
       "true": {
         "overflow": "hidden",
-        "textOverflow": "ellipsis",
-        "whiteSpace": "nowrap"
+        "web": {
+          "textOverflow": "ellipsis",
+          "whiteSpace": "nowrap"
+        }
       }
     }
   },

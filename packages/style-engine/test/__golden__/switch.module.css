@@ -9,6 +9,7 @@
   background-color: transparent;
   color: var(--prism-color-fg);
   font-family: var(--prism-font-sans);
+  font-weight: var(--prism-weight-regular);
   line-height: var(--prism-leading-tight);
   cursor: pointer;
 }

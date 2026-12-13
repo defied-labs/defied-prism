@@ -1,7 +1,11 @@
 import { defineRecipe, token as t } from "@defied/prism-style-engine";
 
+// Portable (ADR-0001 format 2): the ellipsis and no-wrap of `truncate` live in
+// `web`; overflow: hidden stays shared. Native truncation is the React Native
+// template's numberOfLines (line clamping is platform plumbing, ADR-0001).
 export default defineRecipe({
   name: "text",
+  format: 2,
   base: { margin: "0", fontFamily: t("font.sans") },
   variants: {
     size: {
@@ -26,7 +30,7 @@ export default defineRecipe({
       bold: { fontWeight: t("weight.bold") },
     },
     truncate: {
-      true: { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
+      true: { overflow: "hidden", web: { textOverflow: "ellipsis", whiteSpace: "nowrap" } },
     },
   },
   defaultVariants: { size: "md", tone: "body", weight: "regular" },

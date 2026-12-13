@@ -21,7 +21,19 @@ beforeAll(openBrowser, 60_000);
 // A cold first launch on Windows can take ~20s to close (seen once after install)
 afterAll(closeBrowser, 60_000);
 
-const render = (styling: Styling, c: Combination) => measure(styling.css, snapshot(styling, c), SELECTORS, "all");
+/** `page`: inline style of a block around the switch, to change what it inherits */
+const render = (styling: Styling, c: Combination, page?: string) => {
+  const shot = snapshot(styling, c);
+  return measure(styling.css, page === undefined ? shot : { ...shot, html: `<div style="${page}">${shot.html}</div>` }, SELECTORS, "all");
+};
+
+/**
+ * Format 2 sets the root's weight to regular; format 1 left it to the page:
+ * vanilla CSS gave the <button> the UA's 400, Tailwind's preflight inherited
+ * the page's (harness.ts: 300). In Tailwind, format 1 is measured on a
+ * regular-weight page, which shows what format 2 now pins everywhere.
+ */
+const BEFORE_PAGE = { vanilla: undefined, tailwind: "font-weight:400" } as const;
 
 /** Properties where two measurements of the same element differ */
 const differences = (a: Record<string, string>, b: Record<string, string>) =>
@@ -41,14 +53,15 @@ function canaries(m: Measured, c: Combination): string[] {
 describe.each([
   ["vanilla", vanilla],
   ["tailwind", tailwind],
-] as const)("switch, %s: computed styles in Chromium", (_target, build) => {
+] as const)("switch, %s: computed styles in Chromium", (target, build) => {
+  const page = BEFORE_PAGE[target];
   it("match the pre-migration recipe in every combination", async () => {
     const [now, then] = [await build(recipe), await build(before)];
     const mismatches: string[] = [];
     const failedCanaries: string[] = [];
     const thumbColor = new Map<string, string>();
     for (const c of combinations) {
-      const [a, b] = [await render(now, c), await render(then, c)];
+      const [a, b] = [await render(now, c), await render(then, c, page)];
       for (const slot of Object.keys(SELECTORS)) {
         for (const p of differences(a[slot]!, b[slot]!)) mismatches.push(`${label(c)} ${slot}.${p}: ${a[slot]![p]} vs ${b[slot]![p]}`);
       }
@@ -63,11 +76,15 @@ describe.each([
       .filter(([key]) => key.startsWith("light "))
       .filter(([key, color]) => thumbColor.get(key.replace(/^light /, "dark ")) === color);
     expect(sameInBothThemes).toEqual([]);
+    if (page !== undefined) {
+      const [a, b] = [await render(now, combinations[0]!), await render(then, combinations[0]!)];
+      expect(differences(a.root!, b.root!), "the regular-weight page is still needed").toContain("font-weight");
+    }
   });
 
   it("the comparison catches a changed recipe", async () => {
     const changed = { ...recipe, slots: { ...recipe.slots, thumb: { ...recipe.slots!.thumb, opacity: "0.99" } } } as Recipe;
     const c = combinations[0]!;
-    expect(differences((await render(await build(changed), c)).thumb!, (await render(await build(before), c)).thumb!)).toEqual(["opacity"]);
+    expect(differences((await render(await build(changed), c)).thumb!, (await render(await build(before), c, page)).thumb!)).toEqual(["opacity"]);
   });
 });

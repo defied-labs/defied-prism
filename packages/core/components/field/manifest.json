@@ -259,7 +259,7 @@
   "migrations": [],
   "registryPath": "components/field",
   "portability": {
-    "native": "unverified",
+    "native": "ready",
     "undecided": [],
     "webOnly": {}
   }

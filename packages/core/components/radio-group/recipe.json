@@ -1,5 +1,6 @@
 {
   "name": "radio-group",
+  "format": 2,
   "base": {
     "display": "flex",
     "gap": "{space.3}",
@@ -26,11 +27,16 @@
         "borderRadius": "{radius.full}",
         "background": "{color.primary-fg}",
         "pointerEvents": "none",
-        "animation": "prism-fade-in {duration.normal} {easing.standard}"
+        "animation": [
+          {
+            "keyframes": "fade-in",
+            "duration": "{duration.normal}",
+            "easing": "{easing.standard}"
+          }
+        ]
       }
     },
     "radio": {
-      "appearance": "none",
       "boxSizing": "border-box",
       "display": "block",
       "margin": "0",
@@ -39,17 +45,38 @@
       "borderColor": "{color.border-strong}",
       "borderRadius": "{radius.full}",
       "background": "{color.bg}",
-      "cursor": "pointer",
-      "transition": "border-color {duration.normal} {easing.standard}, background-color {duration.normal} {easing.standard}",
+      "web": {
+        "appearance": "none",
+        "cursor": "pointer"
+      },
+      "transition": [
+        {
+          "property": "borderColor",
+          "duration": "{duration.normal}",
+          "easing": "{easing.standard}"
+        },
+        {
+          "property": "backgroundColor",
+          "duration": "{duration.normal}",
+          "easing": "{easing.standard}"
+        }
+      ],
       "_hover": {
         "borderColor": "{color.fg}"
       },
       "_checked": {
         "borderColor": "{color.primary}",
-        "background": "{color.primary}"
+        "background": "{color.primary}",
+        "_invalid": {
+          "borderColor": "{color.danger-solid}"
+        }
       },
       "_focusVisible": {
-        "outline": "{focus.ring-width} solid {color.ring}",
+        "outline": {
+          "width": "{focus.ring-width}",
+          "style": "solid",
+          "color": "{color.ring}"
+        },
         "outlineOffset": "{focus.ring-offset}"
       },
       "_invalid": {
@@ -57,7 +84,9 @@
       },
       "_disabled": {
         "opacity": "{opacity.disabled}",
-        "cursor": "not-allowed"
+        "web": {
+          "cursor": "not-allowed"
+        }
       }
     }
   },

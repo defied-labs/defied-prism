@@ -1,6 +1,7 @@
 import { resolveTokenRefs, type TokenPath } from "@defied/prism-tokens";
 
 import { specificity } from "./specificity";
+import { assertStateTiesOrdered } from "./state-ties";
 import { serializeStructured, STRUCTURED_PROPERTIES } from "./structured";
 import { tailwindUtility } from "./tailwind-utilities";
 import {
@@ -330,7 +331,17 @@ function assertScopedTiesOrdered(recipe: Recipe, rules: Rule[]) {
   }
 }
 
-export function flattenRecipe(recipe: Recipe): FlattenedRecipe {
+export interface CompileOptions {
+  /**
+   * Skip the vanilla/Tailwind state-tie check. Only for frozen recipes kept
+   * to compare against, such as the pre-migration fixtures the conformance
+   * tests render: they hold the very ties a migration fixed. Never for a
+   * recipe that ships.
+   */
+  checkStateTies?: boolean;
+}
+
+export function flattenRecipe(recipe: Recipe, options: CompileOptions = {}): FlattenedRecipe {
   if (!/^[a-z][a-z0-9-]*$/.test(recipe.name)) {
     throw new Error(`[prism] Recipe name "${recipe.name}" must be kebab-case.`);
   }
@@ -412,6 +423,9 @@ export function flattenRecipe(recipe: Recipe): FlattenedRecipe {
   }
 
   assertScopedTiesOrdered(recipe, rules);
+  if (options.checkStateTies !== false) {
+    assertStateTiesOrdered(recipe, rules, (rule) => tailwindPrefix(rule, recipe.name));
+  }
 
   // Last, so a malformed block reports its own error first
   assertFormat(recipe);
@@ -456,8 +470,9 @@ function declare(property: string, value: string, target: CssTarget): string[] {
 export function compileRecipeCss(
   recipe: Recipe,
   target: CssTarget = "vanilla",
+  options: CompileOptions = {},
 ): CssCompileResult {
-  const { slots, rules, tokens } = flattenRecipe(recipe);
+  const { slots, rules, tokens } = flattenRecipe(recipe, options);
   const classNames = Object.fromEntries(
     slots.map((slot) => [slot, slotClassName(recipe, slot, target)]),
   );
@@ -525,22 +540,23 @@ function scopePrefix(scope: Segment[], name: string): string {
   return `[${root}${condition}_&:not(:where(${root}${condition}_${root}:not(${condition})_&))]:`;
 }
 
+/** Every Tailwind variant of a rule's class: the root -> slot scope, then the chain. */
+export function tailwindPrefix(rule: Rule, name: string): string {
+  return scopePrefix(rule.scope, name) + rule.chain.map((s) => s.tailwind).join("");
+}
+
 /**
  * Tailwind classes. Declarations become real utilities where one exists
  * (`bg-primary`, `px-4`, `flex`), so the output reads like hand-written
  * Tailwind and `className` overrides merge with it; anything else stays an
  * arbitrary property. Variants are returned as lookup tables per slot.
  */
-export function compileRecipeTailwind(recipe: Recipe): TailwindCompileResult {
-  const { slots, rules, tokens } = flattenRecipe(recipe);
+export function compileRecipeTailwind(recipe: Recipe, options: CompileOptions = {}): TailwindCompileResult {
+  const { slots, rules, tokens } = flattenRecipe(recipe, options);
 
   const toClass = (rule: Rule) => {
     const utility = tailwindUtility(rule.property, rule.value, rule.token);
-    return (
-      scopePrefix(rule.scope, recipe.name) +
-      rule.chain.map((s) => s.tailwind).join("") +
-      (utility ?? `[${rule.property}:${escapeArbitrary(rule.value)}]`)
-    );
+    return tailwindPrefix(rule, recipe.name) + (utility ?? `[${rule.property}:${escapeArbitrary(rule.value)}]`);
   };
 
   const out: Record<string, { base: string[]; variants: Record<string, Record<string, string[]>> }> =

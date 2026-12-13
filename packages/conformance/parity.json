@@ -1,4 +1,26 @@
 {
   "$comment": "Components whose web vs native parity test (test/<name>.parity.test.ts) runs in CI. build-registry marks them native-ready. Kept equal to the test files by test/parity-list.test.ts.",
-  "components": ["button", "switch"]
+  "components": [
+    "avatar",
+    "box",
+    "breadcrumb",
+    "button",
+    "code",
+    "container",
+    "divider",
+    "empty-state",
+    "field",
+    "form",
+    "heading",
+    "icon-button",
+    "inline",
+    "input",
+    "label",
+    "pagination",
+    "radio-group",
+    "stack",
+    "switch",
+    "text",
+    "textarea"
+  ]
 }

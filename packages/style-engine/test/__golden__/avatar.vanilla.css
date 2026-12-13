@@ -6,12 +6,12 @@
   justify-content: center;
   flex-shrink: 0;
   overflow: hidden;
-  vertical-align: middle;
   background: var(--prism-color-muted);
   color: var(--prism-color-muted-fg);
   font-family: var(--prism-font-sans);
   font-weight: var(--prism-weight-medium);
   line-height: 1;
+  vertical-align: middle;
   user-select: none;
 }
 

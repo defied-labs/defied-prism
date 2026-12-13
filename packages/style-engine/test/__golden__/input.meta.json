@@ -22,7 +22,8 @@
     "space.3",
     "space.4",
     "text.md",
-    "text.sm"
+    "text.sm",
+    "weight.regular"
   ],
   "classNames": {
     "root": "prism-input"

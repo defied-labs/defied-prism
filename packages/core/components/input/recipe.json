@@ -1,15 +1,23 @@
 {
   "name": "input",
+  "format": 2,
   "base": {
     "display": "block",
     "boxSizing": "border-box",
     "color": "{color.fg}",
     "fontFamily": "{font.sans}",
+    "fontWeight": "{weight.regular}",
     "lineHeight": "{leading.normal}",
     "borderWidth": "1px",
     "borderStyle": "solid",
     "borderColor": "{color.border-strong}",
-    "transition": "border-color {duration.fast} {easing.standard}",
+    "transition": [
+      {
+        "property": "borderColor",
+        "duration": "{duration.fast}",
+        "easing": "{easing.standard}"
+      }
+    ],
     "_placeholder": {
       "color": "{color.muted-fg}"
     },
@@ -17,7 +25,11 @@
       "borderColor": "{color.fg}"
     },
     "_focusVisible": {
-      "outline": "{focus.ring-width} solid {color.ring}",
+      "outline": {
+        "width": "{focus.ring-width}",
+        "style": "solid",
+        "color": "{color.ring}"
+      },
       "outlineOffset": "0"
     },
     "_invalid": {
@@ -25,7 +37,9 @@
     },
     "_disabled": {
       "opacity": "{opacity.disabled}",
-      "cursor": "not-allowed"
+      "web": {
+        "cursor": "not-allowed"
+      }
     }
   },
   "variants": {

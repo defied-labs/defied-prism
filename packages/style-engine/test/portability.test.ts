@@ -17,19 +17,30 @@ const names = readdirSync(COMPONENTS, { withFileTypes: true })
   .sort();
 
 describe("classifyRecipe on the shipped recipes (ADR-0001 phase 0 exit criteria)", () => {
-  it("finds exactly the survey's tier-0 components portable, awaiting parity tests", () => {
-    const ready = names.filter((n) => classifyRecipe(load(n)).native === "unverified");
-    expect(ready).toEqual([
+  it("finds exactly the survey's tier-0 and the ADR-0001 phase 2 (tiers 1-2) components portable", () => {
+    const portable = names.filter((n) => classifyRecipe(load(n)).native === "unverified");
+    expect(portable).toEqual([
+      "avatar",
       "box",
+      "breadcrumb",
       "button",
+      "code",
       "container",
       "divider",
       "empty-state",
       "field",
       "form",
+      "heading",
+      "icon-button",
       "inline",
+      "input",
+      "label",
+      "pagination",
+      "radio-group",
       "stack",
       "switch",
+      "text",
+      "textarea",
     ]);
   });
 

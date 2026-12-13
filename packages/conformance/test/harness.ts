@@ -16,12 +16,17 @@ import { type Browser, chromium, type Page } from "playwright";
 export interface Snapshot {
   /** HTML for the component; one element per selector must exist. */
   html: string;
-  /** Focus the first focusable element by keyboard (Tab), so :focus-visible matches. */
-  focusVisible?: boolean;
+  /**
+   * Focus by keyboard, so :focus-visible matches: `true` tabs once (the first
+   * focusable element), a number tabs that many times.
+   */
+  focusVisible?: boolean | number;
   /** Emulate prefers-reduced-motion: reduce. */
   reducedMotion?: boolean;
-  /** Put the mouse over the first selector's element ("hover"), and press its button ("active"). */
+  /** Put the mouse over the pointer target ("hover"), and press its button ("active"). */
   pointer?: "hover" | "active";
+  /** The selector the pointer goes to; the first selector's element by default. */
+  pointerTarget?: string;
 }
 
 export type Measured = Record<string, Record<string, string>>;
@@ -45,7 +50,8 @@ export async function closeBrowser(): Promise<void> {
  * `properties` (camelCase names; "all" for every standard longhand the
  * browser computes, kebab-case, custom properties left out) plus `box`: the painted `x y width height`
  * (transforms included) relative to the first selector's element, so page
- * layout doesn't leak in, and `animationKeyframes` (see `read`).
+ * layout doesn't leak in, `animationKeyframes` (see `read`) and
+ * `placeholderColor`, the color of the element's ::placeholder.
  */
 export async function measure(
   css: string,
@@ -57,12 +63,15 @@ export async function measure(
   await page.emulateMedia({ reducedMotion: snapshot.reducedMotion ? "reduce" : "no-preference" });
   await page.setContent(
     `<!doctype html><html><head><style>${buildTokensCss()}</style><style>${css}</style></head>` +
-      `<body style="margin:0;padding:16px">${snapshot.html}</body></html>`,
+      // What the parity suites tell the resolver the page gives (PAGE_TEXT). The
+      // size and weight match no token, so a recipe that loses its own still differs
+      `<body style="margin:0;padding:16px;line-height:1.2;font-size:13px;font-weight:300">${snapshot.html}</body></html>`,
   );
-  if (snapshot.focusVisible) await page.keyboard.press("Tab");
+  const tabs = snapshot.focusVisible === true ? 1 : snapshot.focusVisible || 0;
+  for (let i = 0; i < tabs; i++) await page.keyboard.press("Tab");
   try {
     if (snapshot.pointer) {
-      await page.hover(Object.values(selectors)[0]!);
+      await page.hover(snapshot.pointerTarget ?? Object.values(selectors)[0]!);
       if (snapshot.pointer === "active") await page.mouse.down();
     }
     return normalizeAll(await read(page, selectors, properties));
@@ -127,6 +136,7 @@ function read(page: Page, selectors: Record<string, string>, properties: readonl
           // The painted box (transforms included), relative to the first element.
           values.box = `${rect.x - origin.x} ${rect.y - origin.y} ${rect.width} ${rect.height}`;
           values.animationKeyframes = keyframes(el);
+          values.placeholderColor = getComputedStyle(el, "::placeholder").color;
           return [name, values];
         }),
       );

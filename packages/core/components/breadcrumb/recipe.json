@@ -1,5 +1,6 @@
 {
   "name": "breadcrumb",
+  "format": 2,
   "base": {
     "fontFamily": "{font.sans}",
     "color": "{color.muted-fg}",
@@ -12,23 +13,37 @@
       "alignItems": "center",
       "margin": "0",
       "padding": "0",
-      "listStyle": "none"
+      "web": {
+        "listStyle": "none"
+      }
     },
     "item": {
       "display": "inline-flex",
       "alignItems": "center"
     },
     "link": {
-      "color": "inherit",
       "textDecorationLine": "none",
       "borderRadius": "{radius.sm}",
-      "transition": "color {duration.fast} {easing.standard}",
+      "web": {
+        "color": "inherit"
+      },
+      "transition": [
+        {
+          "property": "color",
+          "duration": "{duration.fast}",
+          "easing": "{easing.standard}"
+        }
+      ],
       "_hoverAny": {
         "color": "{color.fg}",
         "textDecorationLine": "underline"
       },
       "_focusVisible": {
-        "outline": "{focus.ring-width} solid {color.ring}",
+        "outline": {
+          "width": "{focus.ring-width}",
+          "style": "solid",
+          "color": "{color.ring}"
+        },
         "outlineOffset": "{focus.ring-offset}"
       }
     },
@@ -49,14 +64,20 @@
       "borderWidth": "0",
       "borderRadius": "{radius.sm}",
       "background": "transparent",
-      "color": "inherit",
-      "font": "inherit",
-      "cursor": "pointer",
+      "web": {
+        "color": "inherit",
+        "font": "inherit",
+        "cursor": "pointer"
+      },
       "_hover": {
         "color": "{color.fg}"
       },
       "_focusVisible": {
-        "outline": "{focus.ring-width} solid {color.ring}",
+        "outline": {
+          "width": "{focus.ring-width}",
+          "style": "solid",
+          "color": "{color.ring}"
+        },
         "outlineOffset": "{focus.ring-offset}"
       }
     }

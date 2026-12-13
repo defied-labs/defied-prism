@@ -1,27 +1,33 @@
 import { defineRecipe, token as t } from "@defied/prism-style-engine";
 
+// Portable (ADR-0001 format 2): the transition and the focus ring are
+// structured values; the not-allowed cursor lives in `web`.
 export default defineRecipe({
   name: "input",
+  format: 2,
   base: {
     display: "block",
     boxSizing: "border-box",
     color: t("color.fg"),
     fontFamily: t("font.sans"),
+    // Vanilla CSS gives a form control the UA's weight; Tailwind (preflight) and
+    // native inherit the parent's. Set, all three agree
+    fontWeight: t("weight.regular"),
     lineHeight: t("leading.normal"),
     borderWidth: "1px",
     borderStyle: "solid",
     borderColor: t("color.border-strong"),
-    transition: `border-color ${t("duration.fast")} ${t("easing.standard")}`,
+    transition: [{ property: "borderColor", duration: t("duration.fast"), easing: t("easing.standard") }],
     _placeholder: { color: t("color.muted-fg") },
     _hover: { borderColor: t("color.fg") },
     _focusVisible: {
-      outline: `${t("focus.ring-width")} solid ${t("color.ring")}`,
+      outline: { width: t("focus.ring-width"), style: "solid", color: t("color.ring") },
       outlineOffset: "0",
     },
     _invalid: { borderColor: t("color.danger-solid") },
     _disabled: {
       opacity: t("opacity.disabled"),
-      cursor: "not-allowed",
+      web: { cursor: "not-allowed" },
     },
   },
   variants: {

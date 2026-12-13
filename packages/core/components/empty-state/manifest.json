@@ -257,7 +257,7 @@
   "migrations": [],
   "registryPath": "components/empty-state",
   "portability": {
-    "native": "unverified",
+    "native": "ready",
     "undecided": [],
     "webOnly": {}
   }

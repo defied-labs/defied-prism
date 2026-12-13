@@ -25,11 +25,25 @@ export const PARITY_PROPERTIES = [
   "flexDirection",
   "flexShrink",
   "flexGrow",
+  "flexWrap",
+  "alignSelf",
   "rowGap",
   "columnGap",
   "width",
   "height",
   "minHeight",
+  "minWidth",
+  "maxWidth",
+  "marginTop",
+  "marginRight",
+  "marginBottom",
+  "marginLeft",
+  "top",
+  "right",
+  "bottom",
+  "left",
+  "overflow",
+  "pointerEvents",
   "paddingTop",
   "paddingRight",
   "paddingBottom",
@@ -64,6 +78,8 @@ export const PARITY_PROPERTIES = [
   "fontWeight",
   "letterSpacing",
   "textDecorationLine",
+  "textAlign",
+  "textTransform",
   "transitionProperty",
   "transitionDuration",
   "transitionTimingFunction",
@@ -76,9 +92,17 @@ export const PARITY_PROPERTIES = [
   "animationFillMode",
   /** The browser's keyframes for the element's animations (harness.ts) */
   "animationKeyframes",
+  /** The color of the element's ::placeholder (harness.ts) */
+  "placeholderColor",
 ] as const;
 
-const px = (n: unknown) => (typeof n === "number" ? `${n}px` : String(n));
+/**
+ * A number as CSS px. Float noise from the resolver's arithmetic (12 x 1.2 =
+ * 14.399999999999999) is rounded off at 4 decimals: Chromium serializes
+ * computed lengths with at most 6 significant digits, so anything finer is
+ * encoding, not a disagreement.
+ */
+const px = (n: unknown) => (typeof n === "number" ? `${Number(n.toFixed(4))}px` : String(n));
 
 function rgba(hex: string): string {
   const [r, g, b, a] = [1, 3, 5, 7].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
@@ -92,10 +116,17 @@ const SIDES = ["Top", "Right", "Bottom", "Left"];
 const CORNERS = ["TopLeft", "TopRight", "BottomLeft", "BottomRight"];
 
 /** A % of the containing block's width, in px; other lengths as they are */
-function length(value: unknown, containerWidth: number | undefined): string {
+/** The size % lengths resolve against: the containing block's width and height, when definite */
+export interface Container {
+  width?: number;
+  height?: number;
+}
+
+/** A % of the containing block's width or height, in px; other lengths as they are */
+function length(value: unknown, against: number | undefined, axis: string): string {
   if (typeof value !== "string" || !value.endsWith("%")) return px(value);
-  if (containerWidth === undefined) throw new Error(`parity: ${value} needs the container's width`);
-  return px((containerWidth * Number.parseFloat(value)) / 100);
+  if (against === undefined) throw new Error(`parity: ${value} needs the containing block's ${axis}`);
+  return px((against * Number.parseFloat(value)) / 100);
 }
 
 /** Transform ops as the CSS functions they stand for */
@@ -113,7 +144,7 @@ function transformCss(ops: readonly Record<string, number | string>[]): string {
 }
 
 /** One resolved box property as the computed properties it determines. */
-function boxToCss(property: string, value: unknown, containerWidth?: number): [string, string][] {
+function boxToCss(property: string, value: unknown, container: Container = {}): [string, string][] {
   switch (property) {
     case "padding":
       return SIDES.map((s) => [`padding${s}`, px(value)]);
@@ -121,6 +152,14 @@ function boxToCss(property: string, value: unknown, containerWidth?: number): [s
       return [["paddingLeft", px(value)], ["paddingRight", px(value)]];
     case "paddingBlock":
       return [["paddingTop", px(value)], ["paddingBottom", px(value)]];
+    case "margin":
+      return SIDES.map((s) => [`margin${s}`, px(value)]);
+    case "marginInline":
+      return [["marginLeft", px(value)], ["marginRight", px(value)]];
+    case "marginBlock":
+      return [["marginTop", px(value)], ["marginBottom", px(value)]];
+    case "inset":
+      return SIDES.map((s) => [s.toLowerCase(), px(value)]);
     case "borderStyle":
       return SIDES.map((s) => [`border${s}Style`, String(value)]);
     case "borderColor":
@@ -133,7 +172,20 @@ function boxToCss(property: string, value: unknown, containerWidth?: number): [s
     case "width":
     case "minWidth":
     case "maxWidth":
-      return [[property, length(value, containerWidth)]];
+      return [[property, length(value, container.width, "width")]];
+    // auto: the element's size comes from layout (content, or a stretching
+    // parent), so the px the browser reports isn't a declared value
+    case "height":
+      return value === "auto" ? [] : [[property, length(value, container.height, "height")]];
+    case "minHeight":
+    case "maxHeight":
+      return [[property, length(value, container.height, "height")]];
+    // Chromium (159) computes flex-start/flex-end as flow-start/flow-end;
+    // the mapping is one to one (start and end keep their names)
+    case "alignItems":
+    case "alignSelf":
+    case "justifyContent":
+      return [[property, String(value).replace(/^flex-(start|end)$/, "flow-$1")]];
     case "borderWidth":
       return SIDES.map((s) => [`border${s}Width`, px(value)]);
     case "borderRadius":
@@ -179,6 +231,21 @@ const INITIAL: Record<string, [string, string][]> = {
   outline: [["outlineStyle", "none"]],
   outlineOffset: [["outlineOffset", "0px"]],
   flexDirection: [["flexDirection", "row"]],
+  flexWrap: [["flexWrap", "nowrap"]],
+  // normal: a flex container stretches its items, as Yoga's default does
+  alignItems: [["alignItems", "normal"]],
+  // normal: 0 in a flex container; a gap declared on the element sets it after
+  columnGap: [["columnGap", "normal"]],
+  alignSelf: [["alignSelf", "auto"]],
+  margin: SIDES.map((s) => [`margin${s}`, "0px"]),
+  marginInline: [["marginLeft", "0px"], ["marginRight", "0px"]],
+  marginBlock: [["marginTop", "0px"], ["marginBottom", "0px"]],
+  marginTop: [["marginTop", "0px"]],
+  marginBottom: [["marginBottom", "0px"]],
+  inset: SIDES.map((s) => [s.toLowerCase(), "auto"]),
+  overflow: [["overflow", "visible"]],
+  pointerEvents: [["pointerEvents", "auto"]],
+  maxWidth: [["maxWidth", "none"]],
   // auto: both size the element to its content; the px that comes out is
   // layout, not a declared value, so there is nothing to compare
   width: [],
@@ -193,6 +260,8 @@ const NOT_BOX = new Set([
   "lineHeight",
   "letterSpacing",
   "textDecorationLine",
+  "textAlign",
+  "textTransform",
   "transition",
   "animation",
 ]);
@@ -223,6 +292,15 @@ function framesCss(a: ResolvedAnimation, box: ResolvedStyle["box"]): string {
     .join("; ");
 }
 
+/**
+ * Over before the page is read: no delay left, no active duration (reduced
+ * motion's 0ms duration tokens) and no fill holding a frame afterwards. CSS
+ * no longer lists such an animation (getAnimations() drops it), and the
+ * native driver writes nothing for it: neither has frames to show.
+ */
+const over = (a: ResolvedAnimation) =>
+  a.delay <= 0 && (a.duration === 0 || a.iterations === 0) && (a.fill === "none" || a.fill === "backwards");
+
 function animationsCss(animations: readonly ResolvedAnimation[], box: ResolvedStyle["box"]): Record<string, string> {
   if (animations.length === 0) return { animationDuration: "0s", animationKeyframes: "" };
   const list = (f: (a: ResolvedAnimation) => string) => animations.map(f).join(", ");
@@ -233,18 +311,27 @@ function animationsCss(animations: readonly ResolvedAnimation[], box: ResolvedSt
     animationIterationCount: list((a) => String(a.iterations)),
     animationDirection: list((a) => a.direction),
     animationFillMode: list((a) => a.fill),
-    animationKeyframes: animations.map((a) => framesCss(a, box)).join(" | "),
+    animationKeyframes: animations
+      .filter((a) => !over(a))
+      .map((a) => framesCss(a, box))
+      .join(" | "),
   };
 }
 
 /**
  * The computed values the resolver's output implies, by computed property.
  * `declared`: every property any rule declares for this element.
- * `containerWidth`: the px width a % width resolves against.
+ * `container`: the containing block's px size, which % lengths resolve against.
+ * `paintsText`: false for an element with no text of its own (see below).
  */
 export function expectedCss(
   style: ResolvedStyle,
-  { inFlex, declared, containerWidth }: { inFlex: boolean; declared: ReadonlySet<string>; containerWidth?: number },
+  {
+    inFlex,
+    declared,
+    container,
+    paintsText = true,
+  }: { inFlex: boolean; declared: ReadonlySet<string>; container?: Container; paintsText?: boolean },
 ): Record<string, string> {
   const out: Record<string, string> = {};
   for (const property of declared) {
@@ -254,18 +341,27 @@ export function expectedCss(
     for (const [css, value] of initial) out[css] = value;
   }
   for (const [property, value] of Object.entries(style.box)) {
-    for (const [css, expected] of boxToCss(property, value, containerWidth)) {
+    for (const [css, expected] of boxToCss(property, value, container)) {
       out[css] = inFlex && css === "display" ? expected.replace(/^inline-(flex|block)$/, (_m, d) => (d === "flex" ? "flex" : "block")) : expected;
     }
   }
-  out.color = rgba(style.text.color);
-  out.fontSize = px(style.text.fontSize);
-  out.lineHeight = px(style.text.lineHeight * style.text.fontSize);
-  out.fontWeight = style.text.fontWeight;
-  out.letterSpacing = style.text.letterSpacing === 0 ? "normal" : px(style.text.letterSpacing);
+  // An element that paints no text (an <hr>, a radio <input>) can't show
+  // inherited text, and form controls and <hr> take UA text styles that
+  // native has no counterpart for: only what it declares itself is compared
+  const text = (property: string) => paintsText || declared.has(property);
+  if (text("color")) out.color = rgba(style.text.color);
+  if (text("fontSize")) out.fontSize = px(style.text.fontSize);
+  if (text("lineHeight")) out.lineHeight = px(style.text.lineHeight * style.text.fontSize);
+  if (text("fontWeight")) out.fontWeight = style.text.fontWeight;
+  if (text("letterSpacing")) out.letterSpacing = style.text.letterSpacing === 0 ? "normal" : px(style.text.letterSpacing);
   // CSS doesn't inherit the computed value (it paints the decoration across
   // descendants instead), so it's compared where it's declared
   if (declared.has("textDecorationLine")) out.textDecorationLine = style.text.textDecorationLine ?? "none";
+  // Both inherit; CSS's initial text-align is "start", which native has no
+  // name for, so they're compared wherever native has a value
+  if (style.text.textAlign) out.textAlign = style.text.textAlign;
+  if (style.text.textTransform) out.textTransform = style.text.textTransform;
+  if (style.placeholderColor) out.placeholderColor = rgba(style.placeholderColor);
   const transitions = style.motion.transitions;
   if (transitions.length) {
     out.transitionProperty = transitions.map((t) => kebab(t.property)).join(", ");
@@ -276,7 +372,21 @@ export function expectedCss(
     out.transitionDuration = "0s";
   }
   if (declared.has("animation")) Object.assign(out, animationsCss(style.motion.animations, style.box));
-  return out;
+  return { ...out, ...clamped(out, "width", "minWidth", "maxWidth"), ...clamped(out, "height", "minHeight", "maxHeight") };
+}
+
+/**
+ * The used size, which is what the browser reports for a rendered box's
+ * width and height: the declared one held between its min and max, as Yoga
+ * holds it too. Only px values clamp (none, auto and the like stay).
+ */
+function clamped(out: Record<string, string>, size: string, min: string, max: string): Record<string, string> {
+  const n = (v: string | undefined) => (v !== undefined && /^-?[\d.]+px$/.test(v) ? Number.parseFloat(v) : undefined);
+  const value = n(out[size]);
+  if (value === undefined) return {};
+  const [lo, hi] = [n(out[min]) ?? Number.NEGATIVE_INFINITY, n(out[max]) ?? Number.POSITIVE_INFINITY];
+  const used = Math.max(lo, Math.min(value, hi));
+  return used === value ? {} : { [size]: px(used) };
 }
 
 /** All rgba(…) in a string, as numbers. */
@@ -305,14 +415,48 @@ const isBlock = (v: unknown): v is Block => typeof v === "object" && v !== null 
  * element, named after it ("part:spinner" -> "spinner"). Web blocks and
  * _placeholder are left out: they aren't native or aren't this element.
  */
-export function declaredProperties(recipe: {
-  base: Block;
-  slots?: Record<string, Block>;
-  variants?: Record<string, Record<string, Block>>;
-}): Map<string, Set<string>> {
+export function declaredProperties(recipe: AuthoredRecipe): Map<string, Set<string>> {
   const out = new Map<string, Set<string>>();
-  const add = (element: string, property: string) =>
-    out.set(element, (out.get(element) ?? new Set()).add(property === "background" ? "backgroundColor" : property));
+  eachDeclaration(recipe, (element, property) =>
+    out.set(element, (out.get(element) ?? new Set()).add(property === "background" ? "backgroundColor" : property)),
+  );
+  return out;
+}
+
+type AuthoredRecipe = { base: Block; slots?: Record<string, Block>; variants?: Record<string, Record<string, Block>> };
+
+/** The margin sides (LTR) each margin property sets */
+const MARGIN_SIDES: Record<string, readonly string[]> = {
+  margin: ["marginTop", "marginRight", "marginBottom", "marginLeft"],
+  marginInline: ["marginLeft", "marginRight"],
+  marginBlock: ["marginTop", "marginBottom"],
+  marginInlineStart: ["marginLeft"],
+  marginInlineEnd: ["marginRight"],
+  marginBlockStart: ["marginTop"],
+  marginBlockEnd: ["marginBottom"],
+  marginTop: ["marginTop"],
+  marginRight: ["marginRight"],
+  marginBottom: ["marginBottom"],
+  marginLeft: ["marginLeft"],
+};
+
+/**
+ * "<element>.<marginSide>" for every margin side the recipe sets to auto
+ * somewhere. A native auto margin is only checked against the browser's
+ * layout (it centers), so one the recipe never asks for, which a layout
+ * without free space hides, must be reported on its own.
+ */
+export function autoMargins(recipe: AuthoredRecipe): Set<string> {
+  const out = new Set<string>();
+  eachDeclaration(recipe, (element, property, value) => {
+    if (value !== "auto") return;
+    for (const side of MARGIN_SIDES[property] ?? []) out.add(`${element}.${side}`);
+  });
+  return out;
+}
+
+/** Every declaration the authored recipe makes, by element (the walk declaredProperties describes) */
+function eachDeclaration(recipe: AuthoredRecipe, visit: (element: string, property: string, value: unknown) => void): void {
   const walk = (block: Block, element: string) => {
     for (const [key, value] of Object.entries(block)) {
       if (key === "web" || key === "_placeholder") continue;
@@ -325,14 +469,13 @@ export function declaredProperties(recipe: {
       } else if (key.startsWith("_")) {
         if (isBlock(value)) walk(value, element);
       } else {
-        add(element, key);
+        visit(element, key, value);
       }
     }
   };
   walk(recipe.base, "root");
   for (const values of Object.values(recipe.variants ?? {})) for (const block of Object.values(values)) walk(block, "root");
   for (const [slot, block] of Object.entries(recipe.slots ?? {})) walk(block, slot);
-  return out;
 }
 
 /** Declared properties no computed value can check, and why */
@@ -349,6 +492,11 @@ export function comparedAs(property: string): string[] {
     borderRadius: ["borderTopLeftRadius"],
     gap: ["rowGap"],
     paddingInline: ["paddingLeft"],
+    paddingBlock: ["paddingTop"],
+    margin: ["marginTop"],
+    marginInline: ["marginLeft"],
+    marginBlock: ["marginTop"],
+    inset: ["top"],
     borderColor: ["borderTopColor"],
     borderStyle: ["borderTopStyle"],
     animation: ["animationDuration", "animationKeyframes"],

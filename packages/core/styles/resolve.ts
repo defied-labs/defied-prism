@@ -269,7 +269,8 @@ function resolveText(declared: Declared, input: ResolveInput): InheritedText {
   return text;
 }
 
-const TEXT = new Set([
+/** The properties text inherits: what `ResolvedStyle.text` carries and `ownText` lists */
+export const TEXT_PROPERTIES: ReadonlySet<string> = new Set([
   "color",
   "fontFamily",
   "fontSize",
@@ -344,11 +345,12 @@ export function resolveRecipe(
   let animations: ResolvedAnimation[] = [];
   let placeholderColor: string | undefined;
   for (const [property, value] of Object.entries(declared)) {
-    if (TEXT.has(property)) continue;
+    if (TEXT_PROPERTIES.has(property)) continue;
     if (property === "transition") transitions = resolveTransitions(value as TransitionSpec[] | string, ctx);
     else if (property === "animation") animations = resolveAnimations(value as AnimationSpec[] | string, ctx, recipe);
     else if (property === "placeholderColor") placeholderColor = resolveColor(value as string, ctx);
     else box = { ...box, [property === "background" ? "backgroundColor" : property]: resolveBox(property, value, ctx) };
   }
-  return { box, text, motion: { transitions, animations }, ...(placeholderColor ? { placeholderColor } : {}) };
+  const ownText = Object.keys(declared).filter((property) => TEXT_PROPERTIES.has(property));
+  return { box, text, ownText, motion: { transitions, animations }, ...(placeholderColor ? { placeholderColor } : {}) };
 }

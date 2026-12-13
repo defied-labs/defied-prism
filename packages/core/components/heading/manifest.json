@@ -184,16 +184,12 @@
   "migrations": [],
   "registryPath": "components/heading",
   "portability": {
-    "native": "blocked",
-    "undecided": [
-      {
-        "slot": "root",
-        "origin": "base",
-        "path": "",
-        "property": "textWrap",
-        "reason": "web-only property"
-      }
-    ],
-    "webOnly": {}
+    "native": "ready",
+    "undecided": [],
+    "webOnly": {
+      "root": [
+        "textWrap"
+      ]
+    }
   }
 }

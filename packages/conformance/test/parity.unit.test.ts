@@ -44,6 +44,7 @@ describe("expectedCss", () => {
   const style = (box: Record<string, unknown>, over: Partial<ResolvedStyle> = {}): ResolvedStyle => ({
     box,
     text: { fontSize: 16, lineHeight: 1.25, color: "#ff000080", fontFamily: null, fontWeight: "500", letterSpacing: 0 },
+    ownText: [],
     motion: { transitions: [], animations: [] },
     ...over,
   });
@@ -73,7 +74,7 @@ describe("expectedCss", () => {
   it("spells logical padding, per-side borders and % widths as computed CSS", () => {
     const out = expectedCss(
       style({ paddingInline: 16, borderStyle: "solid", borderColor: "#00000000", borderRightColor: "#ff0000ff", width: "50%", minHeight: 40 }),
-      { inFlex: false, declared: new Set(), containerWidth: 368 },
+      { inFlex: false, declared: new Set(), container: { width: 368 } },
     );
     expect(out).toMatchObject({
       paddingLeft: "16px",
@@ -87,7 +88,7 @@ describe("expectedCss", () => {
       minHeight: "40px",
     });
     expect(out).not.toHaveProperty("paddingTop");
-    expect(() => expectedCss(style({ width: "100%" }), { inFlex: false, declared: new Set() })).toThrow(/needs the container's width/);
+    expect(() => expectedCss(style({ width: "100%" }), { inFlex: false, declared: new Set() })).toThrow(/needs the containing block's width/);
     const block = expectedCss(style({ paddingBlock: 8 }), { inFlex: false, declared: new Set() });
     expect([block.paddingTop, block.paddingBottom]).toEqual(["8px", "8px"]);
     expect(block).not.toHaveProperty("paddingLeft");
@@ -98,6 +99,24 @@ describe("expectedCss", () => {
     expect(expectedCss(style({}, { text }), { inFlex: false, declared: new Set(["textDecorationLine"]) }).textDecorationLine).toBe("underline");
     expect(expectedCss(style({}, { text }), { inFlex: false, declared: new Set() })).not.toHaveProperty("textDecorationLine");
     expect(expectedCss(style({}), { inFlex: false, declared: new Set(["textDecorationLine"]) }).textDecorationLine).toBe("none");
+  });
+
+  it("lists no frames for an animation already over (reduced motion's 0ms), as the browser lists none", () => {
+    const fade = { keyframes: [{ offset: 0, opacity: 0 }], duration: 0, easing: [0, 0, 1, 1] as ResolvedAnimation["easing"], delay: 0, iterations: 1, direction: "normal" as const, fill: "none" as const };
+    const css = (animations: ResolvedAnimation[]) =>
+      expectedCss(style({ opacity: 0.5 }, { motion: { transitions: [], animations } }), { inFlex: false, declared: new Set(["animation"]) });
+    // Its timing is still listed; its frames aren't
+    expect(css([fade])).toMatchObject({ animationDuration: "0s", animationKeyframes: "" });
+    expect(css([{ ...fade, fill: "backwards" }]).animationKeyframes).toBe("");
+    expect(css([{ ...fade, duration: 150, iterations: 0 }]).animationKeyframes).toBe("");
+    // Not over: a fill holding the last frame, a delay still to run, or time left to play
+    const frames = "0 opacity 0; 1 opacity 0.5";
+    expect(css([{ ...fade, fill: "forwards" }]).animationKeyframes).toBe(frames);
+    expect(css([{ ...fade, fill: "both" }]).animationKeyframes).toBe(frames);
+    expect(css([{ ...fade, delay: 100 }]).animationKeyframes).toBe(frames);
+    expect(css([{ ...fade, duration: 150 }]).animationKeyframes).toBe(frames);
+    // Only the over one drops out of a list
+    expect(css([{ ...fade, duration: 150 }, fade]).animationKeyframes).toBe(frames);
   });
 
   it("spells animations as computed CSS, frames as the browser lists them with the implicit ones", () => {

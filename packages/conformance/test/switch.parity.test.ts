@@ -1,8 +1,9 @@
-import { type InheritedText, type NativeRecipe, resolveRecipe } from "@defied/prism-core";
+import { type NativeRecipe, resolveRecipe } from "@defied/prism-core";
 import { lowerRecipeNative } from "@defied/prism-style-engine";
 import { buildTokensNative } from "@defied/prism-tokens";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { PAGE_TEXT } from "./component";
 import { closeBrowser, measure, openBrowser } from "./harness";
 import { comparedAs, declaredProperties, expectedCss, NOT_COMPARED, PARITY_PROPERTIES, sameValue, visible } from "./parity";
 import { type Combination, combinations, label, recipe, SELECTORS, type Styling, snapshot, tailwind, vanilla } from "./switch-fixture";
@@ -15,16 +16,6 @@ import { type Combination, combinations, label, recipe, SELECTORS, type Styling,
 const native: NativeRecipe = lowerRecipeNative(recipe);
 const declared = declaredProperties(recipe);
 const tokens = buildTokensNative();
-
-/** What the page gives the root: the browser default, 16px and black. */
-const PAGE_TEXT: InheritedText = {
-  fontSize: 16,
-  lineHeight: 1.2,
-  color: "#000000ff",
-  fontFamily: null,
-  fontWeight: "400",
-  letterSpacing: 0,
-};
 
 function resolveAll(n: NativeRecipe, c: Combination) {
   const states = new Set([

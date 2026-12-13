@@ -139,7 +139,7 @@
   "migrations": [],
   "registryPath": "components/container",
   "portability": {
-    "native": "unverified",
+    "native": "ready",
     "undecided": [],
     "webOnly": {}
   }

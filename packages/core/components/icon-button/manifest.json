@@ -304,6 +304,10 @@
     {
       "name": "text.xl",
       "required": true
+    },
+    {
+      "name": "weight.regular",
+      "required": true
     }
   ],
   "accessibility": {
@@ -322,72 +326,16 @@
   "migrations": [],
   "registryPath": "components/icon-button",
   "portability": {
-    "native": "blocked",
-    "undecided": [
-      {
-        "slot": "root",
-        "origin": "base",
-        "path": "",
-        "property": "userSelect",
-        "reason": "web-only property"
-      },
-      {
-        "slot": "root",
-        "origin": "base",
-        "path": "",
-        "property": "cursor",
-        "reason": "web-only property"
-      },
-      {
-        "slot": "root",
-        "origin": "base",
-        "path": "",
-        "property": "transition",
-        "reason": "needs a structured value"
-      },
-      {
-        "slot": "root",
-        "origin": "base",
-        "path": "_focusVisible",
-        "property": "outline",
-        "reason": "needs a structured value"
-      },
-      {
-        "slot": "root",
-        "origin": "base",
-        "path": "_disabled",
-        "property": "cursor",
-        "reason": "web-only property"
-      },
-      {
-        "slot": "root",
-        "origin": "base",
-        "path": "_loading",
-        "property": "cursor",
-        "reason": "web-only property"
-      },
-      {
-        "slot": "root",
-        "origin": "base",
-        "path": "part:spinner",
-        "property": "borderColor",
-        "reason": "multi-value shorthand"
-      },
-      {
-        "slot": "root",
-        "origin": "base",
-        "path": "part:spinner",
-        "property": "animation",
-        "reason": "needs a structured value"
-      },
-      {
-        "slot": "root",
-        "origin": "variant.ghost",
-        "path": "",
-        "property": "color",
-        "reason": "CSS-wide keyword"
-      }
-    ],
-    "webOnly": {}
+    "native": "ready",
+    "undecided": [],
+    "webOnly": {
+      "root": [
+        "userSelect",
+        "cursor",
+        "_disabled > cursor",
+        "_loading > cursor",
+        "variant.ghost: color"
+      ]
+    }
   }
 }

@@ -10,9 +10,10 @@
   border-width: 1px;
   border-style: solid;
   line-height: 1;
+  font-weight: var(--prism-weight-regular);
+  transition: background-color var(--prism-duration-fast) var(--prism-easing-standard), border-color var(--prism-duration-fast) var(--prism-easing-standard), color var(--prism-duration-fast) var(--prism-easing-standard);
   user-select: none;
   cursor: pointer;
-  transition: background-color var(--prism-duration-fast) var(--prism-easing-standard), border-color var(--prism-duration-fast) var(--prism-easing-standard), color var(--prism-duration-fast) var(--prism-easing-standard), box-shadow var(--prism-duration-fast) var(--prism-easing-standard);
 }
 
 .prism-icon-button:focus-visible {
@@ -44,8 +45,11 @@
   border-radius: var(--prism-radius-full);
   border-width: 2px;
   border-style: solid;
-  border-color: currentColor transparent currentColor currentColor;
-  animation: prism-spin 0.7s linear infinite;
+  border-top-color: currentColor;
+  border-right-color: transparent;
+  border-bottom-color: currentColor;
+  border-left-color: currentColor;
+  animation: prism-spin 700ms linear infinite;
 }
 
 .prism-icon-button[data-variant="primary"] {
@@ -106,8 +110,8 @@
 
 .prism-icon-button[data-variant="ghost"] {
   background: transparent;
-  color: inherit;
   border-color: transparent;
+  color: inherit;
 }
 
 .prism-icon-button[data-variant="ghost"]:hover:enabled:not([aria-disabled="true"]) {
