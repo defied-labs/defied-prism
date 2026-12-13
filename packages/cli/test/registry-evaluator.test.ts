@@ -112,5 +112,18 @@ describe("Registry Architecture: ManifestValidator & RecipeValidator", () => {
         RecipeValidator.validate({ name: "x", base: { color: "{color.nope}" } }, "bad"),
       ).toThrow(/invalid recipe: .*Unknown design token/);
     });
+
+    it("refuses a recipe from a newer format instead of dropping what it doesn't know", () => {
+      const newer = {
+        name: "badge",
+        format: 2,
+        base: { color: "{color.fg}" },
+        variants: { status: { info: {} }, variant: { solid: {} } },
+        compoundVariants: [{ when: { status: "info", variant: "solid" }, styles: { background: "{color.info-solid}" } }],
+      };
+      expect(() => RecipeValidator.parse(JSON.stringify(newer), "badge")).toThrow(
+        /Component "badge" has an invalid recipe: .*"compoundVariants", which this version doesn't understand/,
+      );
+    });
   });
 });

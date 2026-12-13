@@ -82,16 +82,19 @@ export async function assertNativeAddable(components: string[], registryPath: st
   return assertNativeInstallable([...(await installOrder(components, registryPath)).keys()], registryPath);
 }
 
-/** Fetch, compile and write one component. Shared by `add` and `sync`. */
-export async function regenerateComponent(
-  component: string,
-  context: {
-    framework: Framework;
-    styling: StyleTarget;
-    registryPath: string;
-    componentsPath: string;
-  },
-) {
+interface GenerateContext {
+  framework: Framework;
+  styling: StyleTarget;
+  registryPath: string;
+  componentsPath: string;
+}
+
+/**
+ * Fetch, check and compile one component without writing anything; the
+ * returned function writes it. A recipe the CLI can't read (a newer format,
+ * say) or can't compile fails here, before any file of the run is written.
+ */
+export async function prepareComponent(component: string, context: GenerateContext): Promise<() => Promise<StyleTarget>> {
   const registry = createRegistryClient(context.registryPath);
   const manifest = await registry.getManifest(component);
   if (context.framework === "react-native") {
@@ -100,21 +103,36 @@ export async function regenerateComponent(
   }
   const recipe = await registry.getRecipe(component);
   const compiled = compileStyles(recipe, context.styling);
+  return async () => {
+    const generator = createGenerator(
+      context.framework,
+      registry,
+      { styling: context.styling, componentsPath: context.componentsPath, ...compiled },
+      manifest,
+    );
+    await generator.generate(manifest);
+    return context.styling;
+  };
+}
 
-  const generator = createGenerator(
-    context.framework,
-    registry,
-    {
-      styling: context.styling,
-      componentsPath: context.componentsPath,
-      ...compiled,
-    },
-    manifest,
-  );
+/** Fetch, compile and write one component. Shared by `add` and `sync`. */
+export async function regenerateComponent(component: string, context: GenerateContext) {
+  return (await prepareComponent(component, context))();
+}
 
-  await generator.generate(manifest);
-
-  return context.styling;
+/** Prepares every component, then throws listing every one that failed, or returns their writers. */
+async function prepareAll(components: string[], context: GenerateContext): Promise<Map<string, () => Promise<StyleTarget>>> {
+  const writers = new Map<string, () => Promise<StyleTarget>>();
+  const errors: string[] = [];
+  for (const name of components) {
+    try {
+      writers.set(name, await prepareComponent(name, context));
+    } catch (error) {
+      errors.push(error instanceof Error ? error.message : String(error));
+    }
+  }
+  if (errors.length > 0) throw new Error(errors.join("\n"));
+  return writers;
 }
 
 /**
@@ -177,6 +195,12 @@ export async function addCommand(components: string[], options: AddOptions) {
     }
   }
 
+  // Every recipe is read and compiled before the first file is written
+  const writers = await prepareAll(
+    [...order.keys()].filter((name) => !kept.has(name)),
+    context,
+  );
+
   const added = new Set<string>();
   for (const [name, component] of order) {
     if (kept.has(name)) {
@@ -185,7 +209,7 @@ export async function addCommand(components: string[], options: AddOptions) {
       );
       continue;
     }
-    await regenerateComponent(name, context);
+    await writers.get(name)!();
     await recordInstalledComponent(name);
     added.add(name);
     console.log(

@@ -165,6 +165,12 @@ function flatten(declarations: Declarations, at: Place, ctx: Context, out: Rule[
       }
       flatten(value as Declarations, { ...at, slot: target, chain: [], scope: chain }, ctx, out);
     } else {
+      if (!PROPERTY_KEY.test(key)) {
+        throw new Error(
+          `[prism] "${key}" in ${where} isn't a property, state, part or slot this version understands. ` +
+            `Update @defied/prism-cli, or use a recipe written for this version.`,
+        );
+      }
       if (typeof value !== "string" && !STRUCTURED_PROPERTIES.has(key)) {
         throw new Error(`[prism] "${key}" in ${where} must be a string value.`);
       }
@@ -211,10 +217,28 @@ export interface FlattenedRecipe {
  * resolve the conflict by stylesheet order rather than intent.
  */
 /** Every block a recipe nests is a plain object (recipes may come from JSON). */
+/**
+ * The top-level keys this reader understands. Anything else (a construct from
+ * a newer format, such as compound variants) is refused rather than dropped:
+ * a reader that ignores it would install a component missing those styles.
+ */
+const RECIPE_KEYS = new Set(["name", "format", "base", "slots", "variants", "defaultVariants"]);
+
+/** A property key: camelCase (Webkit… allowed) or a custom property. Other keys are constructs this reader doesn't know. */
+const PROPERTY_KEY = /^(--[a-zA-Z0-9_-]+|[a-zA-Z][a-zA-Z0-9]*)$/;
+
 function assertShape(recipe: Recipe) {
   const fail = (where: string) => {
     throw new Error(`[prism] ${where} in recipe "${recipe.name}" must be an object.`);
   };
+  const unknown = Object.keys(recipe).filter((key) => !RECIPE_KEYS.has(key));
+  if (unknown.length) {
+    throw new Error(
+      `[prism] Recipe "${recipe.name}" has ${unknown.map((k) => `"${k}"`).join(", ")}, which this version doesn't understand. ` +
+        `Known: ${[...RECIPE_KEYS].join(", ")}. Update @defied/prism-cli, or use a recipe written for this version.`,
+    );
+  }
+  if (recipe.defaultVariants !== undefined && !isBlock(recipe.defaultVariants)) fail("defaultVariants");
   if (!isBlock(recipe.base)) fail("base");
   if (recipe.slots !== undefined && !isBlock(recipe.slots)) fail("slots");
   for (const [slot, block] of Object.entries(recipe.slots ?? {})) if (!isBlock(block)) fail(`slots.${slot}`);

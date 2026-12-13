@@ -45,9 +45,37 @@ export function slotClass(
       classes.push(styles.variants[dimension]?.[String(value)]);
     }
   }
-  const joined = [...classes, ...extra].filter(Boolean).join(" ");
   const merge = mergers.get(slots);
-  return merge ? merge(joined) : joined;
+  const consumer = extra.filter(Boolean).join(" ");
+  const own = classes.filter(Boolean).join(" ");
+  if (!merge) return [own, consumer].filter(Boolean).join(" ");
+  if (!consumer || !styles) return merge([own, consumer].filter(Boolean).join(" "));
+  const dimensions = new Set(Object.keys(styles.variants).map(kebab));
+  const kept = own
+    .split(/\s+/)
+    .filter(Boolean)
+    .filter((cls) => {
+      const bare = withoutVariantPrefix(cls, dimensions);
+      // A variant's class (`data-[size=lg]:px-prism-6`) gives way to a consumer
+      // class for the same property, as an unprefixed one does
+      return bare === cls || merge(`${bare} ${consumer}`).split(" ").includes(bare);
+    });
+  return merge([...kept, consumer].join(" "));
+}
+
+/**
+ * The class without its leading variant modifiers: the Tailwind target
+ * prefixes a variant's classes with `data-[<dimension>=<value>]:` so they
+ * weigh what vanilla CSS's `[data-<dimension>]` selectors do. State
+ * modifiers (`hover:`, `data-[state=open]:`) stay: a consumer's plain class
+ * doesn't override the component's states, as with any Tailwind class.
+ */
+function withoutVariantPrefix(cls: string, dimensions: ReadonlySet<string>): string {
+  let rest = cls;
+  for (let m = /^data-\[([a-z0-9-]+)=[^\]]*\]:/.exec(rest); m && dimensions.has(m[1]!); m = /^data-\[([a-z0-9-]+)=[^\]]*\]:/.exec(rest)) {
+    rest = rest.slice(m[0].length);
+  }
+  return rest;
 }
 
 /**

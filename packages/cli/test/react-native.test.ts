@@ -185,6 +185,20 @@ describe("prism add (react-native)", () => {
     expect((await readConfig()).components).toEqual([]);
   });
 
+  it("refuses a recipe from a newer format, writing nothing, instead of installing it without what it doesn't know", async () => {
+    const registry = await fixtureRegistry({ toggle: { registryDependencies: ["switch"] } });
+    const recipePath = path.join(registry, "components/toggle/recipe.json");
+    const recipe = JSON.parse(await fs.readFile(recipePath, "utf8"));
+    const compound = { when: { size: "sm" }, styles: { opacity: "0.5" } };
+    await fs.writeFile(recipePath, JSON.stringify({ ...recipe, compoundVariants: [compound] }));
+
+    await expect(addCommand(["toggle"], { registry, checkRuntime: false })).rejects.toThrow(
+      /"compoundVariants", which this version doesn't understand/,
+    );
+    await expect(fs.readdir(components())).rejects.toThrow(/ENOENT/);
+    expect((await readConfig()).components).toEqual([]);
+  });
+
   it("installs dependencies first and warns about an unverified component", async () => {
     const registry = await fixtureRegistry({ toggle: { registryDependencies: ["switch"], native: "unverified" } });
 
