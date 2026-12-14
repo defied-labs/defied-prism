@@ -44,6 +44,11 @@ jobs:
       - name: Check registry style.json is up to date
         run: pnpm --filter @defied/prism-core check:registry
 
+      # apps/web and apps/vue-demos carry components exactly as the workspace
+      # CLI generates them; fails listing every file that drifted
+      - name: Check showcase components match the CLI output
+        run: pnpm --filter web ui:check
+
   test:
     name: Tests
     runs-on: ubuntu-latest
@@ -99,6 +104,11 @@ jobs:
 
       - name: Verify packed packages
         run: node scripts/verify-packs.mjs
+
+      # Every runtime import a released template has ever made must still be
+      # exported (users' copies never update); new imports must be recorded
+      - name: Runtime API compatibility
+        run: node scripts/check-runtime-api.mjs && pnpm test:scripts
 
       # Versions the pending changesets would release, then checks every
       # import/token a package or CLI template needs exists in the versions

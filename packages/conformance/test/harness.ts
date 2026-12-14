@@ -37,6 +37,15 @@ let page: Page | undefined;
 export async function openBrowser(): Promise<void> {
   browser = await chromium.launch();
   page = await browser.newPage({ viewport: { width: 400, height: 200 }, deviceScaleFactor: 1 });
+  // Freeze animation time for the page's life. A measurement must not depend
+  // on how long the page took: a finite, unfilled animation (a radio's
+  // fade-in) would otherwise end while page.hover() waits for actionability,
+  // drop out of getAnimations() and read as no keyframes, under load only.
+  // Rate 0 stops time without touching any computed style; read() still
+  // finishes transitions and rewinds animations explicitly.
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Animation.enable");
+  await cdp.send("Animation.setPlaybackRate", { playbackRate: 0 });
 }
 
 export async function closeBrowser(): Promise<void> {

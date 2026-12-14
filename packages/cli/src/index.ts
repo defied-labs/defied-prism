@@ -39,7 +39,7 @@ program
       "css",
     ]),
   )
-  .option("--components-path <path>", "Where components are written (default: src/components/ui)")
+  .option("--components-path <path>", "Where components are written (default: src/components/ui, or components/ui without a src/ directory)")
   .option("--primary <color>", "Brand color (hex, rgb() or oklch()); web only")
   .addOption(
     new Option("--package-manager <pm>", "Package manager (default: from the lockfile, else npm)").choices([
@@ -66,6 +66,7 @@ program
   .description("Add one or more components to your project")
   .addOption(styleOption())
   .option("--registry <path|url>", "Registry to install from")
+  .option("--allow-insecure-registry", "Allow a plain http:// registry on a non-loopback host, or a registry on a network share")
   .action(addCommand);
 
 program
@@ -73,6 +74,7 @@ program
   .description("Regenerate all installed components (--style switches the project's styling)")
   .addOption(styleOption())
   .option("--registry <path|url>", "Registry to install from")
+  .option("--allow-insecure-registry", "Allow a plain http:// registry on a non-loopback host, or a registry on a network share")
   .action(syncCommand);
 
 program

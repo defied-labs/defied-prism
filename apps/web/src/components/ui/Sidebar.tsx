@@ -33,13 +33,13 @@ const slots: StyleSlots = tailwindSlots({
     "base": "box-border sticky [top:0] [align-self:flex-start] flex flex-col shrink-0 [width:var(--prism-sidebar-width,_16rem)] h-[100dvh] z-(--prism-z-sticky) overflow-hidden border-solid border-prism-border bg-prism-bg-subtle text-prism-fg font-prism-sans leading-prism-normal [visibility:visible] [transform:none] [transition:width_var(--prism-duration-normal)_var(--prism-easing-emphasized),_transform_var(--prism-duration-normal)_var(--prism-easing-emphasized),_visibility_0s_linear_var(--prism-sidebar-hide-delay,_0s)] data-[state=open]:fixed data-[state=open]:inset-(--prism-sidebar-inset) data-[state=open]:[align-self:stretch] data-[state=open]:z-(--prism-z-modal) data-[state=open]:[width:min(var(--prism-sidebar-width,_16rem),_85vw)] data-[state=open]:[height:auto] data-[state=open]:[transform:none] data-[state=open]:[visibility:visible] data-[state=open]:shadow-prism-lg data-[state=closed]:fixed data-[state=closed]:inset-(--prism-sidebar-inset) data-[state=closed]:[align-self:stretch] data-[state=closed]:z-(--prism-z-modal) data-[state=closed]:[width:min(var(--prism-sidebar-width,_16rem),_85vw)] data-[state=closed]:[height:auto] data-[state=closed]:[transform:translateX(var(--prism-sidebar-offscreen))] data-[state=closed]:[visibility:hidden] data-[state=closed]:[--prism-sidebar-hide-delay:var(--prism-duration-normal)]",
     "variants": {
       "side": {
-        "left": "[order:0] [border-width:0_1px_0_0] [--prism-sidebar-inset:0_auto_0_0] [--prism-sidebar-offscreen:-100%]",
-        "right": "[order:1] [border-width:0_0_0_1px] [--prism-sidebar-inset:0_0_0_auto] [--prism-sidebar-offscreen:100%]"
+        "left": "data-[side=left]:[order:0] data-[side=left]:[border-width:0_1px_0_0] data-[side=left]:[--prism-sidebar-inset:0_auto_0_0] data-[side=left]:[--prism-sidebar-offscreen:-100%]",
+        "right": "data-[side=right]:[order:1] data-[side=right]:[border-width:0_0_0_1px] data-[side=right]:[--prism-sidebar-inset:0_0_0_auto] data-[side=right]:[--prism-sidebar-offscreen:100%]"
       },
       "collapsible": {
-        "rail": "data-[state=collapsed]:[width:var(--prism-sidebar-rail-width,_3.5rem)] data-[state=collapsed]:[overflow:visible] data-[state=collapsed]:[--prism-sidebar-fade:0] data-[state=collapsed]:[--prism-sidebar-overflow:visible]",
-        "offcanvas": "[--prism-sidebar-inner-min:calc(var(--prism-sidebar-width,_16rem)_-_1px)] data-[state=collapsed]:[width:0] data-[state=collapsed]:border-transparent data-[state=collapsed]:[visibility:hidden] data-[state=collapsed]:[--prism-sidebar-hide-delay:var(--prism-duration-normal)]",
-        "none": "data-[state=collapsed]:[width:var(--prism-sidebar-width,_16rem)]"
+        "rail": "data-[collapsible=rail]:data-[state=collapsed]:[width:var(--prism-sidebar-rail-width,_3.5rem)] data-[collapsible=rail]:data-[state=collapsed]:[overflow:visible] data-[collapsible=rail]:data-[state=collapsed]:[--prism-sidebar-fade:0] data-[collapsible=rail]:data-[state=collapsed]:[--prism-sidebar-overflow:visible]",
+        "offcanvas": "data-[collapsible=offcanvas]:[--prism-sidebar-inner-min:calc(var(--prism-sidebar-width,_16rem)_-_1px)] data-[collapsible=offcanvas]:data-[state=collapsed]:[width:0] data-[collapsible=offcanvas]:data-[state=collapsed]:border-transparent data-[collapsible=offcanvas]:data-[state=collapsed]:[visibility:hidden] data-[collapsible=offcanvas]:data-[state=collapsed]:[--prism-sidebar-hide-delay:var(--prism-duration-normal)]",
+        "none": "data-[collapsible=none]:data-[state=collapsed]:[width:var(--prism-sidebar-width,_16rem)]"
       }
     }
   },
@@ -103,6 +103,15 @@ const slots: StyleSlots = tailwindSlots({
 
 const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
+/** A ref that always holds the latest `value`, for effects and handlers to read. */
+function useLatest<T>(value: T): MutableRefObject<T> {
+  const ref = useRef(value);
+  useIsomorphicLayoutEffect(() => {
+    ref.current = value;
+  });
+  return ref;
+}
+
 type Side = "left" | "right";
 type Collapsible = "rail" | "offcanvas" | "none";
 type SidebarState = "expanded" | "collapsed" | "open" | "closed";
@@ -118,9 +127,9 @@ interface LayoutContextValue {
   setOpen: (open: boolean) => void;
   sidebarId: string;
   /** Every mounted `SidebarTrigger`: all of them count as inside the open panel. */
-  triggers: MutableRefObject<Set<HTMLElement>>;
+  triggersRef: MutableRefObject<Set<HTMLElement>>;
   /** The trigger used last, which gets focus back when the panel closes. */
-  lastTrigger: MutableRefObject<HTMLElement | null>;
+  lastTriggerRef: MutableRefObject<HTMLElement | null>;
   collapsible: Collapsible;
   setCollapsible: (collapsible: Collapsible) => void;
 }
@@ -168,29 +177,41 @@ function useSubmenu(part: string): SubmenuContextValue {
 
 /** True below `width` pixels. False during SSR and the first render, so markup matches. */
 function useBelow(width: number): boolean {
-  const [below, setBelow] = useState(false);
+  // What the media query said, and for which width
+  const [measured, setMeasured] = useState({ width, below: false });
   useEffect(() => {
-    if (width <= 0 || typeof window.matchMedia !== "function") {
-      setBelow(false);
-      return;
-    }
-    const query = window.matchMedia(`(max-width: ${width - 0.02}px)`);
-    const update = () => setBelow(query.matches);
+    if (width <= 0 || typeof window.matchMedia !== "function") return;
+    const query = window.matchMedia(belowQuery(width));
+    const update = () =>
+      setMeasured((prev) =>
+        prev.width === width && prev.below === query.matches ? prev : { width, below: query.matches },
+      );
     update();
     query.addEventListener("change", update);
     return () => query.removeEventListener("change", update);
   }, [width]);
-  return below;
+  if (width <= 0) return false;
+  if (measured.width === width) return measured.below;
+  // The width changed since it was measured (only after mount): ask now, so
+  // another width's answer never shows for a commit
+  return typeof window.matchMedia === "function" && window.matchMedia(belowQuery(width)).matches;
+}
+
+function belowQuery(width: number): string {
+  return `(max-width: ${width - 0.02}px)`;
 }
 
 /** Returns focus to the trigger used last (or any mounted trigger). */
 function focusTrigger(layout: LayoutContextValue) {
-  const last = layout.lastTrigger.current;
-  const target = last?.isConnected ? last : layout.triggers.current.values().next().value;
+  const last = layout.lastTriggerRef.current;
+  const target = last?.isConnected ? last : layout.triggersRef.current.values().next().value;
   target?.focus();
 }
 
-function sidebarState(layout: LayoutContextValue, collapsible: Collapsible): SidebarState {
+function sidebarState(
+  layout: Pick<LayoutContextValue, "mobile" | "open" | "collapsed">,
+  collapsible: Collapsible,
+): SidebarState {
   if (layout.mobile) return layout.open ? "open" : "closed";
   return layout.collapsed && collapsible !== "none" ? "collapsed" : "expanded";
 }
@@ -234,18 +255,17 @@ export const SidebarLayout = forwardRef<HTMLDivElement, SidebarLayoutProps>(
     const [collapsible, setCollapsible] = useState<Collapsible>("rail");
     const mobile = useBelow(collapseBelow);
     const sidebarId = `${useId()}-sidebar`;
-    const triggers = useRef(new Set<HTMLElement>());
-    const lastTrigger = useRef<HTMLElement | null>(null);
+    const triggersRef = useRef(new Set<HTMLElement>());
+    const lastTriggerRef = useRef<HTMLElement | null>(null);
 
-    const setOpenRef = useRef(setOpen);
-    setOpenRef.current = setOpen;
+    const setOpenRef = useLatest(setOpen);
     // Back to desktop: there is no panel left to have open. Only on a real
     // switch, so `defaultOpen` survives the first (always desktop) render
     const wasMobile = useRef(mobile);
     useEffect(() => {
       if (wasMobile.current && !mobile) setOpenRef.current(false);
       wasMobile.current = mobile;
-    }, [mobile]);
+    }, [mobile, setOpenRef]);
 
     const layout: LayoutContextValue = {
       mobile,
@@ -254,8 +274,8 @@ export const SidebarLayout = forwardRef<HTMLDivElement, SidebarLayoutProps>(
       open: mobile && open,
       setOpen,
       sidebarId,
-      triggers,
-      lastTrigger,
+      triggersRef,
+      lastTriggerRef,
       collapsible,
       setCollapsible,
     };
@@ -266,7 +286,7 @@ export const SidebarLayout = forwardRef<HTMLDivElement, SidebarLayoutProps>(
           {...props}
           ref={ref}
           data-slot="sidebar-layout"
-          data-state={sidebarState(layout, collapsible)}
+          data-state={sidebarState({ mobile, open: mobile && open, collapsed }, collapsible)}
           className={slotClass(slots, "layout", {}, className)}
         >
           {children}
@@ -293,10 +313,8 @@ function useInert(ref: MutableRefObject<HTMLElement | null>, inert: boolean) {
 
 /** The mobile panel is modal while it's shown. */
 function useModal(ref: MutableRefObject<HTMLElement | null>, layout: LayoutContextValue) {
-  const setOpenRef = useRef(layout.setOpen);
-  setOpenRef.current = layout.setOpen;
-  const layoutRef = useRef(layout);
-  layoutRef.current = layout;
+  const setOpenRef = useLatest(layout.setOpen);
+  const layoutRef = useLatest(layout);
   const { open } = layout;
   useEffect(() => {
     const panel = ref.current;
@@ -304,7 +322,7 @@ function useModal(ref: MutableRefObject<HTMLElement | null>, layout: LayoutConte
     const cleanups = [
       lockScroll(panel.ownerDocument),
       onDismiss({
-        inside: () => [panel, ...layoutRef.current.triggers.current],
+        inside: () => [panel, ...layoutRef.current.triggersRef.current],
         onDismiss: (reason) => {
           setOpenRef.current(false);
           if (reason === "escape") focusTrigger(layoutRef.current);
@@ -315,7 +333,7 @@ function useModal(ref: MutableRefObject<HTMLElement | null>, layout: LayoutConte
     return () => {
       for (const cleanup of cleanups.reverse()) cleanup();
     };
-  }, [open, ref]);
+  }, [open, ref, setOpenRef, layoutRef]);
 }
 
 /** Switching between desktop and mobile jumps instead of animating the sidebar across the screen. */
@@ -691,20 +709,20 @@ export interface SidebarTriggerProps extends Omit<IconButtonProps, "aria-label">
 export const SidebarTrigger = forwardRef<HTMLButtonElement, SidebarTriggerProps>(
   ({ "aria-label": label = "Toggle sidebar", variant = "ghost", className, children, onClick, ...props }, ref) => {
     const layout = useLayout("SidebarTrigger");
-    const { triggers, lastTrigger } = layout;
+    const { triggersRef, lastTriggerRef } = layout;
     // Registered while rendered, so every trigger counts as inside the open panel
     const node = useRef<HTMLButtonElement | null>(null);
     const register = useCallback(
       (button: HTMLButtonElement | null) => {
         const previous = node.current;
         if (previous && previous !== button) {
-          triggers.current.delete(previous);
-          if (lastTrigger.current === previous) lastTrigger.current = null;
+          triggersRef.current.delete(previous);
+          if (lastTriggerRef.current === previous) lastTriggerRef.current = null;
         }
         node.current = button;
-        if (button) triggers.current.add(button);
+        if (button) triggersRef.current.add(button);
       },
-      [triggers, lastTrigger],
+      [triggersRef, lastTriggerRef],
     );
     const composedRef = useComposedRefs(ref, register);
     const expanded = layout.mobile ? layout.open : layout.collapsible === "none" || !layout.collapsed;
@@ -723,7 +741,7 @@ export const SidebarTrigger = forwardRef<HTMLButtonElement, SidebarTriggerProps>
         onClick={(event) => {
           onClick?.(event);
           if (event.defaultPrevented) return;
-          lastTrigger.current = event.currentTarget;
+          lastTriggerRef.current = event.currentTarget;
           if (layout.mobile) layout.setOpen(!layout.open);
           else layout.setCollapsed(!layout.collapsed);
         }}

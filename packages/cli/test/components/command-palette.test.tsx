@@ -2,7 +2,7 @@
 import { rmSync } from "node:fs";
 import path from "node:path";
 import { createElement as h, type ReactNode } from "react";
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
@@ -271,5 +271,30 @@ describe("CommandPalette", () => {
     render(palette({}));
     await user.keyboard("{Control>}k{/Control}");
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+  it("grows out of the focused opener, not its autoFocus input", () => {
+    const app = (open: boolean) =>
+      h(
+        "main",
+        {},
+        h("button", { id: "opener" }, "Search"),
+        h(m.CommandPalette, { open }, h(m.CommandInput, { autoFocus: true }), h(m.CommandList, {}, h(m.CommandItem, { value: "a" }, "A"))),
+      );
+    const { rerender } = render(app(false));
+    const opener = document.getElementById("opener")!;
+    opener.getBoundingClientRect = () => ({ left: 0, top: 0, width: 100, height: 40 }) as DOMRect;
+    const inputRect = vi
+      .spyOn(HTMLInputElement.prototype, "getBoundingClientRect")
+      .mockReturnValue({ left: 400, top: 300, width: 200, height: 20 } as DOMRect);
+    opener.focus();
+    try {
+      act(() => rerender(app(true)));
+    } finally {
+      inputRect.mockRestore();
+    }
+    expect(document.activeElement).toBe(input());
+    const style = screen.getByRole("dialog").style;
+    expect(style.getPropertyValue("--prism-zoom-x")).toBe(`${Math.round(50 - window.innerWidth / 2)}px`);
+    expect(style.getPropertyValue("--prism-zoom-y")).toBe(`${Math.round(20 - window.innerHeight / 2)}px`);
   });
 });

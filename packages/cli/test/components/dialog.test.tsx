@@ -2,7 +2,7 @@
 import { rmSync } from "node:fs";
 import path from "node:path";
 import { createElement as h, useState } from "react";
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
@@ -299,5 +299,46 @@ describe("DialogClose", () => {
     expect(style.getPropertyValue("--prism-zoom-x")).toBe(`${Math.round(50 - window.innerWidth / 2)}px`);
     expect(style.getPropertyValue("--prism-zoom-y")).toBe(`${Math.round(20 - window.innerHeight / 2)}px`);
     expect(dialogEl()!.getAttribute("data-state")).toBe("open");
+  });
+  it("a controlled open grows out of the focused opener, not an autoFocus field inside", () => {
+    const app = (open: boolean) =>
+      h(
+        "main",
+        {},
+        h("button", { id: "opener" }, "Open"),
+        h(m.Dialog, { open }, h(m.DialogContent, { "aria-label": "D" }, h("input", { autoFocus: true }))),
+      );
+    const { rerender } = render(app(false));
+    const opener = document.getElementById("opener")!;
+    opener.getBoundingClientRect = () => ({ left: 0, top: 0, width: 100, height: 40 }) as DOMRect;
+    const inputRect = vi
+      .spyOn(HTMLInputElement.prototype, "getBoundingClientRect")
+      .mockReturnValue({ left: 400, top: 300, width: 200, height: 20 } as DOMRect);
+    opener.focus();
+    try {
+      act(() => rerender(app(true)));
+    } finally {
+      inputRect.mockRestore();
+    }
+    expect(document.activeElement?.tagName).toBe("INPUT");
+    const style = dialogEl()!.style;
+    expect(style.getPropertyValue("--prism-zoom-x")).toBe(`${Math.round(50 - window.innerWidth / 2)}px`);
+    expect(style.getPropertyValue("--prism-zoom-y")).toBe(`${Math.round(20 - window.innerHeight / 2)}px`);
+  });
+
+  it("keeps its origin when the consumer's style changes while open; the consumer's value wins", async () => {
+    const user = userEvent.setup();
+    const page = (style: Record<string, string>) => profileDialog({}, { style });
+    const { rerender } = render(page({ "--prism-zoom-x": "7px", color: "red" }));
+    const trigger = screen.getByRole("button", { name: "Edit profile" });
+    trigger.getBoundingClientRect = () => ({ left: 0, top: 0, width: 100, height: 40 }) as DOMRect;
+    await user.click(trigger);
+    expect(dialogEl()!.style.getPropertyValue("--prism-zoom-x")).toBe("7px");
+
+    rerender(page({ color: "blue" }));
+    const style = dialogEl()!.style;
+    expect(style.color).toBe("blue");
+    expect(style.getPropertyValue("--prism-zoom-x")).toBe(`${Math.round(50 - window.innerWidth / 2)}px`);
+    expect(style.getPropertyValue("--prism-zoom-y")).toBe(`${Math.round(20 - window.innerHeight / 2)}px`);
   });
 });

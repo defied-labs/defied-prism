@@ -6,10 +6,12 @@ import {
   useContext,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   type ButtonHTMLAttributes,
   type FocusEvent,
   type HTMLAttributes,
+  type MutableRefObject,
   type PointerEvent,
   type ReactElement,
   type Ref,
@@ -30,6 +32,17 @@ import {
 
 // Filled in by `prism add` from the component's recipe.
 const slots: StyleSlots = {{STYLE_SLOTS}};
+
+const useIsomorphicLayoutEffect = typeof document === "undefined" ? useEffect : useLayoutEffect;
+
+/** A ref that always holds the latest `value`, for effects and handlers to read. */
+function useLatest<T>(value: T): MutableRefObject<T> {
+  const ref = useRef(value);
+  useIsomorphicLayoutEffect(() => {
+    ref.current = value;
+  });
+  return ref;
+}
 
 interface TooltipContextValue {
   open: boolean;
@@ -88,8 +101,7 @@ export const Tooltip = forwardRef<HTMLSpanElement, TooltipProps>(
       });
     }, [open, send]);
 
-    const onOpenChangeRef = useRef(onOpenChange);
-    onOpenChangeRef.current = onOpenChange;
+    const onOpenChangeRef = useLatest(onOpenChange);
     const firstRender = useRef(true);
     useEffect(() => {
       if (firstRender.current) {
@@ -97,7 +109,7 @@ export const Tooltip = forwardRef<HTMLSpanElement, TooltipProps>(
         return;
       }
       onOpenChangeRef.current?.(open);
-    }, [open]);
+    }, [open, onOpenChangeRef]);
 
     return (
       <TooltipContext.Provider value={{ open, contentId, send }}>

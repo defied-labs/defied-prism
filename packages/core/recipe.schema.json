@@ -1,0 +1,345 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://unpkg.com/@defied/prism-core/recipe.schema.json",
+  "title": "Prism recipe",
+  "description": "A Prism component recipe, formats 1 to 2. Generated from @defied/prism-style-engine; do not edit.",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "format": {
+      "type": "number",
+      "enum": [
+        1,
+        2
+      ]
+    },
+    "base": {
+      "$ref": "#/$defs/Declarations"
+    },
+    "slots": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/Declarations"
+      }
+    },
+    "variants": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "propertyNames": {
+          "type": "string"
+        },
+        "additionalProperties": {
+          "$ref": "#/$defs/Declarations"
+        }
+      }
+    },
+    "defaultVariants": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "name",
+    "base"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "Declarations": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "property": {
+                      "type": "string"
+                    },
+                    "duration": {
+                      "type": "string"
+                    },
+                    "easing": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "number"
+                            }
+                          ],
+                          "minItems": 4,
+                          "maxItems": 4,
+                          "items": false
+                        }
+                      ]
+                    },
+                    "delay": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "property",
+                    "duration"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "keyframes": {
+                      "type": "string"
+                    },
+                    "duration": {
+                      "type": "string"
+                    },
+                    "easing": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "number"
+                            }
+                          ],
+                          "minItems": 4,
+                          "maxItems": 4,
+                          "items": false
+                        }
+                      ]
+                    },
+                    "delay": {
+                      "type": "string"
+                    },
+                    "iterations": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "string",
+                          "const": "infinite"
+                        }
+                      ]
+                    },
+                    "direction": {
+                      "type": "string",
+                      "enum": [
+                        "normal",
+                        "reverse",
+                        "alternate",
+                        "alternate-reverse"
+                      ]
+                    },
+                    "fill": {
+                      "type": "string",
+                      "enum": [
+                        "none",
+                        "forwards",
+                        "backwards",
+                        "both"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "keyframes",
+                    "duration"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "x": {
+                      "type": "string"
+                    },
+                    "y": {
+                      "type": "string"
+                    },
+                    "blur": {
+                      "type": "string"
+                    },
+                    "spread": {
+                      "type": "string"
+                    },
+                    "color": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "x",
+                    "y",
+                    "blur",
+                    "color"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "width": {
+                    "type": "string"
+                  },
+                  "style": {
+                    "type": "string",
+                    "enum": [
+                      "solid",
+                      "dashed",
+                      "dotted",
+                      "none"
+                    ]
+                  },
+                  "color": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "width",
+                  "style",
+                  "color"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "translateX": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "translateX"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "translateY": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "translateY"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "scale": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "scale"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "scaleX": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "scaleX"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "scaleY": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "scaleY"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "rotate": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "rotate"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "$ref": "#/$defs/Declarations"
+          }
+        ]
+      }
+    }
+  }
+}

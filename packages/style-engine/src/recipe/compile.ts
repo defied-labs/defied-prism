@@ -218,11 +218,42 @@ export interface FlattenedRecipe {
  */
 /** Every block a recipe nests is a plain object (recipes may come from JSON). */
 /**
- * The top-level keys this reader understands. Anything else (a construct from
- * a newer format, such as compound variants) is refused rather than dropped:
- * a reader that ignores it would install a component missing those styles.
+ * The highest recipe format this reader compiles. A recipe's `format` is the
+ * minimum reader version it needs: a newer one is refused with "update", not
+ * compiled without the constructs this reader doesn't know (compound variants
+ * are format 3).
  */
-const RECIPE_KEYS = new Set(["name", "format", "base", "slots", "variants", "defaultVariants"]);
+export const MAX_RECIPE_FORMAT = 2;
+
+/**
+ * The top-level keys this reader understands: the second guard, after the
+ * format check. Anything else is refused rather than dropped: a reader that
+ * ignores it would install a component missing those styles.
+ */
+export const RECIPE_KEYS: ReadonlySet<string> = new Set(["name", "format", "base", "slots", "variants", "defaultVariants"]);
+
+/**
+ * Refuses a recipe whose `format` this reader can't compile: one newer than
+ * MAX_RECIPE_FORMAT ("update"), or one that isn't a positive integer. Runs
+ * before every other check, so a newer recipe gets the update message rather
+ * than an error about a construct it introduced.
+ */
+export function assertRecipeFormat(recipe: Recipe): void {
+  const format = (recipe as { format?: unknown }).format;
+  const name = JSON.stringify(recipe.name);
+  if (format === undefined) return;
+  if (typeof format !== "number" || !Number.isInteger(format) || format < 1) {
+    throw new Error(
+      `[prism] Recipe ${name} has a malformed format ${JSON.stringify(format)}: expected a whole number from 1 up, or none (format 1).`,
+    );
+  }
+  if (format > MAX_RECIPE_FORMAT) {
+    throw new Error(
+      `[prism] Recipe ${name} is format ${format}, but this version reads recipe formats 1 to ${MAX_RECIPE_FORMAT}. ` +
+        `Update @defied/prism-cli to install it.`,
+    );
+  }
+}
 
 /** A property key: camelCase (Webkit… allowed) or a custom property. Other keys are constructs this reader doesn't know. */
 const PROPERTY_KEY = /^(--[a-zA-Z0-9_-]+|[a-zA-Z][a-zA-Z0-9]*)$/;
@@ -263,12 +294,8 @@ function formatTwoConstruct(declarations: Declarations, inState: boolean): strin
   return null;
 }
 
-/** `format` is absent or 2, and 2 whenever a format-2 construct is used. */
-function assertFormat(recipe: Recipe) {
-  const format = recipe.format as unknown;
-  if (format !== undefined && format !== 1 && format !== 2) {
-    throw new Error(`[prism] Recipe "${recipe.name}" has unsupported format ${JSON.stringify(format)}; expected 1, 2 or none.`);
-  }
+/** `format` is 2 whenever a format-2 construct is used (its value was checked first). */
+function assertFormatTwoDeclared(recipe: Recipe) {
   if (recipe.format === 2) return;
   const blocks = [
     recipe.base,
@@ -366,6 +393,7 @@ export interface CompileOptions {
 }
 
 export function flattenRecipe(recipe: Recipe, options: CompileOptions = {}): FlattenedRecipe {
+  assertRecipeFormat(recipe);
   if (!/^[a-z][a-z0-9-]*$/.test(recipe.name)) {
     throw new Error(`[prism] Recipe name "${recipe.name}" must be kebab-case.`);
   }
@@ -452,7 +480,7 @@ export function flattenRecipe(recipe: Recipe, options: CompileOptions = {}): Fla
   }
 
   // Last, so a malformed block reports its own error first
-  assertFormat(recipe);
+  assertFormatTwoDeclared(recipe);
 
   return { slots, rules, tokens: [...tokens].sort() };
 }

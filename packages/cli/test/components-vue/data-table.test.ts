@@ -273,3 +273,65 @@ describe("DataTable sort icon (vue)", () => {
     expect(rotation()).toBe("0deg");
   });
 });
+
+describe("DataTable key accessors (vue)", () => {
+  // Plain data only, as a server can pass it as props
+  const keyColumns = JSON.parse(
+    JSON.stringify([
+      { id: "name", header: "Name", accessor: "name", sortable: true, rowHeader: true },
+      { id: "age", header: "Age", accessor: "age", sortable: true },
+      { id: "id", header: "ID", accessor: "id" },
+    ]),
+  );
+
+  it("reads cells by property name", () => {
+    renderTable({ columns: keyColumns });
+    expect(bodyNames()).toEqual(["Bob", "Alice", "Carol"]);
+    const cells = within(screen.getAllByRole("row")[2]!).getAllByRole("cell").map((c) => c.textContent);
+    expect(cells).toEqual(["41", "a"]);
+  });
+
+  it("passes the key's value to a #cell-<id> slot", () => {
+    render({
+      render: () =>
+        h(
+          m.DataTable,
+          { caption: "People", columns: keyColumns, data: people, getRowId: (p: Person) => p.id },
+          { "cell-age": ({ value }: { value: unknown }) => h("em", `${value}y`) },
+        ),
+    });
+    expect(screen.getByText("41y").tagName).toBe("EM");
+  });
+
+  it("sorts by a key accessor in both directions", async () => {
+    const user = userEvent.setup();
+    renderTable({ columns: keyColumns });
+
+    await user.click(sortButton(/Age/));
+    expect(header(/Age/).getAttribute("aria-sort")).toBe("ascending");
+    expect(bodyNames()).toEqual(["Carol", "Bob", "Alice"]);
+
+    await user.click(sortButton(/Age/));
+    expect(bodyNames()).toEqual(["Alice", "Bob", "Carol"]);
+
+    await user.click(sortButton(/Name/));
+    expect(bodyNames()).toEqual(["Alice", "Bob", "Carol"]);
+  });
+
+  it("passes the key's value to cell and compare, mixed with function accessors", async () => {
+    const user = userEvent.setup();
+    const compare = vi.fn((a: unknown, b: unknown) => String(b).localeCompare(String(a)));
+    renderTable({
+      columns: [
+        { id: "name", header: "Name", accessor: (p: Person) => p.name, rowHeader: true },
+        { id: "id", header: "ID", accessor: "id", sortable: true, compare, cell: (_p: Person, v: unknown) => `#${v}` },
+      ],
+    });
+    expect(screen.getByText("#a")).toBeInTheDocument();
+
+    await user.click(sortButton(/ID/));
+    expect(compare).toHaveBeenCalled();
+    expect(compare.mock.calls.flat().every((v) => typeof v === "string")).toBe(true);
+    expect(bodyNames()).toEqual(["Carol", "Bob", "Alice"]);
+  });
+});

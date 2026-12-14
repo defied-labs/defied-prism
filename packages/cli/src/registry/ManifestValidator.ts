@@ -1,5 +1,6 @@
 import type { ComponentManifest } from "./ComponentManifest";
 import { validateContract } from "./contract";
+import { sanitizeText } from "./safety";
 
 const RELEASE_VERSION = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
 
@@ -76,7 +77,7 @@ export class ManifestValidator {
       manifest.metadata.name.toLowerCase() !== componentName.toLowerCase()
     ) {
       throw new Error(
-        `[prism] Component name mismatch: requested "${componentName}", but manifest declares "${manifest.metadata.name}".`,
+        `[prism] Component name mismatch: requested "${componentName}", but manifest declares "${sanitizeText(String(manifest.metadata.name), 80)}".`,
       );
     }
 

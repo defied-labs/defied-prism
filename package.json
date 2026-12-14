@@ -15,7 +15,9 @@
     "dev:web": "turbo -F web dev",
     "test": "turbo test",
     "version": "changeset version && pnpm --filter @defied/prism-core registry:since",
-    "release": "pnpm build && node scripts/check-release-deps.mjs && changeset publish"
+    "release": "pnpm build && node scripts/check-release-deps.mjs && node scripts/check-runtime-api.mjs && changeset publish",
+    "check:runtime-api": "turbo build --filter=@defied/prism-core --filter=@defied/prism-react --filter=@defied/prism-vue --filter=@defied/prism-react-native --filter=@defied/prism-tokens && node scripts/check-runtime-api.mjs",
+    "test:scripts": "node --test scripts/check-runtime-api.test.mjs"
   },
   "devDependencies": {
     "@changesets/cli": "^2.31.1",

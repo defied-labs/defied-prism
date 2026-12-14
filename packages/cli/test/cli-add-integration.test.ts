@@ -12,6 +12,8 @@ describe("CLI Integration: prism init && prism add button", () => {
   beforeEach(async () => {
     originalCwd = process.cwd();
     tempDir = await fs.mkdtemp(join(tmpdir(), "prism-integration-"));
+    // A project with src/, so init's default is src/components/ui (init-flows covers the no-src default)
+    await fs.mkdir(join(tempDir, "src"));
     process.chdir(tempDir);
   });
 
@@ -73,6 +75,7 @@ describe("CLI Integration: registry dependencies", () => {
 
   beforeEach(async () => {
     tempDir = await fs.mkdtemp(join(tmpdir(), "prism-deps-"));
+    await fs.mkdir(join(tempDir, "src"));
     run("init");
   });
   afterEach(() => fs.rm(tempDir, { recursive: true, force: true }));

@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, statSync } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 
@@ -25,7 +25,7 @@ export interface InitOptions {
   framework?: PrismConfig["framework"];
   /** Default: tailwind when the project uses Tailwind (or has no package.json), else css-modules. Web only. */
   style?: Styling;
-  /** Where components are written. Default: src/components/ui. */
+  /** Where components are written. Default: src/components/ui, or components/ui when the project has no src/ directory. */
   componentsPath?: string;
   /** Brand color. Default: none (Prism's palette). Web only for now. */
   primary?: string;
@@ -60,7 +60,16 @@ const STYLESHEET_CANDIDATES = [
 
 const TAILWIND_IMPORT = /^\s*@import\s+["']tailwindcss["'].*$/m;
 
-const DEFAULT_COMPONENTS_PATH = "src/components/ui";
+/**
+ * Where components go unless told otherwise: next to the app's code. Under
+ * src/ when the project has one (Vite, create-next-app --src-dir), else at
+ * the root, beside app/ (create-next-app's default).
+ */
+export function defaultComponentsPath(cwd: string): string {
+  return statSync(path.join(cwd, "src"), { throwIfNoEntry: false })?.isDirectory()
+    ? "src/components/ui"
+    : "components/ui";
+}
 
 const isInteractive = () => Boolean(process.stdin.isTTY && process.stdout.isTTY);
 const isCI = () => Boolean(process.env.CI) && process.env.CI !== "false";
@@ -351,12 +360,12 @@ export async function planInit(options: InitOptions, cwd: string, automated: boo
             ],
           })));
 
+  const suggestedPath = defaultComponentsPath(cwd);
   const componentsPath =
     options.componentsPath ??
     (automated
-      ? DEFAULT_COMPONENTS_PATH
-      : (await input({ message: "Components directory", default: DEFAULT_COMPONENTS_PATH })).trim() ||
-        DEFAULT_COMPONENTS_PATH);
+      ? suggestedPath
+      : (await input({ message: "Components directory", default: suggestedPath })).trim() || suggestedPath);
 
   const primary = options.primary ?? (automated || native ? undefined : await promptBrandColor());
 
@@ -379,11 +388,20 @@ async function pickComponents(offered: string[]): Promise<string[]> {
   });
 }
 
-/** The non-interactive command that reproduces a plan, for CI and scripts. */
-export function automationCommand(plan: InitPlan, options: Pick<InitOptions, "install" | "force"> = {}): string {
+/**
+ * The non-interactive command that reproduces a plan, for CI and scripts.
+ * The components path is left out only when it's `defaultComponentsPath`,
+ * the project's default as detected before init wrote anything.
+ */
+export function automationCommand(
+  plan: InitPlan,
+  options: Pick<InitOptions, "install" | "force"> & { defaultComponentsPath?: string } = {},
+): string {
   const args = ["npx @defied/prism-cli init --yes", `--framework ${plan.framework}`];
   if (plan.styling) args.push(`--style ${plan.styling}`);
-  if (plan.componentsPath !== DEFAULT_COMPONENTS_PATH) args.push(`--components-path ${JSON.stringify(plan.componentsPath)}`);
+  if (plan.componentsPath !== options.defaultComponentsPath) {
+    args.push(`--components-path ${JSON.stringify(plan.componentsPath)}`);
+  }
   if (plan.primary) args.push(`--primary ${JSON.stringify(plan.primary)}`);
   if (plan.packageManager) args.push(`--package-manager ${plan.packageManager}`);
   if (options.install === false) args.push("--no-install");
@@ -433,6 +451,8 @@ const NATIVE_PROVIDER_STEP = `Wrap your app root in the provider (it brings Pris
 export async function initCommand(options: InitOptions = {}) {
   const cwd = options.cwd ?? process.cwd();
   const automated = isAutomated(options);
+  // Before init writes anything (the theme may create src/)
+  const suggestedPath = defaultComponentsPath(cwd);
   const plan = await planInit(options, cwd, automated);
   if (!plan) {
     console.log("Cancelled: prism.json was left as it was.");
@@ -479,6 +499,6 @@ export async function initCommand(options: InitOptions = {}) {
   console.log(`\nNext steps:\n${manual.map((step, i) => `  ${i + 1}. ${step}`).join("\n")}`);
 
   if (!automated) {
-    console.log(`\nSame setup without questions (CI, scripts):\n  ${automationCommand(plan, options)}`);
+    console.log(`\nSame setup without questions (CI, scripts):\n  ${automationCommand(plan, { ...options, defaultComponentsPath: suggestedPath })}`);
   }
 }

@@ -6,11 +6,11 @@ import {
   useContext,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   type HTMLAttributes,
   type MutableRefObject,
   type ReactElement,
-  type ReactNode,
   type Ref,
 } from "react";
 import { Slot, useComposedRefs, useControllableState, usePresence } from "@defied/prism-react";
@@ -28,19 +28,30 @@ const slots: StyleSlots = tailwindSlots({
     "base": "absolute z-(--prism-z-dropdown) box-border [width:max-content] max-w-[20rem] p-prism-4 rounded-prism-md border border-solid border-prism-border bg-prism-bg text-prism-fg shadow-prism-md font-prism-sans text-prism-sm leading-prism-normal [animation:prism-roll-in_var(--prism-duration-normal)_var(--prism-easing-emphasized)] data-[state=closed]:pointer-events-none data-[state=closed]:[animation:prism-roll-out_var(--prism-duration-fast)_var(--prism-easing-exit)_forwards] focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:var(--prism-focus-ring-offset)]",
     "variants": {
       "side": {
-        "top": "bottom-[100%] left-(--prism-popover-start) right-(--prism-popover-end) [translate:var(--prism-popover-shift)_0] mb-prism-2 [transform-origin:bottom] [--prism-roll-y:1] [--prism-roll-top:100%] [--prism-roll-bottom:0]",
-        "bottom": "top-[100%] left-(--prism-popover-start) right-(--prism-popover-end) [translate:var(--prism-popover-shift)_0] mt-prism-2 [transform-origin:top]",
-        "left": "right-[100%] top-(--prism-popover-start) bottom-(--prism-popover-end) [translate:0_var(--prism-popover-shift)] mr-prism-2 [transform-origin:top]",
-        "right": "left-[100%] top-(--prism-popover-start) bottom-(--prism-popover-end) [translate:0_var(--prism-popover-shift)] ml-prism-2 [transform-origin:top]"
+        "top": "data-[side=top]:bottom-[100%] data-[side=top]:left-(--prism-popover-start) data-[side=top]:right-(--prism-popover-end) data-[side=top]:[translate:var(--prism-popover-shift)_0] data-[side=top]:mb-prism-2 data-[side=top]:[transform-origin:bottom] data-[side=top]:[--prism-roll-y:1] data-[side=top]:[--prism-roll-top:100%] data-[side=top]:[--prism-roll-bottom:0]",
+        "bottom": "data-[side=bottom]:top-[100%] data-[side=bottom]:left-(--prism-popover-start) data-[side=bottom]:right-(--prism-popover-end) data-[side=bottom]:[translate:var(--prism-popover-shift)_0] data-[side=bottom]:mt-prism-2 data-[side=bottom]:[transform-origin:top]",
+        "left": "data-[side=left]:right-[100%] data-[side=left]:top-(--prism-popover-start) data-[side=left]:bottom-(--prism-popover-end) data-[side=left]:[translate:0_var(--prism-popover-shift)] data-[side=left]:mr-prism-2 data-[side=left]:[transform-origin:top]",
+        "right": "data-[side=right]:left-[100%] data-[side=right]:top-(--prism-popover-start) data-[side=right]:bottom-(--prism-popover-end) data-[side=right]:[translate:0_var(--prism-popover-shift)] data-[side=right]:ml-prism-2 data-[side=right]:[transform-origin:top]"
       },
       "align": {
-        "start": "[--prism-popover-start:0] [--prism-popover-end:auto] [--prism-popover-shift:0%]",
-        "center": "[--prism-popover-start:50%] [--prism-popover-end:auto] [--prism-popover-shift:-50%]",
-        "end": "[--prism-popover-start:auto] [--prism-popover-end:0] [--prism-popover-shift:0%]"
+        "start": "data-[align=start]:[--prism-popover-start:0] data-[align=start]:[--prism-popover-end:auto] data-[align=start]:[--prism-popover-shift:0%]",
+        "center": "data-[align=center]:[--prism-popover-start:50%] data-[align=center]:[--prism-popover-end:auto] data-[align=center]:[--prism-popover-shift:-50%]",
+        "end": "data-[align=end]:[--prism-popover-start:auto] data-[align=end]:[--prism-popover-end:0] data-[align=end]:[--prism-popover-shift:0%]"
       }
     }
   }
 });
+
+const useIsomorphicLayoutEffect = typeof document === "undefined" ? useEffect : useLayoutEffect;
+
+/** A ref that always holds the latest `value`, for effects and handlers to read. */
+function useLatest<T>(value: T): MutableRefObject<T> {
+  const ref = useRef(value);
+  useIsomorphicLayoutEffect(() => {
+    ref.current = value;
+  });
+  return ref;
+}
 
 interface PopoverContextValue {
   open: boolean;
@@ -99,53 +110,54 @@ export interface PopoverTriggerProps extends ButtonProps {
   asChild?: boolean;
 }
 
-function renderButton(
-  asChild: boolean,
-  ref: Ref<HTMLButtonElement>,
-  props: ButtonProps,
-  children: ReactNode,
-  defaults: { variant: ButtonProps["variant"]; slot: string },
-) {
-  if (asChild) {
-    // Button's visual props mean nothing on the consumer's element
-    const rest: Record<string, unknown> = { ...props };
-    for (const key of ["variant", "size", "fullWidth", "loading"] as const) delete rest[key];
-    return (
-      <Slot ref={ref as Ref<HTMLElement>} {...(rest as HTMLAttributes<HTMLElement>)}>
-        {children as ReactElement}
-      </Slot>
-    );
-  }
-  return (
-    <Button variant={defaults.variant} data-slot={defaults.slot} {...props} ref={ref}>
-      {children}
-    </Button>
-  );
+interface PopoverButtonProps extends PopoverTriggerProps {
+  fallbackVariant: ButtonProps["variant"];
+  fallbackSlot: string;
 }
 
+const PopoverButton = forwardRef<HTMLButtonElement, PopoverButtonProps>(
+  ({ asChild = false, fallbackVariant, fallbackSlot, children, ...props }, ref) => {
+    if (asChild) {
+      // Button's visual props mean nothing on the consumer's element
+      const rest: Record<string, unknown> = { ...props };
+      for (const key of ["variant", "size", "fullWidth", "loading"] as const) delete rest[key];
+      return (
+        <Slot ref={ref as Ref<HTMLElement>} {...(rest as HTMLAttributes<HTMLElement>)}>
+          {children as ReactElement}
+        </Slot>
+      );
+    }
+    return (
+      <Button variant={fallbackVariant} data-slot={fallbackSlot} {...props} ref={ref}>
+        {children}
+      </Button>
+    );
+  },
+);
+PopoverButton.displayName = "PopoverButton";
+
 export const PopoverTrigger = forwardRef<HTMLButtonElement, PopoverTriggerProps>(
-  ({ asChild = false, children, onClick, ...props }, ref) => {
+  ({ onClick, ...props }, ref) => {
     const { open, setOpen, contentId, triggerRef } = usePopover("PopoverTrigger");
     const composedRef = useComposedRefs<HTMLButtonElement>(
       ref,
       triggerRef as MutableRefObject<HTMLButtonElement | null>,
     );
-    return renderButton(
-      asChild,
-      composedRef,
-      {
-        ...props,
-        "aria-haspopup": "dialog",
-        "aria-expanded": open,
-        "aria-controls": open ? contentId : undefined,
-        "data-state": open ? "open" : "closed",
-        onClick: (event) => {
+    return (
+      <PopoverButton
+        {...props}
+        ref={composedRef}
+        fallbackVariant="outline"
+        fallbackSlot="popover-trigger"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-controls={open ? contentId : undefined}
+        data-state={open ? "open" : "closed"}
+        onClick={(event) => {
           onClick?.(event);
           if (!event.defaultPrevented) setOpen(!open);
-        },
-      } as ButtonProps,
-      children,
-      { variant: "outline", slot: "popover-trigger" },
+        }}
+      />
     );
   },
 );
@@ -172,10 +184,8 @@ export const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(
     // Lingers with data-state="closed" while the exit animation plays
     const { present, state } = usePresence(popover.open, contentRef);
 
-    const setOpenRef = useRef(popover.setOpen);
-    setOpenRef.current = popover.setOpen;
-    const initialFocusRef = useRef(initialFocus);
-    initialFocusRef.current = initialFocus;
+    const setOpenRef = useLatest(popover.setOpen);
+    const initialFocusRef = useLatest(initialFocus);
 
     useEffect(() => {
       const content = contentRef.current;
@@ -189,7 +199,7 @@ export const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(
           if (reason === "escape") popover.triggerRef.current?.focus();
         },
       });
-    }, [popover.open, popover.triggerRef]);
+    }, [popover.open, popover.triggerRef, setOpenRef, initialFocusRef]);
 
     if (!present) return null;
 
@@ -214,22 +224,21 @@ PopoverContent.displayName = "PopoverContent";
 
 /** Closes the popover and returns focus to the trigger. */
 export const PopoverClose = forwardRef<HTMLButtonElement, PopoverTriggerProps>(
-  ({ asChild = false, children, onClick, ...props }, ref) => {
+  ({ onClick, ...props }, ref) => {
     const { setOpen, triggerRef } = usePopover("PopoverClose");
-    return renderButton(
-      asChild,
-      ref,
-      {
-        ...props,
-        onClick: (event) => {
+    return (
+      <PopoverButton
+        {...props}
+        ref={ref}
+        fallbackVariant="secondary"
+        fallbackSlot="popover-close"
+        onClick={(event) => {
           onClick?.(event);
           if (event.defaultPrevented) return;
           setOpen(false);
           triggerRef.current?.focus();
-        },
-      },
-      children,
-      { variant: "secondary", slot: "popover-close" },
+        }}
+      />
     );
   },
 );

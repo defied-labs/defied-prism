@@ -6,11 +6,11 @@ import {
   useContext,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   type HTMLAttributes,
   type MutableRefObject,
   type ReactElement,
-  type ReactNode,
   type Ref,
 } from "react";
 import { Slot, useComposedRefs, useControllableState, usePresence } from "@defied/prism-react";
@@ -19,6 +19,17 @@ import { Button, type ButtonProps } from "./Button";
 
 // Filled in by `prism add` from the component's recipe.
 const slots: StyleSlots = {{STYLE_SLOTS}};
+
+const useIsomorphicLayoutEffect = typeof document === "undefined" ? useEffect : useLayoutEffect;
+
+/** A ref that always holds the latest `value`, for effects and handlers to read. */
+function useLatest<T>(value: T): MutableRefObject<T> {
+  const ref = useRef(value);
+  useIsomorphicLayoutEffect(() => {
+    ref.current = value;
+  });
+  return ref;
+}
 
 interface PopoverContextValue {
   open: boolean;
@@ -77,53 +88,54 @@ export interface PopoverTriggerProps extends ButtonProps {
   asChild?: boolean;
 }
 
-function renderButton(
-  asChild: boolean,
-  ref: Ref<HTMLButtonElement>,
-  props: ButtonProps,
-  children: ReactNode,
-  defaults: { variant: ButtonProps["variant"]; slot: string },
-) {
-  if (asChild) {
-    // Button's visual props mean nothing on the consumer's element
-    const rest: Record<string, unknown> = { ...props };
-    for (const key of ["variant", "size", "fullWidth", "loading"] as const) delete rest[key];
-    return (
-      <Slot ref={ref as Ref<HTMLElement>} {...(rest as HTMLAttributes<HTMLElement>)}>
-        {children as ReactElement}
-      </Slot>
-    );
-  }
-  return (
-    <Button variant={defaults.variant} data-slot={defaults.slot} {...props} ref={ref}>
-      {children}
-    </Button>
-  );
+interface PopoverButtonProps extends PopoverTriggerProps {
+  fallbackVariant: ButtonProps["variant"];
+  fallbackSlot: string;
 }
 
+const PopoverButton = forwardRef<HTMLButtonElement, PopoverButtonProps>(
+  ({ asChild = false, fallbackVariant, fallbackSlot, children, ...props }, ref) => {
+    if (asChild) {
+      // Button's visual props mean nothing on the consumer's element
+      const rest: Record<string, unknown> = { ...props };
+      for (const key of ["variant", "size", "fullWidth", "loading"] as const) delete rest[key];
+      return (
+        <Slot ref={ref as Ref<HTMLElement>} {...(rest as HTMLAttributes<HTMLElement>)}>
+          {children as ReactElement}
+        </Slot>
+      );
+    }
+    return (
+      <Button variant={fallbackVariant} data-slot={fallbackSlot} {...props} ref={ref}>
+        {children}
+      </Button>
+    );
+  },
+);
+PopoverButton.displayName = "PopoverButton";
+
 export const PopoverTrigger = forwardRef<HTMLButtonElement, PopoverTriggerProps>(
-  ({ asChild = false, children, onClick, ...props }, ref) => {
+  ({ onClick, ...props }, ref) => {
     const { open, setOpen, contentId, triggerRef } = usePopover("PopoverTrigger");
     const composedRef = useComposedRefs<HTMLButtonElement>(
       ref,
       triggerRef as MutableRefObject<HTMLButtonElement | null>,
     );
-    return renderButton(
-      asChild,
-      composedRef,
-      {
-        ...props,
-        "aria-haspopup": "dialog",
-        "aria-expanded": open,
-        "aria-controls": open ? contentId : undefined,
-        "data-state": open ? "open" : "closed",
-        onClick: (event) => {
+    return (
+      <PopoverButton
+        {...props}
+        ref={composedRef}
+        fallbackVariant="outline"
+        fallbackSlot="popover-trigger"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-controls={open ? contentId : undefined}
+        data-state={open ? "open" : "closed"}
+        onClick={(event) => {
           onClick?.(event);
           if (!event.defaultPrevented) setOpen(!open);
-        },
-      } as ButtonProps,
-      children,
-      { variant: "outline", slot: "popover-trigger" },
+        }}
+      />
     );
   },
 );
@@ -150,10 +162,8 @@ export const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(
     // Lingers with data-state="closed" while the exit animation plays
     const { present, state } = usePresence(popover.open, contentRef);
 
-    const setOpenRef = useRef(popover.setOpen);
-    setOpenRef.current = popover.setOpen;
-    const initialFocusRef = useRef(initialFocus);
-    initialFocusRef.current = initialFocus;
+    const setOpenRef = useLatest(popover.setOpen);
+    const initialFocusRef = useLatest(initialFocus);
 
     useEffect(() => {
       const content = contentRef.current;
@@ -167,7 +177,7 @@ export const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(
           if (reason === "escape") popover.triggerRef.current?.focus();
         },
       });
-    }, [popover.open, popover.triggerRef]);
+    }, [popover.open, popover.triggerRef, setOpenRef, initialFocusRef]);
 
     if (!present) return null;
 
@@ -192,22 +202,21 @@ PopoverContent.displayName = "PopoverContent";
 
 /** Closes the popover and returns focus to the trigger. */
 export const PopoverClose = forwardRef<HTMLButtonElement, PopoverTriggerProps>(
-  ({ asChild = false, children, onClick, ...props }, ref) => {
+  ({ onClick, ...props }, ref) => {
     const { setOpen, triggerRef } = usePopover("PopoverClose");
-    return renderButton(
-      asChild,
-      ref,
-      {
-        ...props,
-        onClick: (event) => {
+    return (
+      <PopoverButton
+        {...props}
+        ref={ref}
+        fallbackVariant="secondary"
+        fallbackSlot="popover-close"
+        onClick={(event) => {
           onClick?.(event);
           if (event.defaultPrevented) return;
           setOpen(false);
           triggerRef.current?.focus();
-        },
-      },
-      children,
-      { variant: "secondary", slot: "popover-close" },
+        }}
+      />
     );
   },
 );

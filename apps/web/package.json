@@ -10,7 +10,9 @@
     "build": "pnpm snippets && next build",
     "start": "next start",
     "test": "pnpm snippets && vitest run --passWithNoTests",
-    "snippets": "tsx scripts/generate-snippets.ts && tsx scripts/generate-docs.ts && tsx scripts/generate-api.ts"
+    "snippets": "tsx scripts/generate-snippets.ts && tsx scripts/generate-docs.ts && tsx scripts/generate-api.ts",
+    "ui:check": "tsx scripts/ui-copies.ts --check",
+    "ui:sync": "tsx scripts/ui-copies.ts --write"
   },
   "dependencies": {
     "@defied/prism-core": "workspace:*",

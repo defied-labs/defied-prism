@@ -14,6 +14,7 @@ import {
   type InputHTMLAttributes,
   type KeyboardEvent,
   type MouseEvent,
+  type MutableRefObject,
   type RefObject,
 } from "react";
 import {
@@ -64,6 +65,15 @@ type ItemEntry = CollectionRecord<{
   ComboboxItemData;
 
 type Labelling = { label?: string; labelledBy?: string };
+
+/** A ref that always holds the latest `value`, for effects and handlers to read. */
+function useLatest<T>(value: T): MutableRefObject<T> {
+  const ref = useRef(value);
+  useIsomorphicLayoutEffect(() => {
+    ref.current = value;
+  });
+  return ref;
+}
 
 interface ComboboxContextValue {
   open: boolean;
@@ -203,19 +213,24 @@ export const Combobox = forwardRef<HTMLDivElement, ComboboxProps>(
       if (state.data.inputValue === "") send(ComboboxEvents.sync(state.data.selected, label));
     }, [items]);
 
+    // Following a controlled prop runs only when the prop changes: re-running
+    // on internal state would override the user's in-progress input. The rest
+    // is read from here, as of the latest render.
+    const latest = useLatest({ selected, inputValueProp, data: state.data, labelOf, send });
+
     // Follow a controlled value
-    // biome-ignore lint/correctness/useExhaustiveDependencies: runs only when the prop changes; depending on internal state would override the user's in-progress input
     useEffect(() => {
+      const { selected, inputValueProp, labelOf, send } = latest.current;
       if (valueProp === undefined || valueProp === selected) return;
       send(ComboboxEvents.sync(valueProp, inputValueProp ?? labelOf(valueProp)));
-    }, [valueProp]);
+    }, [valueProp, latest]);
 
     // Follow a controlled input value
-    // biome-ignore lint/correctness/useExhaustiveDependencies: runs only when the prop changes; depending on internal state would override the user's in-progress input
     useEffect(() => {
-      if (inputValueProp === undefined || inputValueProp === state.data.inputValue) return;
-      send(ComboboxEvents.sync(state.data.selected, inputValueProp));
-    }, [inputValueProp]);
+      const { data, send } = latest.current;
+      if (inputValueProp === undefined || inputValueProp === data.inputValue) return;
+      send(ComboboxEvents.sync(data.selected, inputValueProp));
+    }, [inputValueProp, latest]);
 
     const rootRef = useRef<HTMLDivElement>(null);
     const composedRef = useComposedRefs(ref, rootRef);

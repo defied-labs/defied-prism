@@ -103,8 +103,10 @@ export interface Recipe {
   /** Component name (kebab-case); the vanilla CSS class is `prism-<name>`. */
   name: string;
   /**
-   * 2 when the recipe uses any format-2 construct (ADR-0001 §1): a `web`
-   * block, a structured value, or a root -> slot rule. Absent (or 1) means format 1.
+   * The lowest reader version that can compile this recipe; a reader refuses
+   * one above its MAX_RECIPE_FORMAT. 2 when the recipe uses any format-2
+   * construct (ADR-0001 §1): a `web` block, a structured value, or a root ->
+   * slot rule. Absent (or 1) means format 1. Compound variants will be format 3.
    */
   format?: 1 | 2;
   /** Root slot. */

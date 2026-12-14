@@ -7,9 +7,10 @@ import type { PrismConfig, Styling, StyleTarget } from "../config/types";
 import { warnOutdatedRuntimePackages } from "./runtime-check";
 import { warnMissingStylesheetImports } from "./stylesheet-check";
 
-import { createRegistryClient } from "../registry/RegistryClient";
+import { createRegistryClient, isRegistryUrl, parseRegistryUrl } from "../registry/RegistryClient";
 import { defaultRegistryPath } from "../registry/defaultRegistry";
 import { checkNativeInstallable } from "../registry/native";
+import { assertComponentName, assertLocalRegistryPath } from "../registry/safety";
 
 import { createGenerator } from "../generators/GeneratorFactory";
 import type { GeneratorOptions } from "../generators/TemplateGenerator";
@@ -26,6 +27,8 @@ export interface AddOptions {
   /** Styling engine for this run only; `prism.json` is not modified. Web only. */
   style?: Styling;
   registry?: string;
+  /** Allow a plain-http registry on a non-loopback host (--allow-insecure-registry). */
+  allowInsecureRegistry?: boolean;
   /** Warn when installed runtime packages are older than the templates need. Default true. */
   checkRuntime?: boolean;
 }
@@ -64,8 +67,12 @@ export function compileStyles(recipe: Recipe, styling: StyleTarget): CompiledSty
  * Throws, listing every refusal, if any of `components` can't be installed
  * for React Native; returns the warnings.
  */
-export async function assertNativeInstallable(components: string[], registryPath: string): Promise<string[]> {
-  const registry = createRegistryClient(registryPath);
+export async function assertNativeInstallable(
+  components: string[],
+  registryPath: string,
+  allowInsecure = false,
+): Promise<string[]> {
+  const registry = createRegistryClient(registryPath, { allowInsecure });
   const errors: string[] = [];
   const warnings: string[] = [];
   for (const name of components) {
@@ -78,14 +85,21 @@ export async function assertNativeInstallable(components: string[], registryPath
 }
 
 /** `assertNativeInstallable` over `components` and every registry dependency they bring. */
-export async function assertNativeAddable(components: string[], registryPath: string): Promise<string[]> {
-  return assertNativeInstallable([...(await installOrder(components, registryPath)).keys()], registryPath);
+export async function assertNativeAddable(
+  components: string[],
+  registryPath: string,
+  allowInsecure = false,
+): Promise<string[]> {
+  const order = await installOrder(components, registryPath, allowInsecure);
+  return assertNativeInstallable([...order.keys()], registryPath, allowInsecure);
 }
 
 interface GenerateContext {
   framework: Framework;
   styling: StyleTarget;
   registryPath: string;
+  /** Allow a plain-http registry on a non-loopback host. */
+  allowInsecureRegistry?: boolean;
   componentsPath: string;
 }
 
@@ -95,7 +109,7 @@ interface GenerateContext {
  * say) or can't compile fails here, before any file of the run is written.
  */
 export async function prepareComponent(component: string, context: GenerateContext): Promise<() => Promise<StyleTarget>> {
-  const registry = createRegistryClient(context.registryPath);
+  const registry = createRegistryClient(context.registryPath, { allowInsecure: context.allowInsecureRegistry });
   const manifest = await registry.getManifest(component);
   if (context.framework === "react-native") {
     const { error } = checkNativeInstallable(manifest);
@@ -139,8 +153,12 @@ async function prepareAll(components: string[], context: GenerateContext): Promi
  * `component` and its registry dependencies, dependencies first. Throws on
  * a cycle (a component can't need itself through its dependencies).
  */
-export async function resolveInstallOrder(component: string, registryPath: string): Promise<string[]> {
-  const registry = createRegistryClient(registryPath);
+export async function resolveInstallOrder(
+  component: string,
+  registryPath: string,
+  allowInsecure = false,
+): Promise<string[]> {
+  const registry = createRegistryClient(registryPath, { allowInsecure });
   const order: string[] = [];
   const visit = async (name: string, path: string[]) => {
     if (path.includes(name)) {
@@ -157,18 +175,31 @@ export async function resolveInstallOrder(component: string, registryPath: strin
   return order;
 }
 
+/**
+ * `--registry`, else prism.json's `registryPath`, else the bundled registry.
+ * Checked here, before anything is fetched: a URL may use plain http only
+ * to a loopback host, and a path can't be a network share, unless
+ * `allowInsecureRegistry`.
+ */
 export function resolveRegistryPath(
-  options: { registry?: string },
+  options: { registry?: string; allowInsecureRegistry?: boolean },
   config: PrismConfig,
 ): string {
-  return options.registry ?? config.registryPath ?? defaultRegistryPath();
+  const location = options.registry ?? config.registryPath ?? defaultRegistryPath();
+  if (isRegistryUrl(location)) parseRegistryUrl(location, options.allowInsecureRegistry);
+  else assertLocalRegistryPath(location, options.allowInsecureRegistry);
+  return location;
 }
 
 /** Every component a run installs, each after its dependencies, mapped to the requested component that needs it first. */
-async function installOrder(components: string[], registryPath: string): Promise<Map<string, string>> {
+async function installOrder(
+  components: string[],
+  registryPath: string,
+  allowInsecure = false,
+): Promise<Map<string, string>> {
   const requiredBy = new Map<string, string>();
   for (const component of components) {
-    for (const name of await resolveInstallOrder(component, registryPath)) {
+    for (const name of await resolveInstallOrder(component, registryPath, allowInsecure)) {
       if (!requiredBy.has(name)) requiredBy.set(name, component);
     }
   }
@@ -176,12 +207,21 @@ async function installOrder(components: string[], registryPath: string): Promise
 }
 
 export async function addCommand(components: string[], options: AddOptions) {
+  // Names become paths and URLs: refuse a bad one before anything else
+  for (const name of components) assertComponentName(name);
   const config = await loadConfig();
   const styling = styleTarget(config, options.style);
   const registryPath = resolveRegistryPath(options, config);
-  const context = { framework: config.framework, styling, registryPath, componentsPath: config.componentsPath };
+  const allowInsecure = options.allowInsecureRegistry === true;
+  const context = {
+    framework: config.framework,
+    styling,
+    registryPath,
+    allowInsecureRegistry: allowInsecure,
+    componentsPath: config.componentsPath,
+  };
 
-  const order = await installOrder(components, registryPath);
+  const order = await installOrder(components, registryPath, allowInsecure);
   const installed = new Set(config.components ?? []);
   const requested = new Set(components);
   // Dependencies already in the project are kept as they are: they may have
@@ -190,7 +230,7 @@ export async function addCommand(components: string[], options: AddOptions) {
   // React Native: refuse before anything is written, dependencies included
   if (config.framework === "react-native") {
     const written = [...order.keys()].filter((name) => !kept.has(name));
-    for (const warning of await assertNativeInstallable(written, registryPath)) {
+    for (const warning of await assertNativeInstallable(written, registryPath, allowInsecure)) {
       console.warn(`⚠ ${warning}`);
     }
   }

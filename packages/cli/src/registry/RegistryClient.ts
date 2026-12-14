@@ -3,6 +3,16 @@ import path from "node:path";
 import type { ComponentManifest } from "./ComponentManifest";
 import { ManifestValidator } from "./ManifestValidator";
 import { RecipeValidator } from "./RecipeValidator";
+import {
+  assertComponentName,
+  assertLocalRegistryPath,
+  assertTemplateSource,
+  redactUrl,
+  sanitizeText,
+} from "./safety";
+import { fetchRegistryText, parseRegistryUrl, RegistryClientError } from "./transport";
+
+export { parseRegistryUrl, RegistryClientError } from "./transport";
 import type { Recipe } from "@defied/prism-style-engine";
 
 export type RegistryClient = RegistryClientInterface;
@@ -16,22 +26,24 @@ export interface RegistryClientInterface {
 export class LocalRegistryClient implements RegistryClientInterface {
   private registryPath: string;
 
-  constructor(regPath: string) {
+  /** Refuses a network-share path (UNC) unless `allowInsecure`: see `assertLocalRegistryPath`. */
+  constructor(regPath: string, allowInsecure = false) {
+    assertLocalRegistryPath(regPath, allowInsecure);
     this.registryPath = path.resolve(regPath);
   }
 
+  private componentDir(component: string): string {
+    assertComponentName(component);
+    return path.join(this.registryPath, "components", component);
+  }
+
   async getManifest(component: string): Promise<ComponentManifest> {
-    const file = path.join(
-      this.registryPath,
-      "components",
-      component,
-      "manifest.json",
-    );
+    const file = path.join(this.componentDir(component), "manifest.json");
 
     let content: string;
     try {
       content = await fs.readFile(file, "utf8");
-    } catch (err: any) {
+    } catch {
       throw new Error(`[prism] Component "${component}" not found in registry at path "${file}".`);
     }
 
@@ -39,24 +51,21 @@ export class LocalRegistryClient implements RegistryClientInterface {
     try {
       data = JSON.parse(content);
     } catch (err: any) {
-      throw new Error(`[prism] Failed to parse manifest JSON for component "${component}": ${err?.message ?? err}`);
+      throw new Error(
+        `[prism] Failed to parse manifest JSON for component "${component}": ${sanitizeText(err?.message ?? String(err))}`,
+      );
     }
 
     return ManifestValidator.validate(data, component);
   }
 
   async getRecipe(component: string): Promise<Recipe> {
-    const file = path.join(
-      this.registryPath,
-      "components",
-      component,
-      "recipe.json",
-    );
+    const file = path.join(this.componentDir(component), "recipe.json");
 
     let content: string;
     try {
       content = await fs.readFile(file, "utf8");
-    } catch (err: any) {
+    } catch {
       throw new Error(`[prism] Recipe recipe.json not found for component "${component}" at path "${file}".`);
     }
 
@@ -64,29 +73,35 @@ export class LocalRegistryClient implements RegistryClientInterface {
   }
 
   async getFile(component: string, file: string) {
-    const target = path.join(this.registryPath, "components", component, file);
+    const dir = this.componentDir(component);
+    assertTemplateSource(file, component);
+    const target = path.resolve(dir, file);
+    // Belt and braces: whatever the segment check missed, stay in the directory
+    const relative = path.relative(dir, target);
+    if (relative === "" || relative.startsWith("..") || path.isAbsolute(relative)) {
+      throw new Error(`[prism] Component "${component}": the template source "${file}" leaves the component's directory.`);
+    }
 
     try {
       return await fs.readFile(target, "utf8");
-    } catch (err: any) {
+    } catch {
       throw new Error(`[prism] File "${file}" for component "${component}" not found at path "${target}".`);
     }
   }
 }
 
-export class RegistryClientError extends Error {
-  constructor(
-    message: string,
-    public readonly code: string,
-    public readonly statusCode?: number,
-  ) {
-    super(message);
-    this.name = "RegistryClientError";
-  }
+/** `scheme:` of two or more characters: a URL, not a path (`C:\…` has one). */
+const URL_LIKE = /^[a-z][a-z0-9+.-]+:/i;
+
+/** Whether `location` names a URL (any scheme) rather than a local path. */
+export function isRegistryUrl(location: string): boolean {
+  return URL_LIKE.test(location);
 }
 
 export interface RemoteRegistryOptions {
   baseUrl: string;
+  /** Allow plain http:// to a non-loopback host (--allow-insecure-registry). */
+  allowInsecure?: boolean;
   token?: string;
   timeout?: number;
   cache?: Map<string, { data: any; expires: number }>;
@@ -94,11 +109,15 @@ export interface RemoteRegistryOptions {
 
 export class RemoteRegistryClient implements RegistryClientInterface {
   private baseUrl: string;
+  private base: URL;
+  private allowInsecure: boolean;
   private token?: string;
   private timeout: number;
   private cache: Map<string, { data: any; expires: number }>;
 
   constructor(options: RemoteRegistryOptions) {
+    this.allowInsecure = options.allowInsecure === true;
+    this.base = parseRegistryUrl(options.baseUrl, this.allowInsecure);
     this.baseUrl = options.baseUrl.replace(/\/$/, "");
     this.token = options.token;
     this.timeout = options.timeout ?? 30000;
@@ -123,56 +142,26 @@ export class RemoteRegistryClient implements RegistryClientInterface {
     this.cache.set(key, { data, expires: Date.now() + ttlMs });
   }
 
-  private async fetchWithTimeout(
-    url: string,
-    options: RequestInit = {},
-  ): Promise<Response> {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), this.timeout);
-
-    try {
-      const response = await fetch(url, {
-        ...options,
-        signal: controller.signal,
-        headers: {
-          "Content-Type": "application/json",
-          ...(this.token && { Authorization: `Bearer ${this.token}` }),
-          ...options.headers,
-        },
-      });
-      return response;
-    } finally {
-      clearTimeout(timeoutId);
-    }
+  private fetchText(url: string): Promise<string> {
+    return fetchRegistryText(url, {
+      base: this.base,
+      allowInsecure: this.allowInsecure,
+      token: this.token,
+      timeout: this.timeout,
+    });
   }
 
   private async fetchJson<T>(url: string): Promise<T> {
-    const response = await this.fetchWithTimeout(url);
-    if (!response.ok) {
-      const text = await response.text().catch(() => "");
-      throw new RegistryClientError(
-        `Failed to fetch ${url}: ${response.status} ${response.statusText} ${text}`,
-        "FETCH_FAILED",
-        response.status,
-      );
+    const text = await this.fetchText(url);
+    try {
+      return JSON.parse(text) as T;
+    } catch {
+      throw new RegistryClientError(`[prism] ${redactUrl(url)} isn't valid JSON.`, "INVALID_JSON");
     }
-    return response.json() as Promise<T>;
-  }
-
-  private async fetchText(url: string): Promise<string> {
-    const response = await this.fetchWithTimeout(url);
-    if (!response.ok) {
-      const text = await response.text().catch(() => "");
-      throw new RegistryClientError(
-        `Failed to fetch ${url}: ${response.status} ${response.statusText} ${text}`,
-        "FETCH_FAILED",
-        response.status,
-      );
-    }
-    return response.text();
   }
 
   async getManifest(component: string): Promise<ComponentManifest> {
+    assertComponentName(component);
     const cacheKey = this.getCacheKey(`/components/${component}/manifest.json`);
     const cached = this.getCached<ComponentManifest>(cacheKey);
     if (cached) return cached;
@@ -185,6 +174,7 @@ export class RemoteRegistryClient implements RegistryClientInterface {
   }
 
   async getRecipe(component: string): Promise<Recipe> {
+    assertComponentName(component);
     const cacheKey = this.getCacheKey(`/components/${component}/recipe.json`);
     const cached = this.getCached<Recipe>(cacheKey);
     if (cached) return cached;
@@ -196,6 +186,8 @@ export class RemoteRegistryClient implements RegistryClientInterface {
   }
 
   async getFile(component: string, file: string) {
+    assertComponentName(component);
+    assertTemplateSource(file, component);
     const cacheKey = this.getCacheKey(`/components/${component}/${file}`);
     const cached = this.getCached<string>(cacheKey);
     if (cached) return cached;
@@ -216,20 +208,18 @@ export class RemoteRegistryClient implements RegistryClientInterface {
   }
 }
 
+/**
+ * A client for a registry path or URL. Anything with a `scheme:` is a URL
+ * and must pass `parseRegistryUrl` (so `HTTP://…` or `file:…` never fall
+ * through to the filesystem client); everything else is a local path, and
+ * a network-share (UNC) path is refused unless `allowInsecure`.
+ */
 export function createRegistryClient(
   registryPath: string,
-  options?: RemoteRegistryOptions,
+  options: Omit<RemoteRegistryOptions, "baseUrl"> = {},
 ): RegistryClientInterface {
-  // If it looks like a URL, use remote client
-  if (
-    registryPath.startsWith("http://") ||
-    registryPath.startsWith("https://")
-  ) {
-    return new RemoteRegistryClient({
-      baseUrl: registryPath,
-      ...options,
-    });
+  if (isRegistryUrl(registryPath)) {
+    return new RemoteRegistryClient({ ...options, baseUrl: registryPath });
   }
-  // Otherwise use local filesystem client
-  return new LocalRegistryClient(registryPath);
+  return new LocalRegistryClient(registryPath, options.allowInsecure);
 }

@@ -6,6 +6,7 @@ import {
   useContext,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type CSSProperties,
@@ -44,11 +45,11 @@ const slots: StyleSlots = tailwindSlots({
     "base": "fixed z-(--prism-z-modal) inset-0 [margin:auto] [height:fit-content] box-border [width:calc(100vw_-_2_*_var(--prism-space-4))] [max-height:calc(100dvh_-_2_*_var(--prism-space-4))] overflow-y-auto flex flex-col gap-prism-4 p-prism-6 rounded-prism-lg border border-solid border-prism-border bg-prism-bg text-prism-fg shadow-prism-lg font-prism-sans [animation:prism-zoom-in_var(--prism-duration-normal)_var(--prism-easing-emphasized)] data-[state=closed]:[animation:prism-zoom-out_var(--prism-duration-fast)_var(--prism-easing-exit)_forwards] data-[state=closed]:pointer-events-none focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:var(--prism-focus-ring-offset)]",
     "variants": {
       "size": {
-        "sm": "max-w-[24rem]",
-        "md": "max-w-[32rem]",
-        "lg": "max-w-[42rem]",
-        "xl": "max-w-[56rem]",
-        "full": "[max-width:none]"
+        "sm": "data-[size=sm]:max-w-[24rem]",
+        "md": "data-[size=md]:max-w-[32rem]",
+        "lg": "data-[size=lg]:max-w-[42rem]",
+        "xl": "data-[size=xl]:max-w-[56rem]",
+        "full": "data-[size=full]:[max-width:none]"
       }
     }
   },
@@ -66,11 +67,24 @@ const slots: StyleSlots = tailwindSlots({
   }
 });
 
+const useIsomorphicLayoutEffect = typeof document === "undefined" ? useEffect : useLayoutEffect;
+
+/** A ref that always holds the latest `value`, for effects and handlers to read. */
+function useLatest<T>(value: T): MutableRefObject<T> {
+  const ref = useRef(value);
+  useIsomorphicLayoutEffect(() => {
+    ref.current = value;
+  });
+  return ref;
+}
+
 interface DialogContextValue {
   open: boolean;
   setOpen: (open: boolean) => void;
-  /** The DialogTrigger that last opened the dialog; the content grows out of it. */
-  triggerRef: MutableRefObject<HTMLElement | null>;
+  /** Remembers the DialogTrigger that is opening the dialog; the content grows out of it. */
+  setTrigger: (trigger: HTMLElement | null) => void;
+  /** Zoom-origin custom properties for the current (or last) open. */
+  origin: Record<string, string> | null;
   contentId: string;
   titleId: string;
   descriptionId: string;
@@ -103,15 +117,36 @@ export function Dialog({ open: openProp, defaultOpen = false, onOpenChange, chil
   });
   const [hasTitle, setHasTitle] = useState(false);
   const [hasDescription, setHasDescription] = useState(false);
-  const triggerRef = useRef<HTMLElement | null>(null);
+  const [trigger, setTrigger] = useState<HTMLElement | null>(null);
+  const [origin, setOrigin] = useState<Record<string, string> | null>(null);
+  const [wasOpen, setWasOpen] = useState(false);
   const id = useId();
+
+  // Grow out of whatever opened the dialog: the trigger, else the focused
+  // element (controlled opens). Captured while rendering the open, before
+  // anything commits, so an autoFocus field inside can't have taken focus
+  // yet; kept until the next open so it shrinks back into the same point.
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) {
+      // Nothing focused (e.g. a keyboard shortcut) leaves <body> active: no
+      // origin then, so it falls back to a centred scale-in
+      const focused =
+        typeof document === "undefined" || document.activeElement === document.body
+          ? null
+          : document.activeElement;
+      setOrigin(zoomOriginVars(trigger ?? focused));
+      setTrigger(null);
+    }
+  }
 
   return (
     <DialogContext.Provider
       value={{
         open,
         setOpen,
-        triggerRef,
+        setTrigger,
+        origin,
         contentId: `${id}-content`,
         titleId: `${id}-title`,
         descriptionId: `${id}-description`,
@@ -131,51 +166,52 @@ interface TriggerProps extends ButtonProps {
   asChild?: boolean;
 }
 
-function renderButton(
-  asChild: boolean,
-  ref: Ref<HTMLButtonElement>,
-  props: ButtonProps,
-  children: ReactNode,
-  defaults: { variant: ButtonProps["variant"]; slot: string },
-) {
-  if (asChild) {
-    // Button's visual props mean nothing on the consumer's element
-    const rest: Record<string, unknown> = { ...props };
-    for (const key of ["variant", "size", "fullWidth", "loading"] as const) delete rest[key];
-    return (
-      <Slot ref={ref as Ref<HTMLElement>} {...(rest as HTMLAttributes<HTMLElement>)}>
-        {children as ReactElement}
-      </Slot>
-    );
-  }
-  return (
-    <Button variant={defaults.variant} data-slot={defaults.slot} {...props} ref={ref}>
-      {children}
-    </Button>
-  );
+interface DialogButtonProps extends TriggerProps {
+  fallbackVariant: ButtonProps["variant"];
+  fallbackSlot: string;
 }
 
+const DialogButton = forwardRef<HTMLButtonElement, DialogButtonProps>(
+  ({ asChild = false, fallbackVariant, fallbackSlot, children, ...props }, ref) => {
+    if (asChild) {
+      // Button's visual props mean nothing on the consumer's element
+      const rest: Record<string, unknown> = { ...props };
+      for (const key of ["variant", "size", "fullWidth", "loading"] as const) delete rest[key];
+      return (
+        <Slot ref={ref as Ref<HTMLElement>} {...(rest as HTMLAttributes<HTMLElement>)}>
+          {children as ReactElement}
+        </Slot>
+      );
+    }
+    return (
+      <Button variant={fallbackVariant} data-slot={fallbackSlot} {...props} ref={ref}>
+        {children}
+      </Button>
+    );
+  },
+);
+DialogButton.displayName = "DialogButton";
+
 export const DialogTrigger = forwardRef<HTMLButtonElement, TriggerProps>(
-  ({ asChild = false, children, onClick, ...props }, ref) => {
-    const { open, setOpen, triggerRef, contentId } = useDialog("DialogTrigger");
-    return renderButton(
-      asChild,
-      ref,
-      {
-        ...props,
-        "aria-haspopup": "dialog",
-        "aria-expanded": open,
-        "aria-controls": open ? contentId : undefined,
-        "data-state": open ? "open" : "closed",
-        onClick: (event) => {
+  ({ onClick, ...props }, ref) => {
+    const { open, setOpen, setTrigger, contentId } = useDialog("DialogTrigger");
+    return (
+      <DialogButton
+        {...props}
+        ref={ref}
+        fallbackVariant="outline"
+        fallbackSlot="dialog-trigger"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-controls={open ? contentId : undefined}
+        data-state={open ? "open" : "closed"}
+        onClick={(event) => {
           onClick?.(event);
           if (event.defaultPrevented) return;
-          if (!open) triggerRef.current = event.currentTarget;
+          if (!open) setTrigger(event.currentTarget);
           setOpen(!open);
-        },
-      } as ButtonProps,
-      children,
-      { variant: "outline", slot: "dialog-trigger" },
+        }}
+      />
     );
   },
 );
@@ -223,10 +259,8 @@ export const DialogContent = forwardRef<HTMLDivElement, DialogContentProps>(
     const composedRef = useComposedRefs(ref, contentRef);
     const variants = { size };
 
-    const setOpenRef = useRef(dialog.setOpen);
-    setOpenRef.current = dialog.setOpen;
-    const initialFocusRef = useRef(initialFocus);
-    initialFocusRef.current = initialFocus;
+    const setOpenRef = useLatest(dialog.setOpen);
+    const initialFocusRef = useLatest(initialFocus);
 
     useEffect(() => {
       const content = contentRef.current;
@@ -248,21 +282,10 @@ export const DialogContent = forwardRef<HTMLDivElement, DialogContentProps>(
       return () => {
         for (const cleanup of cleanups.reverse()) cleanup();
       };
-    }, [dialog.open, closeOnEscape, closeOnOutsideClick]);
+    }, [dialog.open, closeOnEscape, closeOnOutsideClick, setOpenRef, initialFocusRef]);
 
-    // Grow out of whatever opened the dialog: the trigger, else the focused
-    // element (controlled opens). Captured once per open, shrinks back into it.
-    const originRef = useRef<Record<string, string> | null>(null);
-    if (dialog.open && !originRef.current && typeof document !== "undefined") {
-      // Nothing focused (e.g. a keyboard shortcut) leaves <body> active: no
-      // origin then, so it falls back to a centred scale-in
-      const focused = document.activeElement === document.body ? null : document.activeElement;
-      originRef.current = zoomOriginVars(dialog.triggerRef.current ?? focused);
-      dialog.triggerRef.current = null;
-    }
     // Stays mounted, data-state="closed", while the exit animation plays
     const { present, state } = usePresence(dialog.open, contentRef);
-    if (!present) originRef.current = null;
     if (!present || typeof document === "undefined") return null;
 
     return createPortal(
@@ -285,7 +308,8 @@ export const DialogContent = forwardRef<HTMLDivElement, DialogContentProps>(
           aria-labelledby={dialog.hasTitle && !props["aria-label"] ? dialog.titleId : undefined}
           aria-describedby={dialog.hasDescription ? dialog.descriptionId : undefined}
           tabIndex={-1}
-          style={{ ...originRef.current, ...style } as CSSProperties}
+          // A value the consumer passes in `style` wins over the origin
+          style={{ ...dialog.origin, ...style } as CSSProperties}
           data-state={state}
           data-slot={(props as { "data-slot"?: string })["data-slot"] ?? "dialog-content"}
           {...(unstyled ? {} : variantData(variants))}
@@ -353,20 +377,19 @@ export const DialogFooter = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivEle
 DialogFooter.displayName = "DialogFooter";
 
 export const DialogClose = forwardRef<HTMLButtonElement, TriggerProps>(
-  ({ asChild = false, children, onClick, ...props }, ref) => {
+  ({ onClick, ...props }, ref) => {
     const { setOpen } = useDialog("DialogClose");
-    return renderButton(
-      asChild,
-      ref,
-      {
-        ...props,
-        onClick: (event) => {
+    return (
+      <DialogButton
+        {...props}
+        ref={ref}
+        fallbackVariant="secondary"
+        fallbackSlot="dialog-close"
+        onClick={(event) => {
           onClick?.(event);
           if (!event.defaultPrevented) setOpen(false);
-        },
-      },
-      children,
-      { variant: "secondary", slot: "dialog-close" },
+        }}
+      />
     );
   },
 );

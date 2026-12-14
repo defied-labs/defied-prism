@@ -1,4 +1,5 @@
 import type { ComponentManifest } from "./ComponentManifest";
+import { sanitizeText } from "./safety";
 
 /** Undecided declarations listed in full before the rest are counted. */
 const LISTED = 12;
@@ -13,8 +14,9 @@ export interface NativeInstallCheck {
 function describeUndecided(manifest: ComponentManifest): string {
   const undecided = manifest.portability?.undecided ?? [];
   const lines = undecided.slice(0, LISTED).map(({ slot, origin, path, property, reason }) => {
-    const where = [slot, origin, path].filter(Boolean).join(" › ");
-    return `  - ${where}: ${property} (${reason})`;
+    // Registry text: one line each, no escape sequences
+    const where = [slot, origin, path].filter(Boolean).map((part) => sanitizeText(part, 80)).join(" › ");
+    return `  - ${where}: ${sanitizeText(property, 80)} (${sanitizeText(reason)})`;
   });
   if (undecided.length > LISTED) lines.push(`  …and ${undecided.length - LISTED} more`);
   return lines.join("\n");
@@ -28,7 +30,7 @@ function describeUndecided(manifest: ComponentManifest): string {
  * says nothing about native, so it's refused too.
  */
 export function checkNativeInstallable(manifest: ComponentManifest): NativeInstallCheck {
-  const name = manifest.metadata.name;
+  const name = sanitizeText(String(manifest.metadata.name), 80);
   const portability = manifest.portability;
   if (!portability) {
     return {

@@ -2,7 +2,7 @@
   "metadata": {
     "name": "data-table",
     "displayName": "DataTable",
-    "description": "A data table with column definitions, sortable headers (aria-sort) and optional row selection with a select-all checkbox.",
+    "description": "A data table with column definitions, sortable headers (aria-sort) and optional row selection with a select-all checkbox. A column's accessor is a row property name (\"role\") or a function; use property names to pass columns from a Server Component. cell and compare are functions, so columns that use them must be defined in a client component.",
     "since": "0.1.0",
     "manifestVersion": "1.0",
     "type": "compound",
@@ -106,7 +106,7 @@
         ],
         "runtimeVersion": {
           "package": "@defied/prism-react",
-          "version": "^0.1.0"
+          "version": "^0.3.1"
         },
         "dependencies": [
           {
@@ -116,7 +116,7 @@
           },
           {
             "package": "@defied/prism-react",
-            "version": "^0.1.0",
+            "version": "^0.3.1",
             "type": "dependency"
           }
         ]
@@ -146,7 +146,7 @@
         ],
         "runtimeVersion": {
           "package": "@defied/prism-vue",
-          "version": "^0.1.0"
+          "version": "^0.3.1"
         },
         "dependencies": [
           {
@@ -156,7 +156,7 @@
           },
           {
             "package": "@defied/prism-vue",
-            "version": "^0.1.0",
+            "version": "^0.3.1",
             "type": "dependency"
           }
         ]
@@ -171,12 +171,12 @@
   "dependencies": [
     {
       "package": "@defied/prism-core",
-      "version": "^0.1.0",
+      "version": "^0.4.0",
       "type": "dependency"
     },
     {
       "package": "@defied/prism-tokens",
-      "version": "^0.1.0",
+      "version": "^0.3.2",
       "type": "dependency"
     }
   ],

@@ -1,6 +1,7 @@
 import { loadConfig, recordInstalledComponent, saveConfig, styleTarget } from "../config/loadConfig";
 import type { Styling } from "../config/types";
 
+import { assertComponentName } from "../registry/safety";
 import { assertNativeInstallable, regenerateComponent, resolveInstallOrder, resolveRegistryPath } from "./add";
 import { warnOutdatedRuntimePackages } from "./runtime-check";
 import { warnMissingStylesheetImports } from "./stylesheet-check";
@@ -8,6 +9,8 @@ import { warnMissingStylesheetImports } from "./stylesheet-check";
 interface SyncOptions {
   style?: Styling;
   registry?: string;
+  /** Allow a plain-http registry on a non-loopback host (--allow-insecure-registry). */
+  allowInsecureRegistry?: boolean;
 }
 
 export async function syncCommand(options: SyncOptions) {
@@ -16,13 +19,16 @@ export async function syncCommand(options: SyncOptions) {
   const styling = styleTarget(config, options.style);
 
   const registryPath = resolveRegistryPath(options, config);
+  const allowInsecure = options.allowInsecureRegistry === true;
 
   // Include registry dependencies a component gained since it was installed
   const installed = config.components ?? [];
+  // Names become paths and URLs: refuse a bad one before fetching anything
+  for (const name of installed) assertComponentName(name, "prism.json component");
   const components: string[] = [];
   for (const component of installed) {
     try {
-      for (const name of await resolveInstallOrder(component, registryPath)) {
+      for (const name of await resolveInstallOrder(component, registryPath, allowInsecure)) {
         if (!components.includes(name)) components.push(name);
       }
     } catch {
@@ -36,7 +42,7 @@ export async function syncCommand(options: SyncOptions) {
   // import a file that doesn't exist, so check everything before writing
   if (config.framework === "react-native" && components.length > 0) {
     try {
-      for (const warning of await assertNativeInstallable(components, registryPath)) console.warn(`⚠ ${warning}`);
+      for (const warning of await assertNativeInstallable(components, registryPath, allowInsecure)) console.warn(`⚠ ${warning}`);
     } catch (error) {
       console.error(`✗ Nothing synced:\n${error instanceof Error ? error.message : error}`);
       process.exitCode = 1;
@@ -72,6 +78,7 @@ export async function syncCommand(options: SyncOptions) {
         framework: config.framework,
         styling,
         registryPath,
+        allowInsecureRegistry: allowInsecure,
         componentsPath: config.componentsPath,
       });
 

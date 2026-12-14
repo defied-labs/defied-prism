@@ -30,18 +30,22 @@
   border-radius: var(--prism-radius-md);
   background: transparent;
   color: var(--prism-color-fg);
-  font-family: inherit;
   font-weight: var(--prism-weight-medium);
   line-height: var(--prism-leading-tight);
   text-decoration-line: none;
+  transition: background-color var(--prism-duration-fast) var(--prism-easing-standard);
+  font-family: inherit;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color var(--prism-duration-fast) var(--prism-easing-standard);
 }
 
 .link:is([aria-current]:not([aria-current="false"])) {
   border-color: var(--prism-color-border-strong);
   background: var(--prism-color-bg-subtle);
+}
+
+.link:is([aria-current]:not([aria-current="false"])):hover:not([aria-disabled="true"]) {
+  background: var(--prism-color-ghost-hover);
 }
 
 .link:hover:not([aria-disabled="true"]) {
@@ -55,14 +59,14 @@
 
 .link:disabled {
   opacity: var(--prism-opacity-disabled);
-  cursor: not-allowed;
   background: transparent;
+  cursor: not-allowed;
 }
 
 .link[aria-disabled="true"] {
   opacity: var(--prism-opacity-disabled);
-  cursor: not-allowed;
   background: transparent;
+  cursor: not-allowed;
 }
 
 .previous {
@@ -77,18 +81,13 @@
   border-radius: var(--prism-radius-md);
   background: transparent;
   color: var(--prism-color-fg);
-  font-family: inherit;
   font-weight: var(--prism-weight-medium);
   line-height: var(--prism-leading-tight);
   text-decoration-line: none;
+  transition: background-color var(--prism-duration-fast) var(--prism-easing-standard);
+  font-family: inherit;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color var(--prism-duration-fast) var(--prism-easing-standard);
-}
-
-.previous:is([aria-current]:not([aria-current="false"])) {
-  border-color: var(--prism-color-border-strong);
-  background: var(--prism-color-bg-subtle);
 }
 
 .previous:hover:not([aria-disabled="true"]) {
@@ -102,14 +101,14 @@
 
 .previous:disabled {
   opacity: var(--prism-opacity-disabled);
-  cursor: not-allowed;
   background: transparent;
+  cursor: not-allowed;
 }
 
 .previous[aria-disabled="true"] {
   opacity: var(--prism-opacity-disabled);
-  cursor: not-allowed;
   background: transparent;
+  cursor: not-allowed;
 }
 
 .next {
@@ -124,18 +123,13 @@
   border-radius: var(--prism-radius-md);
   background: transparent;
   color: var(--prism-color-fg);
-  font-family: inherit;
   font-weight: var(--prism-weight-medium);
   line-height: var(--prism-leading-tight);
   text-decoration-line: none;
+  transition: background-color var(--prism-duration-fast) var(--prism-easing-standard);
+  font-family: inherit;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color var(--prism-duration-fast) var(--prism-easing-standard);
-}
-
-.next:is([aria-current]:not([aria-current="false"])) {
-  border-color: var(--prism-color-border-strong);
-  background: var(--prism-color-bg-subtle);
 }
 
 .next:hover:not([aria-disabled="true"]) {
@@ -149,14 +143,14 @@
 
 .next:disabled {
   opacity: var(--prism-opacity-disabled);
-  cursor: not-allowed;
   background: transparent;
+  cursor: not-allowed;
 }
 
 .next[aria-disabled="true"] {
   opacity: var(--prism-opacity-disabled);
-  cursor: not-allowed;
   background: transparent;
+  cursor: not-allowed;
 }
 
 .ellipsis {

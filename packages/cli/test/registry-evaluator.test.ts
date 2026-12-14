@@ -113,6 +113,19 @@ describe("Registry Architecture: ManifestValidator & RecipeValidator", () => {
       ).toThrow(/invalid recipe: .*Unknown design token/);
     });
 
+    it("refuses a newer format with the update message, before any other check", () => {
+      const newer = { name: "badge", format: 3, compoundVariants: [] };
+      expect(() => RecipeValidator.parse(JSON.stringify(newer), "badge")).toThrow(
+        /^\[prism\] Component "badge" can't be installed: Recipe "badge" is format 3, but this version reads recipe formats 1 to 2\. Update @defied\/prism-cli to install it\.$/,
+      );
+    });
+
+    it("refuses a malformed format", () => {
+      expect(() => RecipeValidator.validate({ name: "badge", format: "2", base: {} }, "badge")).toThrow(
+        /Component "badge" can't be installed: Recipe "badge" has a malformed format "2"/,
+      );
+    });
+
     it("refuses a recipe from a newer format instead of dropping what it doesn't know", () => {
       const newer = {
         name: "badge",

@@ -35,16 +35,22 @@ import {
 
 export type { RowKey, SortState };
 
+/**
+ * A row property name, or a function of the row. Use property names when the
+ * columns come from a Server Component: functions can't cross to the client.
+ */
+export type DataTableAccessor<Row> = (keyof Row & string) | ((row: Row) => unknown);
+
 export interface DataTableColumn<Row> {
   /** Unique column id; also the sort key. */
   id: string;
   header: ReactNode;
-  /** Cell value; used for sorting and, without `cell`, for display. */
-  accessor: (row: Row) => unknown;
-  /** Custom cell content. */
+  /** Cell value (a property name or a function); used for sorting and, without `cell`, for display. */
+  accessor: DataTableAccessor<Row>;
+  /** Custom cell content. A function: define the columns in a client component to use it. */
   cell?: (row: Row, value: unknown) => ReactNode;
   sortable?: boolean;
-  /** Ascending comparator on accessor values. */
+  /** Ascending comparator on accessor values. A function: define the columns in a client component to use it. */
   compare?: (a: unknown, b: unknown) => number;
   /** Render this column's cells as row headers (<th scope="row">). */
   rowHeader?: boolean;
@@ -92,12 +98,18 @@ export interface DataTableProps<Row>
 const slots: StyleSlots = {{STYLE_SLOTS}};
 
 const EMPTY: RowKey[] = [];
+/** The default row key, the row's index in `data`; module-level so it stays the same function. */
+const indexKey = (_row: unknown, index: number): RowKey => index;
+
+function cellValue<Row>(column: DataTableColumn<Row>, row: Row): unknown {
+  return typeof column.accessor === "function" ? column.accessor(row) : row[column.accessor];
+}
 
 function DataTableInner<Row>(
   {
     columns,
     data,
-    getRowId = (_row, index) => index,
+    getRowId = indexKey,
     caption,
     scrollLabel,
     size = "md",
@@ -133,18 +145,26 @@ function DataTableInner<Row>(
   });
   const selected = useMemo(() => new Set(selectedList), [selectedList]);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: getRowId is usually an inline function; depending on it would re-sort every render (see below)
-  const rows = useMemo(() => {
-    const keyed = data.map((row, index) => ({ row, index, key: getRowId(row, index) }));
-    if (manualSorting) return keyed;
+  const sorted = useMemo(() => {
+    const indexed = data.map((row, index) => ({ row, index }));
+    if (manualSorting) return indexed;
     return sortRows(
-      keyed,
+      indexed,
       sort,
-      columns.map((c) => ({ id: c.id, compare: c.compare, accessor: (k: (typeof keyed)[number]) => c.accessor(k.row) })),
+      columns.map((c) => ({
+        id: c.id,
+        compare: c.compare,
+        accessor: (entry: (typeof indexed)[number]) => cellValue(c, entry.row),
+      })),
       locale,
     );
-    // getRowId is usually an inline function; keys only change with data
   }, [data, columns, sort, manualSorting, locale]);
+  // Keyed in its own memo: an inline getRowId re-keys each render but never
+  // re-sorts; a stable one (or the default) keys once per data or sort change
+  const rows = useMemo(
+    () => sorted.map((entry) => ({ ...entry, key: getRowId(entry.row, entry.index) })),
+    [sorted, getRowId],
+  );
 
   const selectableKeys = rows.filter((r) => !isRowSelectable || isRowSelectable(r.row)).map((r) => r.key);
   const allState = selectAllState(selected, selectableKeys);
@@ -268,7 +288,7 @@ function DataTableInner<Row>(
                   </TableCell>
                 )}
                 {columns.map((column) => {
-                  const value = column.accessor(row);
+                  const value = cellValue(column, row);
                   const content = column.cell ? column.cell(row, value) : (value as ReactNode);
                   return column.rowHeader ? (
                     <TableHead

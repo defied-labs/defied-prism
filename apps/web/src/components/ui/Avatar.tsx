@@ -16,22 +16,22 @@ import { tailwindSlots } from "@defied/prism-core/tailwind";
 // Filled in by `prism add` from the component's recipe.
 const slots: StyleSlots = tailwindSlots({
   "root": {
-    "base": "relative inline-flex items-center justify-center shrink-0 overflow-hidden align-middle bg-prism-muted text-prism-muted-fg font-prism-sans font-prism-medium [line-height:1] select-none",
+    "base": "relative inline-flex items-center justify-center shrink-0 overflow-hidden bg-prism-muted text-prism-muted-fg font-prism-sans font-prism-medium [line-height:1] align-middle select-none",
     "variants": {
       "size": {
-        "sm": "w-(--prism-control-xs) h-(--prism-control-xs) text-prism-xs",
-        "md": "w-(--prism-control-md) h-(--prism-control-md) text-prism-sm",
-        "lg": "w-(--prism-control-lg) h-(--prism-control-lg) text-prism-md",
-        "xl": "w-(--prism-control-xl) h-(--prism-control-xl) text-prism-lg"
+        "sm": "data-[size=sm]:w-(--prism-control-xs) data-[size=sm]:h-(--prism-control-xs) data-[size=sm]:text-prism-xs",
+        "md": "data-[size=md]:w-(--prism-control-md) data-[size=md]:h-(--prism-control-md) data-[size=md]:text-prism-sm",
+        "lg": "data-[size=lg]:w-(--prism-control-lg) data-[size=lg]:h-(--prism-control-lg) data-[size=lg]:text-prism-md",
+        "xl": "data-[size=xl]:w-(--prism-control-xl) data-[size=xl]:h-(--prism-control-xl) data-[size=xl]:text-prism-lg"
       },
       "shape": {
-        "circle": "rounded-prism-full",
-        "square": "rounded-prism-md"
+        "circle": "data-[shape=circle]:rounded-prism-full",
+        "square": "data-[shape=square]:rounded-prism-md"
       }
     }
   },
   "image": {
-    "base": "w-full h-full [object-fit:cover] data-[state=open]:[animation:prism-fade-in_var(--prism-duration-normal)_var(--prism-easing-standard)]",
+    "base": "w-full h-full data-[state=open]:[animation:prism-fade-in_var(--prism-duration-normal)_var(--prism-easing-standard)] [object-fit:cover]",
     "variants": {}
   },
   "fallback": {

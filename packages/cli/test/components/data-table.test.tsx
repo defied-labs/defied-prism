@@ -150,6 +150,34 @@ describe("DataTable", () => {
     expect(rowBoxes().some((b) => b.checked)).toBe(false);
   });
 
+  it("keeps row keys and row elements across a selection toggle", async () => {
+    const user = userEvent.setup();
+    const getRowId = vi.fn((p: Person) => p.id);
+    renderTable({ selectable: true, getRowId });
+    const rowsBefore = screen.getAllByRole("row").slice(1);
+    getRowId.mockClear();
+
+    await user.click(screen.getAllByRole("checkbox", { name: /Select row/ })[0]!);
+    expect(rowsBefore[0]!.getAttribute("aria-selected")).toBe("true");
+    expect(getRowId).not.toHaveBeenCalled();
+    const rowsAfter = screen.getAllByRole("row").slice(1);
+    expect(rowsAfter).toHaveLength(rowsBefore.length);
+    rowsAfter.forEach((row, i) => expect(row).toBe(rowsBefore[i]));
+  });
+
+  it("an inline getRowId doesn't re-sort on a selection toggle", async () => {
+    const user = userEvent.setup();
+    const compare = vi.fn((a: unknown, b: unknown) => (a as number) - (b as number));
+    const sortedColumns = columns.map((c) => (c.id === "age" ? { ...c, compare } : c));
+    renderTable({ selectable: true, columns: sortedColumns, defaultSort: { column: "age", direction: "ascending" } });
+    expect(compare).toHaveBeenCalled();
+    compare.mockClear();
+
+    await user.click(screen.getAllByRole("checkbox", { name: /Select row/ })[0]!);
+    expect(screen.getAllByRole("row")[1]!.getAttribute("aria-selected")).toBe("true");
+    expect(compare).not.toHaveBeenCalled();
+  });
+
   it("toggles row checkboxes with Space", async () => {
     const user = userEvent.setup();
     renderTable({ selectable: true });
@@ -231,5 +259,56 @@ describe("DataTable sort icon", () => {
     expect(icon()).not.toBe(ascending);
     expect(icon().textContent).toBe("↕");
     expect(rotation()).toBe("0deg");
+  });
+});
+
+describe("DataTable key accessors", () => {
+  // Plain data only, as a Server Component can pass it to a client component
+  const keyColumns = JSON.parse(
+    JSON.stringify([
+      { id: "name", header: "Name", accessor: "name", sortable: true, rowHeader: true },
+      { id: "age", header: "Age", accessor: "age", sortable: true },
+      { id: "id", header: "ID", accessor: "id" },
+    ]),
+  );
+
+  it("reads cells by property name", () => {
+    renderTable({ columns: keyColumns, getRowId: undefined });
+    expect(bodyNames()).toEqual(["Bob", "Alice", "Carol"]);
+    const cells = within(screen.getAllByRole("row")[2]!).getAllByRole("cell").map((c) => c.textContent);
+    expect(cells).toEqual(["41", "a"]);
+  });
+
+  it("sorts by a key accessor in both directions", async () => {
+    const user = userEvent.setup();
+    renderTable({ columns: keyColumns });
+
+    await user.click(sortButton(/Age/));
+    expect(header(/Age/).getAttribute("aria-sort")).toBe("ascending");
+    expect(bodyNames()).toEqual(["Carol", "Bob", "Alice"]);
+
+    await user.click(sortButton(/Age/));
+    expect(bodyNames()).toEqual(["Alice", "Bob", "Carol"]);
+
+    await user.click(sortButton(/Name/));
+    expect(bodyNames()).toEqual(["Alice", "Bob", "Carol"]);
+  });
+
+  it("passes the key's value to cell and compare, mixed with function accessors", async () => {
+    const user = userEvent.setup();
+    const compare = vi.fn((a: unknown, b: unknown) => String(b).localeCompare(String(a)));
+    renderTable({
+      columns: [
+        { id: "name", header: "Name", accessor: (p: Person) => p.name, rowHeader: true },
+        { id: "id", header: "ID", accessor: "id", sortable: true, compare, cell: (_p: Person, v: unknown) => `#${v}` },
+      ],
+    });
+    expect(screen.getByText("#a")).toBeInTheDocument();
+
+    await user.click(sortButton(/ID/));
+    expect(compare).toHaveBeenCalled();
+    expect(compare.mock.calls.flat().every((v) => typeof v === "string")).toBe(true);
+    // The comparator reverses id order: c, b, a
+    expect(bodyNames()).toEqual(["Carol", "Bob", "Alice"]);
   });
 });

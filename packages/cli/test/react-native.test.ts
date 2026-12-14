@@ -199,6 +199,22 @@ describe("prism add (react-native)", () => {
     expect((await readConfig()).components).toEqual([]);
   });
 
+  it("refuses a recipe from a newer format with the update message, writing nothing", async () => {
+    const registry = await fixtureRegistry({ toggle: { registryDependencies: ["switch"] } });
+    const recipePath = path.join(registry, "components/toggle/recipe.json");
+    const recipe = JSON.parse(await fs.readFile(recipePath, "utf8"));
+    const compound = { when: { size: "sm" }, styles: { opacity: "0.5" } };
+    await fs.writeFile(recipePath, JSON.stringify({ ...recipe, format: 3, compoundVariants: [compound] }));
+
+    const refusal = addCommand(["toggle"], { registry, checkRuntime: false });
+    await expect(refusal).rejects.toThrow(
+      /Component "toggle" can't be installed: Recipe "switch" is format 3, but this version reads recipe formats 1 to 2\. Update @defied\/prism-cli to install it\./,
+    );
+    await expect(refusal).rejects.not.toThrow(/doesn't understand/);
+    await expect(fs.readdir(components())).rejects.toThrow(/ENOENT/);
+    expect((await readConfig()).components).toEqual([]);
+  });
+
   it("installs dependencies first and warns about an unverified component", async () => {
     const registry = await fixtureRegistry({ toggle: { registryDependencies: ["switch"], native: "unverified" } });
 
@@ -309,6 +325,20 @@ describe("web targets are unchanged", () => {
     expect(source).not.toContain("prism-react-native");
   });
 
+  it("a web project refuses a recipe from a newer format with the update message, writing nothing", async () => {
+    await writeConfig({ framework: "react", styling: "css-modules", components: [] });
+    const registry = await fixtureRegistry({});
+    const recipePath = path.join(registry, "components/card/recipe.json");
+    const recipe = JSON.parse(await fs.readFile(recipePath, "utf8"));
+    await fs.writeFile(recipePath, JSON.stringify({ ...recipe, format: 3 }));
+
+    await expect(addCommand(["card"], { registry, checkRuntime: false })).rejects.toThrow(
+      /Component "card" can't be installed: Recipe "card" is format 3, .*Update @defied\/prism-cli/,
+    );
+    await expect(fs.readdir(components())).rejects.toThrow(/ENOENT/);
+    expect((await readConfig()).components).toEqual([]);
+  });
+
   it("a web project still installs a blocked component", async () => {
     await writeConfig({ framework: "vue", styling: "css", components: [] });
     await addCommand(["card"], { checkRuntime: false });
@@ -396,6 +426,8 @@ describe("prism init (react-native)", () => {
   });
 
   it("writes a styling-free config, adds the starter component and points at the provider", async () => {
+    // A src/ project: components go to src/components/ui
+    await fs.mkdir(path.join(dir, "src"), { recursive: true });
     await init({ add: ["switch"] });
 
     expect(await readConfig()).toEqual({ framework: "react-native", componentsPath: "src/components/ui", components: ["switch"] });

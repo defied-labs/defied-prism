@@ -31,6 +31,15 @@ const slots: StyleSlots = {{STYLE_SLOTS}};
 // Measuring before paint keeps the shared menu surface from flashing in the wrong place
 const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
+/** A ref that always holds the latest `value`, for effects and handlers to read. */
+function useLatest<T>(value: T): MutableRefObject<T> {
+  const ref = useRef(value);
+  useIsomorphicLayoutEffect(() => {
+    ref.current = value;
+  });
+  return ref;
+}
+
 type Orientation = "horizontal" | "vertical";
 
 interface HeaderContextValue {
@@ -59,7 +68,7 @@ interface NavContextValue {
   /** Pointer over a plain item, or out of the nav: close a menu the pointer opened. */
   hoverClose: () => void;
   /** The open menu was opened by hovering, so a click keeps it open. */
-  openedByHover: MutableRefObject<boolean>;
+  openedByHoverRef: MutableRefObject<boolean>;
 }
 
 const NavContext = createContext<NavContextValue | null>(null);
@@ -87,19 +96,28 @@ function useMenu(part: string): MenuContextValue {
 
 /** True below `width` pixels. False during SSR and the first render, so markup matches. */
 function useBelow(width: number): boolean {
-  const [below, setBelow] = useState(false);
+  // What the media query said, and for which width
+  const [measured, setMeasured] = useState({ width, below: false });
   useEffect(() => {
-    if (width <= 0 || typeof window.matchMedia !== "function") {
-      setBelow(false);
-      return;
-    }
-    const query = window.matchMedia(`(max-width: ${width - 0.02}px)`);
-    const update = () => setBelow(query.matches);
+    if (width <= 0 || typeof window.matchMedia !== "function") return;
+    const query = window.matchMedia(belowQuery(width));
+    const update = () =>
+      setMeasured((prev) =>
+        prev.width === width && prev.below === query.matches ? prev : { width, below: query.matches },
+      );
     update();
     query.addEventListener("change", update);
     return () => query.removeEventListener("change", update);
   }, [width]);
-  return below;
+  if (width <= 0) return false;
+  if (measured.width === width) return measured.below;
+  // The width changed since it was measured (only after mount): ask now, so
+  // another width's answer never shows for a commit
+  return typeof window.matchMedia === "function" && window.matchMedia(belowQuery(width)).matches;
+}
+
+function belowQuery(width: number): string {
+  return `(max-width: ${width - 0.02}px)`;
 }
 
 export interface HeaderProps extends HTMLAttributes<HTMLElement> {
@@ -140,13 +158,12 @@ export const Header = forwardRef<HTMLElement, HeaderProps>(
     const toggleRef = useRef<HTMLButtonElement | null>(null);
     const navRef = useRef<HTMLElement | null>(null);
 
-    const setOpenRef = useRef(setOpen);
-    setOpenRef.current = setOpen;
+    const setOpenRef = useLatest(setOpen);
 
     // Back to a full-width nav: there is no panel left to have open
     useEffect(() => {
       if (orientation === "horizontal") setOpenRef.current(false);
-    }, [orientation]);
+    }, [orientation, setOpenRef]);
 
     // The collapsed nav covers the screen: modal while it's shown
     const panelOpen = orientation === "vertical" && open;
@@ -167,7 +184,7 @@ export const Header = forwardRef<HTMLElement, HeaderProps>(
         release();
         unlock();
       };
-    }, [panelOpen]);
+    }, [panelOpen, setOpenRef]);
 
     return (
       <HeaderContext.Provider value={{ orientation, open: panelOpen, setOpen, navId, toggleRef, navRef }}>
@@ -244,15 +261,13 @@ export const HeaderNav = forwardRef<HTMLElement, HeaderNavProps>(
       defaultValue,
       onChange: onValueChange,
     });
-    const openedByHover = useRef(false);
+    const openedByHoverRef = useRef(false);
     const viewportRef = useRef<HTMLDivElement | null>(null);
     const orientation = header.orientation;
     const collapsed = orientation === "vertical";
 
-    const setValueRef = useRef(setValue);
-    setValueRef.current = setValue;
-    const valueRef = useRef(value);
-    valueRef.current = value;
+    const setValueRef = useLatest(setValue);
+    const valueRef = useLatest(value);
 
     // Switching layouts, or closing the collapsed panel, closes its menus
     const layout = `${orientation}:${header.open}`;
@@ -261,7 +276,7 @@ export const HeaderNav = forwardRef<HTMLElement, HeaderNavProps>(
       if (previousLayout.current === layout) return;
       previousLayout.current = layout;
       if (valueRef.current !== null) setValueRef.current(null);
-    }, [layout]);
+    }, [layout, valueRef, setValueRef]);
 
     // Hidden while sliding out, so it can't be tabbed into (set directly: React 18 and 19 disagree on `inert`)
     useEffect(() => {
@@ -304,20 +319,20 @@ export const HeaderNav = forwardRef<HTMLElement, HeaderNavProps>(
     }, [value, collapsed]);
 
     const select = (next: string | null) => {
-      openedByHover.current = false;
+      openedByHoverRef.current = false;
       setValue(next);
     };
     const nav: NavContextValue = {
       value,
       select,
-      openedByHover,
+      openedByHoverRef,
       hoverOpen: (next) => {
         if (collapsed || valueRef.current === next) return;
-        openedByHover.current = true;
+        openedByHoverRef.current = true;
         setValue(next);
       },
       hoverClose: () => {
-        if (!collapsed && openedByHover.current && valueRef.current !== null) select(null);
+        if (!collapsed && openedByHoverRef.current && valueRef.current !== null) select(null);
       },
     };
 
@@ -418,8 +433,7 @@ export const HeaderMenu = forwardRef<HTMLLIElement, HeaderMenuProps>(
     const composedRef = useComposedRefs(ref, itemRef);
     const triggerRef = useRef<HTMLButtonElement | null>(null);
 
-    const navRef = useRef(nav);
-    navRef.current = nav;
+    const navRef = useLatest(nav);
 
     useEffect(() => {
       const item = itemRef.current;
@@ -431,7 +445,7 @@ export const HeaderMenu = forwardRef<HTMLLIElement, HeaderMenuProps>(
           if (reason === "escape") triggerRef.current?.focus();
         },
       });
-    }, [open]);
+    }, [open, navRef]);
 
     return (
       <MenuContext.Provider value={{ value, open, contentId: `${generated}-header-content`, triggerRef }}>
@@ -469,6 +483,7 @@ export const HeaderMenuTrigger = forwardRef<HTMLButtonElement, HeaderMenuTrigger
     const header = useHeader("HeaderMenuTrigger");
     const nav = useNav("HeaderMenuTrigger");
     const menu = useMenu("HeaderMenuTrigger");
+    const { openedByHoverRef } = nav;
     const composedRef = useComposedRefs(ref, menu.triggerRef);
     return (
       <button
@@ -484,7 +499,7 @@ export const HeaderMenuTrigger = forwardRef<HTMLButtonElement, HeaderMenuTrigger
           onClick?.(event);
           if (event.defaultPrevented) return;
           // A click on a menu the pointer just opened keeps it open
-          if (menu.open && nav.openedByHover.current) nav.openedByHover.current = false;
+          if (menu.open && openedByHoverRef.current) openedByHoverRef.current = false;
           else nav.select(menu.open ? null : menu.value);
         }}
       />

@@ -104,6 +104,9 @@ const selectedList = useControllableState<RowKey[]>({
 });
 const selected = computed(() => new Set(selectedList.value));
 
+const valueOf = (column: DataTableColumn<Row>, row: Row): unknown =>
+  typeof column.accessor === "function" ? column.accessor(row) : row[column.accessor];
+
 const rows = computed(() => {
   const keyed = props.data.map((row, index) => ({ row, index, key: props.getRowId(row, index) }));
   if (props.manualSorting) return keyed;
@@ -113,7 +116,7 @@ const rows = computed(() => {
     props.columns.map((c) => ({
       id: c.id,
       compare: c.compare,
-      accessor: (k: (typeof keyed)[number]) => c.accessor(k.row),
+      accessor: (k: (typeof keyed)[number]) => valueOf(c, k.row),
     })),
     props.locale,
   );
@@ -271,13 +274,13 @@ const Content = (p: { value: unknown }) => p.value as VNodeChild;
               v-bind="variantData(variants())"
               :class="cls('rowHeader')"
             >
-              <slot :name="`cell-${column.id}`" :row="row" :value="column.accessor(row)" :index="index">
-                <Content :value="column.cell ? column.cell(row, column.accessor(row)) : column.accessor(row)" />
+              <slot :name="`cell-${column.id}`" :row="row" :value="valueOf(column, row)" :index="index">
+                <Content :value="column.cell ? column.cell(row, valueOf(column, row)) : valueOf(column, row)" />
               </slot>
             </TableHead>
             <TableCell v-else data-slot="data-table-cell" v-bind="variantData(variants())" :class="cls('cell')">
-              <slot :name="`cell-${column.id}`" :row="row" :value="column.accessor(row)" :index="index">
-                <Content :value="column.cell ? column.cell(row, column.accessor(row)) : column.accessor(row)" />
+              <slot :name="`cell-${column.id}`" :row="row" :value="valueOf(column, row)" :index="index">
+                <Content :value="column.cell ? column.cell(row, valueOf(column, row)) : valueOf(column, row)" />
               </slot>
             </TableCell>
           </template>

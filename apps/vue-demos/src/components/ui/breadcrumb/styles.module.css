@@ -20,10 +20,10 @@
 }
 
 .link {
-  color: inherit;
   text-decoration-line: none;
   border-radius: var(--prism-radius-sm);
   transition: color var(--prism-duration-fast) var(--prism-easing-standard);
+  color: inherit;
 }
 
 .link:hover:not([aria-disabled="true"]) {

@@ -32,6 +32,16 @@ function stubNarrowViewport() {
   }));
 }
 
+/** A viewport `width` pixels wide: `(max-width: N px)` matches when width <= N. */
+function stubViewportWidth(width: number) {
+  vi.stubGlobal("matchMedia", (query: string) => ({
+    matches: width <= Number(/max-width: ([\d.]+)px/.exec(query)?.[1] ?? Number.NaN),
+    media: query,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  }));
+}
+
 /** A viewport the test can resize: returns a function that crosses the breakpoint. */
 function stubResizableViewport(narrow: boolean) {
   const listeners = new Set<() => void>();
@@ -492,5 +502,38 @@ describe("Sidebar submenu motion", () => {
     expect(content()!.getAttribute("data-state")).toBe("closed");
     fireEvent(content()!, animation("animationend", "prism-collapse"));
     expect(content()).toBeNull();
+  });
+});
+
+describe("Sidebar collapseBelow changes", () => {
+  it("collapseBelow 768 -> 0 -> 400 at 500px never shows the mobile layout after 0", () => {
+    stubViewportWidth(500);
+    const opens: boolean[] = [];
+    const app = (collapseBelow: number) =>
+      h(
+        m.SidebarLayout,
+        { collapseBelow, onOpenChange: (v: boolean) => opens.push(v) },
+        h(m.Sidebar, {}, "nav"),
+        h(m.SidebarInset, {}, "main"),
+      );
+    const { rerender, container } = render(app(768));
+    rerender(app(0));
+    opens.length = 0;
+
+    const states: string[] = [];
+    const record = (records: MutationRecord[]) => {
+      for (const r of records) {
+        const el = r.target as HTMLElement;
+        states.push(`${el.getAttribute("data-slot")}=${el.getAttribute("data-state")}`);
+      }
+    };
+    const observer = new MutationObserver(record);
+    observer.observe(container, { attributes: true, subtree: true, attributeFilter: ["data-state"] });
+    rerender(app(400));
+    record(observer.takeRecords());
+    observer.disconnect();
+
+    expect(states).toEqual([]);
+    expect(opens).toEqual([]);
   });
 });

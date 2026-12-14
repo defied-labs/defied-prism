@@ -32,6 +32,16 @@ function stubNarrowViewport() {
   }));
 }
 
+/** A viewport `width` pixels wide: `(max-width: N px)` matches when width <= N. */
+function stubViewportWidth(width: number) {
+  vi.stubGlobal("matchMedia", (query: string) => ({
+    matches: width <= Number(/max-width: ([\d.]+)px/.exec(query)?.[1] ?? Number.NaN),
+    media: query,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  }));
+}
+
 function siteHeader(headerProps: Record<string, unknown> = {}, navProps: Record<string, unknown> = {}) {
   return h(
     m.Header,
@@ -349,5 +359,49 @@ describe("Header", () => {
     expect(prism.querySelector('[data-part="description"]')!.textContent).toBe("Pick your stack.");
     await user.click(prism);
     expect(link("Prism")).toBeNull();
+  });
+});
+
+describe("Header collapseBelow changes", () => {
+  it("collapseBelow 768 -> 0 -> 400 at 500px never goes vertical after 0 and keeps the open menu", () => {
+    stubViewportWidth(500);
+    const changes: unknown[] = [];
+    const app = (collapseBelow: number) =>
+      h(
+        m.Header,
+        { collapseBelow },
+        h(
+          m.HeaderNav,
+          { defaultValue: null, onValueChange: (v: unknown) => changes.push(v) },
+          h(
+            m.HeaderMenu,
+            { value: "products" },
+            h(m.HeaderMenuTrigger, {}, "Products"),
+            h(m.HeaderMenuContent, {}, h(m.HeaderLink, { href: "#a" }, "A")),
+          ),
+        ),
+        h(m.HeaderToggle),
+      );
+    const { rerender, container } = render(app(768));
+    rerender(app(0));
+    const trigger = screen.getByRole("button", { name: "Products" });
+    fireEvent.click(trigger);
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    changes.length = 0;
+
+    const orientations: string[] = [];
+    const observer = new MutationObserver((records) => {
+      for (const r of records) orientations.push((r.target as HTMLElement).getAttribute("data-orientation")!);
+    });
+    observer.observe(container, { attributes: true, subtree: true, attributeFilter: ["data-orientation"] });
+    rerender(app(400));
+    orientations.push(
+      ...observer.takeRecords().map((r) => (r.target as HTMLElement).getAttribute("data-orientation")!),
+    );
+    observer.disconnect();
+
+    expect(orientations).toEqual([]);
+    expect(changes).toEqual([]);
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
   });
 });

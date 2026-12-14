@@ -1,4 +1,4 @@
-import { flattenRecipe, type Recipe } from "@defied/prism-style-engine";
+import { assertRecipeFormat, flattenRecipe, type Recipe } from "@defied/prism-style-engine";
 
 /**
  * Validates a component's `recipe.json`.
@@ -28,6 +28,14 @@ export class RecipeValidator {
     const recipe = data as Recipe;
     if (typeof recipe.name !== "string") {
       throw new Error(`[prism] Component "${componentName}" recipe.json is missing "name".`);
+    }
+    // Before any shape check: a newer recipe may be shaped differently, and
+    // what its user needs to hear is "update", not what this version misses
+    try {
+      assertRecipeFormat(recipe);
+    } catch (err) {
+      const reason = (err instanceof Error ? err.message : String(err)).replace(/^\[prism\] /, "");
+      throw new Error(`[prism] Component "${componentName}" can't be installed: ${reason}`);
     }
     if (!recipe.base || typeof recipe.base !== "object" || Array.isArray(recipe.base)) {
       throw new Error(`[prism] Component "${componentName}" recipe.json is missing a "base" object.`);

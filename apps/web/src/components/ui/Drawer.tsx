@@ -6,9 +6,11 @@ import {
   useContext,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type HTMLAttributes,
+  type MutableRefObject,
   type ReactElement,
   type ReactNode,
   type Ref,
@@ -41,16 +43,16 @@ const slots: StyleSlots = tailwindSlots({
     "base": "fixed z-(--prism-z-modal) box-border overflow-y-auto flex flex-col gap-prism-4 p-prism-6 border-solid border-prism-border bg-prism-bg text-prism-fg shadow-prism-lg font-prism-sans [animation:prism-slide-in_var(--prism-duration-normal)_var(--prism-easing-emphasized)] data-[state=closed]:[animation:prism-slide-out_var(--prism-duration-fast)_var(--prism-easing-exit)_forwards] data-[state=closed]:pointer-events-none focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:calc(-1_*_var(--prism-focus-ring-width))]",
     "variants": {
       "side": {
-        "left": "[--prism-slide-x:-100%] [inset:0_auto_0_0] w-(--prism-drawer-size) max-w-[100vw] [border-width:0_1px_0_0]",
-        "right": "[--prism-slide-x:100%] [inset:0_0_0_auto] w-(--prism-drawer-size) max-w-[100vw] [border-width:0_0_0_1px]",
-        "top": "[--prism-slide-y:-100%] [inset:0_0_auto_0] h-(--prism-drawer-size) max-h-[100dvh] [border-width:0_0_1px_0]",
-        "bottom": "[--prism-slide-y:100%] [inset:auto_0_0_0] h-(--prism-drawer-size) max-h-[100dvh] [border-width:1px_0_0_0]"
+        "left": "data-[side=left]:[--prism-slide-x:-100%] data-[side=left]:[inset:0_auto_0_0] data-[side=left]:w-(--prism-drawer-size) data-[side=left]:max-w-[100vw] data-[side=left]:[border-width:0_1px_0_0]",
+        "right": "data-[side=right]:[--prism-slide-x:100%] data-[side=right]:[inset:0_0_0_auto] data-[side=right]:w-(--prism-drawer-size) data-[side=right]:max-w-[100vw] data-[side=right]:[border-width:0_0_0_1px]",
+        "top": "data-[side=top]:[--prism-slide-y:-100%] data-[side=top]:[inset:0_0_auto_0] data-[side=top]:h-(--prism-drawer-size) data-[side=top]:max-h-[100dvh] data-[side=top]:[border-width:0_0_1px_0]",
+        "bottom": "data-[side=bottom]:[--prism-slide-y:100%] data-[side=bottom]:[inset:auto_0_0_0] data-[side=bottom]:h-(--prism-drawer-size) data-[side=bottom]:max-h-[100dvh] data-[side=bottom]:[border-width:1px_0_0_0]"
       },
       "size": {
-        "sm": "[--prism-drawer-size:20rem]",
-        "md": "[--prism-drawer-size:24rem]",
-        "lg": "[--prism-drawer-size:32rem]",
-        "full": "[--prism-drawer-size:100%]"
+        "sm": "data-[size=sm]:[--prism-drawer-size:20rem]",
+        "md": "data-[size=md]:[--prism-drawer-size:24rem]",
+        "lg": "data-[size=lg]:[--prism-drawer-size:32rem]",
+        "full": "data-[size=full]:[--prism-drawer-size:100%]"
       }
     }
   },
@@ -67,6 +69,17 @@ const slots: StyleSlots = tailwindSlots({
     "variants": {}
   }
 });
+
+const useIsomorphicLayoutEffect = typeof document === "undefined" ? useEffect : useLayoutEffect;
+
+/** A ref that always holds the latest `value`, for effects and handlers to read. */
+function useLatest<T>(value: T): MutableRefObject<T> {
+  const ref = useRef(value);
+  useIsomorphicLayoutEffect(() => {
+    ref.current = value;
+  });
+  return ref;
+}
 
 interface DrawerContextValue {
   open: boolean;
@@ -129,49 +142,50 @@ interface TriggerProps extends ButtonProps {
   asChild?: boolean;
 }
 
-function renderButton(
-  asChild: boolean,
-  ref: Ref<HTMLButtonElement>,
-  props: ButtonProps,
-  children: ReactNode,
-  defaults: { variant: ButtonProps["variant"]; slot: string },
-) {
-  if (asChild) {
-    // Button's visual props mean nothing on the consumer's element
-    const rest: Record<string, unknown> = { ...props };
-    for (const key of ["variant", "size", "fullWidth", "loading"] as const) delete rest[key];
-    return (
-      <Slot ref={ref as Ref<HTMLElement>} {...(rest as HTMLAttributes<HTMLElement>)}>
-        {children as ReactElement}
-      </Slot>
-    );
-  }
-  return (
-    <Button variant={defaults.variant} data-slot={defaults.slot} {...props} ref={ref}>
-      {children}
-    </Button>
-  );
+interface DrawerButtonProps extends TriggerProps {
+  fallbackVariant: ButtonProps["variant"];
+  fallbackSlot: string;
 }
 
+const DrawerButton = forwardRef<HTMLButtonElement, DrawerButtonProps>(
+  ({ asChild = false, fallbackVariant, fallbackSlot, children, ...props }, ref) => {
+    if (asChild) {
+      // Button's visual props mean nothing on the consumer's element
+      const rest: Record<string, unknown> = { ...props };
+      for (const key of ["variant", "size", "fullWidth", "loading"] as const) delete rest[key];
+      return (
+        <Slot ref={ref as Ref<HTMLElement>} {...(rest as HTMLAttributes<HTMLElement>)}>
+          {children as ReactElement}
+        </Slot>
+      );
+    }
+    return (
+      <Button variant={fallbackVariant} data-slot={fallbackSlot} {...props} ref={ref}>
+        {children}
+      </Button>
+    );
+  },
+);
+DrawerButton.displayName = "DrawerButton";
+
 export const DrawerTrigger = forwardRef<HTMLButtonElement, TriggerProps>(
-  ({ asChild = false, children, onClick, ...props }, ref) => {
+  ({ onClick, ...props }, ref) => {
     const { open, setOpen, contentId } = useDrawer("DrawerTrigger");
-    return renderButton(
-      asChild,
-      ref,
-      {
-        ...props,
-        "aria-haspopup": "dialog",
-        "aria-expanded": open,
-        "aria-controls": open ? contentId : undefined,
-        "data-state": open ? "open" : "closed",
-        onClick: (event) => {
+    return (
+      <DrawerButton
+        {...props}
+        ref={ref}
+        fallbackVariant="outline"
+        fallbackSlot="drawer-trigger"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-controls={open ? contentId : undefined}
+        data-state={open ? "open" : "closed"}
+        onClick={(event) => {
           onClick?.(event);
           if (!event.defaultPrevented) setOpen(!open);
-        },
-      } as ButtonProps,
-      children,
-      { variant: "outline", slot: "drawer-trigger" },
+        }}
+      />
     );
   },
 );
@@ -210,10 +224,8 @@ export const DrawerContent = forwardRef<HTMLDivElement, DrawerContentProps>(
     const composedRef = useComposedRefs(ref, contentRef);
     const variants = { side, size };
 
-    const setOpenRef = useRef(drawer.setOpen);
-    setOpenRef.current = drawer.setOpen;
-    const initialFocusRef = useRef(initialFocus);
-    initialFocusRef.current = initialFocus;
+    const setOpenRef = useLatest(drawer.setOpen);
+    const initialFocusRef = useLatest(initialFocus);
 
     useEffect(() => {
       const content = contentRef.current;
@@ -235,7 +247,7 @@ export const DrawerContent = forwardRef<HTMLDivElement, DrawerContentProps>(
       return () => {
         for (const cleanup of cleanups.reverse()) cleanup();
       };
-    }, [drawer.open, closeOnEscape, closeOnOutsideClick]);
+    }, [drawer.open, closeOnEscape, closeOnOutsideClick, setOpenRef, initialFocusRef]);
 
     // Stays mounted, data-state="closed", while the exit animation plays
     const { present, state } = usePresence(drawer.open, contentRef);
@@ -326,20 +338,19 @@ export const DrawerFooter = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivEle
 DrawerFooter.displayName = "DrawerFooter";
 
 export const DrawerClose = forwardRef<HTMLButtonElement, TriggerProps>(
-  ({ asChild = false, children, onClick, ...props }, ref) => {
+  ({ onClick, ...props }, ref) => {
     const { setOpen } = useDrawer("DrawerClose");
-    return renderButton(
-      asChild,
-      ref,
-      {
-        ...props,
-        onClick: (event) => {
+    return (
+      <DrawerButton
+        {...props}
+        ref={ref}
+        fallbackVariant="secondary"
+        fallbackSlot="drawer-close"
+        onClick={(event) => {
           onClick?.(event);
           if (!event.defaultPrevented) setOpen(false);
-        },
-      },
-      children,
-      { variant: "secondary", slot: "drawer-close" },
+        }}
+      />
     );
   },
 );

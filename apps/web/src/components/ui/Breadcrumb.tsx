@@ -25,8 +25,8 @@ const slots: StyleSlots = tailwindSlots({
     "base": "font-prism-sans text-prism-muted-fg leading-prism-normal",
     "variants": {
       "size": {
-        "sm": "text-prism-xs",
-        "md": "text-prism-sm"
+        "sm": "data-[size=sm]:text-prism-xs",
+        "md": "data-[size=md]:text-prism-sm"
       }
     }
   },
@@ -34,8 +34,8 @@ const slots: StyleSlots = tailwindSlots({
     "base": "flex flex-wrap items-center m-0 p-0 list-none",
     "variants": {
       "size": {
-        "sm": "gap-prism-1",
-        "md": "gap-prism-1-5"
+        "sm": "data-[size=sm]:gap-prism-1",
+        "md": "data-[size=md]:gap-prism-1-5"
       }
     }
   },
@@ -44,7 +44,7 @@ const slots: StyleSlots = tailwindSlots({
     "variants": {}
   },
   "link": {
-    "base": "text-inherit no-underline rounded-prism-sm [transition:color_var(--prism-duration-fast)_var(--prism-easing-standard)] not-aria-disabled:hover:text-prism-fg not-aria-disabled:hover:underline focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:var(--prism-focus-ring-offset)]",
+    "base": "no-underline rounded-prism-sm [transition:color_var(--prism-duration-fast)_var(--prism-easing-standard)] not-aria-disabled:hover:text-prism-fg not-aria-disabled:hover:underline focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:var(--prism-focus-ring-offset)] text-inherit",
     "variants": {}
   },
   "page": {
@@ -56,7 +56,7 @@ const slots: StyleSlots = tailwindSlots({
     "variants": {}
   },
   "ellipsis": {
-    "base": "inline-flex items-center justify-center px-prism-1 border-0 rounded-prism-sm bg-transparent text-inherit [font:inherit] cursor-pointer enabled:not-aria-disabled:hover:text-prism-fg focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:var(--prism-focus-ring-offset)]",
+    "base": "inline-flex items-center justify-center px-prism-1 border-0 rounded-prism-sm bg-transparent enabled:not-aria-disabled:hover:text-prism-fg focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:var(--prism-focus-ring-offset)] text-inherit [font:inherit] cursor-pointer",
     "variants": {}
   }
 });

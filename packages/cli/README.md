@@ -24,7 +24,7 @@ Load the design tokens once, in your global stylesheet:
 @import "@defied/prism-tokens/tailwind.css";  /* Tailwind styling only, after tailwindcss */
 ```
 
-Components are written to `src/components/ui` by default. Edit them freely; they are yours.
+Components are written to `src/components/ui` by default, or `components/ui` when the project has no `src/` directory (as in a default `create-next-app`). Edit them freely; they are yours.
 
 ## React Native (experimental)
 

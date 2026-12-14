@@ -65,7 +65,7 @@ describe("automation flow", () => {
   it("never prompts and fills gaps from the project", async () => {
     await writePackageJson({ vue: "^3.5.0" });
     await initCommand({ cwd: dir, yes: true, install: false });
-    expect(await readConfig()).toMatchObject({ framework: "vue", styling: "css-modules", componentsPath: "src/components/ui" });
+    expect(await readConfig()).toMatchObject({ framework: "vue", styling: "css-modules", componentsPath: "components/ui" });
     for (const prompt of Object.values(prompts)) expect(prompt).not.toHaveBeenCalled();
   });
 
@@ -92,7 +92,7 @@ describe("automation flow", () => {
   it("adds the requested components", async () => {
     await initCommand({ cwd: dir, yes: true, install: false, add: ["badge"] });
     expect((await readConfig()).components).toEqual(["badge"]);
-    await expect(fs.access(join(dir, "src/components/ui/Badge.tsx"))).resolves.toBeUndefined();
+    await expect(fs.access(join(dir, "components/ui/Badge.tsx"))).resolves.toBeUndefined();
   });
 });
 
@@ -129,7 +129,7 @@ describe("developer flow", () => {
     const names = prompts.checkbox.mock.calls[0]![0].choices.map((choice: { value: string }) => choice.value);
     expect(names).toContain("header");
     expect(names).toContain("button");
-    expect(plan).toMatchObject({ framework: "vue", styling: "css", componentsPath: "src/components/ui", add: ["header"] });
+    expect(plan).toMatchObject({ framework: "vue", styling: "css", componentsPath: "components/ui", add: ["header"] });
   });
 
   it("for React Native, asks no styling or brand color and offers only installable components", async () => {
@@ -154,12 +154,14 @@ describe("developer flow", () => {
     expect(plan).toEqual({
       framework: "react-native",
       styling: undefined,
-      componentsPath: "src/components/ui",
+      componentsPath: "components/ui",
       primary: undefined,
       packageManager: undefined,
       add: ["switch"],
     });
-    expect(automationCommand(plan!)).toBe("npx @defied/prism-cli init --yes --framework react-native --add switch");
+    expect(automationCommand(plan!, { defaultComponentsPath: "components/ui" })).toBe(
+      "npx @defied/prism-cli init --yes --framework react-native --add switch",
+    );
   });
 
   it("asks before overwriting prism.json, and leaves it when declined", async () => {
@@ -180,9 +182,72 @@ describe("developer flow", () => {
 });
 
 describe("automationCommand", () => {
+  const plan = { framework: "react", styling: "tailwind", componentsPath: "src/components/ui", add: [], packageManager: "pnpm" } as const;
+
   it("omits defaults", () => {
-    expect(
-      automationCommand({ framework: "react", styling: "tailwind", componentsPath: "src/components/ui", add: [], packageManager: "pnpm" }),
-    ).toBe("npx @defied/prism-cli init --yes --framework react --style tailwind --package-manager pnpm");
+    expect(automationCommand({ ...plan, add: [] }, { defaultComponentsPath: "src/components/ui" })).toBe(
+      "npx @defied/prism-cli init --yes --framework react --style tailwind --package-manager pnpm",
+    );
+  });
+
+  it("spells out the components path when the project's default isn't known or differs", () => {
+    const path = '--components-path "src/components/ui"';
+    expect(automationCommand({ ...plan, add: [] })).toContain(path);
+    expect(automationCommand({ ...plan, add: [] }, { defaultComponentsPath: "components/ui" })).toContain(path);
+  });
+});
+
+describe("default components directory", () => {
+  it("is src/components/ui when the project has a src/ directory", async () => {
+    await writePackageJson({ next: "^16.0.0", react: "^19.0.0" });
+    await fs.mkdir(join(dir, "src"));
+    await initCommand({ cwd: dir, yes: true, install: false, add: ["badge"] });
+    expect((await readConfig()).componentsPath).toBe("src/components/ui");
+    await expect(fs.access(join(dir, "src/components/ui/Badge.tsx"))).resolves.toBeUndefined();
+  });
+
+  it("is components/ui when there is no src/ (create-next-app without --src-dir)", async () => {
+    await writePackageJson({ next: "^16.0.0", react: "^19.0.0" });
+    await fs.mkdir(join(dir, "app"));
+    await initCommand({ cwd: dir, yes: true, install: false, add: ["badge"] });
+    expect((await readConfig()).componentsPath).toBe("components/ui");
+    await expect(fs.access(join(dir, "components/ui/Badge.tsx"))).resolves.toBeUndefined();
+    await expect(fs.access(join(dir, "src"))).rejects.toThrow();
+  });
+
+  it("isn't fooled by a file named src", async () => {
+    await fs.writeFile(join(dir, "src"), "");
+    const plan = await planInit({ install: false, add: [] }, dir, true);
+    expect(plan?.componentsPath).toBe("components/ui");
+  });
+
+  it("is what the developer flow suggests", async () => {
+    stubTerminal(true);
+    prompts.select.mockResolvedValueOnce("react").mockResolvedValueOnce("css");
+    prompts.input.mockResolvedValueOnce("").mockResolvedValueOnce("");
+    prompts.checkbox.mockResolvedValueOnce([]);
+
+    const plan = await planInit({ install: false }, dir, false);
+    expect(prompts.input.mock.calls[0]![0]).toMatchObject({ message: "Components directory", default: "components/ui" });
+    expect(plan?.componentsPath).toBe("components/ui");
+  });
+
+  it("is left out of the automation command only when it's the project's default", async () => {
+    stubTerminal(true);
+    await initCommand({ cwd: dir, install: false, framework: "react", style: "css", add: [], primary: "#0d9488", componentsPath: "components/ui" });
+    await fs.rm(join(dir, "prism.json"));
+    // The first run's theme file already created src/: the default it echoed
+    // was detected before that. Now src/ is there from the start.
+    await fs.mkdir(join(dir, "src"), { recursive: true });
+    await initCommand({ cwd: dir, install: false, framework: "react", style: "css", add: [], primary: "#0d9488", componentsPath: "components/ui" });
+    const commands = vi
+      .mocked(console.log)
+      .mock.calls.flat()
+      .filter((line): line is string => typeof line === "string" && line.includes("init --yes"));
+    expect(commands).toHaveLength(2);
+    // No src/: components/ui is the default, so the command doesn't repeat it
+    expect(commands[0]).not.toContain("--components-path");
+    // With src/ the default is src/components/ui: the command must say components/ui
+    expect(commands[1]).toContain('--components-path "components/ui"');
   });
 });

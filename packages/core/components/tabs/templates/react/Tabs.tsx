@@ -144,9 +144,7 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(
       setSlide({ from: slide ? null : last, direction: moved });
     });
     // Leaving slide motion drops a slide in progress, so it can't replay later
-    useEffect(() => {
-      if (motion !== "slide") setSlide(null);
-    }, [motion]);
+    if (motion !== "slide" && slideState !== null) setSlide(null);
     useEffect(() => {
       if (!slide) return;
       const root = rootRef.current;

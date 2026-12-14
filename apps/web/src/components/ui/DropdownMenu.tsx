@@ -6,6 +6,7 @@ import {
   useContext,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type HTMLAttributes,
@@ -36,8 +37,8 @@ const slots: StyleSlots = tailwindSlots({
     "base": "absolute z-(--prism-z-dropdown) top-[100%] mt-prism-1 box-border min-w-[10rem] p-prism-1 rounded-prism-md border border-solid border-prism-border bg-prism-bg text-prism-fg shadow-prism-lg font-prism-sans [transform-origin:top] [animation:prism-roll-in_var(--prism-duration-normal)_var(--prism-easing-emphasized)] data-[state=closed]:pointer-events-none data-[state=closed]:[animation:prism-roll-out_var(--prism-duration-fast)_var(--prism-easing-exit)_forwards] focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:var(--prism-focus-ring-offset)]",
     "variants": {
       "align": {
-        "start": "[left:0]",
-        "end": "[right:0]"
+        "start": "data-[align=start]:[left:0]",
+        "end": "data-[align=end]:[right:0]"
       }
     }
   },
@@ -67,6 +68,17 @@ const slots: StyleSlots = tailwindSlots({
   }
 });
 
+const useIsomorphicLayoutEffect = typeof document === "undefined" ? useEffect : useLayoutEffect;
+
+/** A ref that always holds the latest `value`, for effects and handlers to read. */
+function useLatest<T>(value: T): MutableRefObject<T> {
+  const ref = useRef(value);
+  useIsomorphicLayoutEffect(() => {
+    ref.current = value;
+  });
+  return ref;
+}
+
 const ITEM_SELECTOR = '[role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]';
 
 /** The menu's items in DOM order, read when needed so the list is never stale. */
@@ -82,9 +94,9 @@ interface MenuContextValue {
   triggerId: string;
   triggerRef: MutableRefObject<HTMLElement | null>;
   /** Which item to focus when the menu opens. */
-  focusTarget: MutableRefObject<FocusTarget>;
+  focusTargetRef: MutableRefObject<FocusTarget>;
   /** Set while Space toggles a checkable item, which keeps the menu open. */
-  keepOpen: MutableRefObject<boolean>;
+  keepOpenRef: MutableRefObject<boolean>;
   close: (focusTrigger: boolean) => void;
 }
 
@@ -112,8 +124,8 @@ export const DropdownMenu = forwardRef<HTMLDivElement, DropdownMenuProps>(
     });
     const id = useId();
     const triggerRef = useRef<HTMLElement | null>(null);
-    const focusTarget = useRef<FocusTarget>("first");
-    const keepOpen = useRef(false);
+    const focusTargetRef = useRef<FocusTarget>("first");
+    const keepOpenRef = useRef(false);
 
     const close = (focusTrigger: boolean) => {
       setOpen(false);
@@ -128,8 +140,8 @@ export const DropdownMenu = forwardRef<HTMLDivElement, DropdownMenuProps>(
           contentId: `${id}-menu`,
           triggerId: `${id}-trigger`,
           triggerRef,
-          focusTarget,
-          keepOpen,
+          focusTargetRef,
+          keepOpenRef,
           close,
         }}
       >
@@ -160,6 +172,7 @@ export const DropdownMenuTrigger = forwardRef<HTMLButtonElement, DropdownMenuTri
     ref,
   ) => {
     const menu = useMenu("DropdownMenuTrigger");
+    const { focusTargetRef } = menu;
     const composedRef = useComposedRefs<HTMLButtonElement>(
       ref,
       menu.triggerRef as MutableRefObject<HTMLButtonElement | null>,
@@ -175,7 +188,7 @@ export const DropdownMenuTrigger = forwardRef<HTMLButtonElement, DropdownMenuTri
       onClick: (event: MouseEvent<HTMLButtonElement>) => {
         onClick?.(event);
         if (event.defaultPrevented) return;
-        menu.focusTarget.current = "first";
+        focusTargetRef.current = "first";
         menu.setOpen(!menu.open);
       },
       onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => {
@@ -183,7 +196,7 @@ export const DropdownMenuTrigger = forwardRef<HTMLButtonElement, DropdownMenuTri
         if (event.defaultPrevented) return;
         if (event.key === "ArrowDown" || event.key === "ArrowUp") {
           event.preventDefault();
-          menu.focusTarget.current = event.key === "ArrowDown" ? "first" : "last";
+          focusTargetRef.current = event.key === "ArrowDown" ? "first" : "last";
           menu.setOpen(true);
         }
       },
@@ -237,19 +250,18 @@ export const DropdownMenuContent = forwardRef<HTMLDivElement, DropdownMenuConten
       buffer: "",
     });
 
-    const closeRef = useRef(menu.close);
-    closeRef.current = menu.close;
+    const closeRef = useLatest(menu.close);
 
     // Stable refs from the menu context, named so the effect can depend on them
-    const { open, focusTarget, triggerRef } = menu;
+    const { open, focusTargetRef, triggerRef, keepOpenRef } = menu;
 
     useEffect(() => {
       const content = contentRef.current;
       if (!open || !content) return;
       const enabled = menuItems(content).filter((item) => !isDisabledItem(item));
-      const target = focusTarget.current === "last" ? enabled[enabled.length - 1] : enabled[0];
+      const target = focusTargetRef.current === "last" ? enabled[enabled.length - 1] : enabled[0];
       (target ?? content).focus();
-      focusTarget.current = "first";
+      focusTargetRef.current = "first";
 
       const state = typeahead.current;
       const off = onDismiss({
@@ -261,7 +273,7 @@ export const DropdownMenuContent = forwardRef<HTMLDivElement, DropdownMenuConten
         clearTimeout(state.timer);
         state.buffer = "";
       };
-    }, [open, focusTarget, triggerRef]);
+    }, [open, focusTargetRef, triggerRef, closeRef]);
 
     const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
       onKeyDown?.(event);
@@ -285,9 +297,9 @@ export const DropdownMenuContent = forwardRef<HTMLDivElement, DropdownMenuConten
       if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
         if (!active) return;
-        menu.keepOpen.current = event.key === " " && active.getAttribute("role") !== "menuitem";
+        keepOpenRef.current = event.key === " " && active.getAttribute("role") !== "menuitem";
         active.click();
-        menu.keepOpen.current = false;
+        keepOpenRef.current = false;
         return;
       }
       const next = nextIndex(event.key, current, list.length, { orientation: "vertical", isDisabled });
@@ -401,7 +413,7 @@ const MenuItemImpl = forwardRef<HTMLDivElement, ItemImplProps>(
           onActivate?.();
           const selectEvent = new Event("prism.menu.select", { cancelable: true });
           onSelect?.(selectEvent);
-          if (!selectEvent.defaultPrevented && !menu.keepOpen.current) menu.close(true);
+          if (!selectEvent.defaultPrevented && !menu.keepOpenRef.current) menu.close(true);
         }}
         onFocus={(event) => {
           onFocus?.(event);

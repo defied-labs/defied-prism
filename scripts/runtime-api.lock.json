@@ -1,0 +1,246 @@
+{
+  "$comment": [
+    "Append-only record of the runtime API installed components depend on: every (specifier, name) a released",
+    "registry template (or the CLI code that writes into user projects) imports. Copies of templates in user",
+    "projects never update, so each entry must stay exported by the runtime package for good.",
+    "Checked by scripts/check-runtime-api.mjs (pnpm check:runtime-api; part of pnpm release).",
+    "Add entries with `node scripts/check-runtime-api.mjs --update` (it never removes anything).",
+    "Remove an entry only by hand, only in a MAJOR release of the package that drops the export, with a",
+    "migration note in that release's changeset naming the affected components.",
+    "`values` must be runtime exports (and value exports in the .d.ts); `types` must be exported by the .d.ts.",
+    "An entry with empty lists still has to resolve through the package's exports map (side-effect/namespace imports)."
+  ],
+  "modules": {
+    "@defied/prism-core": {
+      "values": [
+        "getFocusable",
+        "hideOthers",
+        "isTooltipOpen",
+        "lockScroll",
+        "nextIndex",
+        "onDismiss",
+        "slotClass",
+        "trapFocus",
+        "variantData",
+        "zoomOriginVars"
+      ],
+      "types": [
+        "StyleSlots"
+      ]
+    },
+    "@defied/prism-core/components/button": {
+      "values": [
+        "ButtonEvents",
+        "buttonMachineDefinition"
+      ],
+      "types": []
+    },
+    "@defied/prism-core/components/calendar": {
+      "values": [
+        "addMonths",
+        "clampDate",
+        "formatDay",
+        "formatFullDate",
+        "formatMonthYear",
+        "isMonthOutOfRange",
+        "isSameDay",
+        "isSameMonth",
+        "isUnavailable",
+        "keyboardDate",
+        "monthGrid",
+        "parseISO",
+        "startOfMonth",
+        "toISO",
+        "today",
+        "weekdayNames"
+      ],
+      "types": [
+        "CalendarDate",
+        "Weekday"
+      ]
+    },
+    "@defied/prism-core/components/combobox": {
+      "values": [
+        "ComboboxEvents",
+        "createComboboxMachineDefinition",
+        "filterOptions",
+        "matchesQuery"
+      ],
+      "types": [
+        "ComboboxEvent",
+        "ComboboxOption"
+      ]
+    },
+    "@defied/prism-core/components/command-palette": {
+      "values": [
+        "filterCommands",
+        "firstEnabled",
+        "isApplePlatform",
+        "isTypingShortcut",
+        "matchesCommand",
+        "matchesShortcut",
+        "parseShortcut"
+      ],
+      "types": [
+        "CommandItem"
+      ]
+    },
+    "@defied/prism-core/components/data-table": {
+      "values": [
+        "ariaSort",
+        "nextSort",
+        "selectAllState",
+        "sortRows",
+        "toggleAll",
+        "toggleRow"
+      ],
+      "types": [
+        "RowKey",
+        "SortState"
+      ]
+    },
+    "@defied/prism-core/components/dropdown-menu": {
+      "values": [
+        "TYPEAHEAD_TIMEOUT",
+        "isTypeaheadKey",
+        "typeaheadIndex"
+      ],
+      "types": []
+    },
+    "@defied/prism-core/components/input": {
+      "values": [
+        "InputEvents",
+        "inputMachineDefinition"
+      ],
+      "types": []
+    },
+    "@defied/prism-core/components/pagination": {
+      "values": [
+        "clampPage",
+        "paginationRange"
+      ],
+      "types": []
+    },
+    "@defied/prism-core/components/select": {
+      "values": [
+        "TYPEAHEAD_TIMEOUT",
+        "selectKeyAction",
+        "typeaheadIndex"
+      ],
+      "types": [
+        "SelectItemRecord"
+      ]
+    },
+    "@defied/prism-core/components/slider": {
+      "values": [
+        "clamp",
+        "fractionToValue",
+        "keyboardValue",
+        "pointerFraction",
+        "snapToStep",
+        "valueToPercent"
+      ],
+      "types": []
+    },
+    "@defied/prism-core/components/toast": {
+      "values": [
+        "createToastStore",
+        "withLeaving"
+      ],
+      "types": [
+        "Toast",
+        "ToastOptions",
+        "ToastSnapshot",
+        "ToastStore"
+      ]
+    },
+    "@defied/prism-core/components/tooltip": {
+      "values": [
+        "TooltipEvents",
+        "tooltipMachineDefinition"
+      ],
+      "types": [
+        "TooltipEvent"
+      ]
+    },
+    "@defied/prism-core/tailwind": {
+      "values": [
+        "tailwindSlots"
+      ],
+      "types": []
+    },
+    "@defied/prism-react": {
+      "values": [
+        "FieldContext",
+        "Slot",
+        "resolveSlotChild",
+        "useCollapse",
+        "useCollection",
+        "useCollectionItem",
+        "useComposedRefs",
+        "useControllableState",
+        "useField",
+        "useFieldControlProps",
+        "useFieldState",
+        "useIsomorphicLayoutEffect",
+        "useMachine",
+        "useOverflow",
+        "usePresence"
+      ],
+      "types": [
+        "Collection",
+        "CollectionRecord"
+      ]
+    },
+    "@defied/prism-react-native": {
+      "values": [
+        "PrismProvider",
+        "RecipeScope",
+        "Slot",
+        "composeHandlers",
+        "defaultPrevented",
+        "useInteraction"
+      ],
+      "types": [
+        "NativeRecipe",
+        "SlotProps"
+      ]
+    },
+    "@defied/prism-react/native": {
+      "values": [
+        "useControllableState",
+        "useMachine"
+      ],
+      "types": []
+    },
+    "@defied/prism-tokens/tailwind.css": {
+      "values": [],
+      "types": []
+    },
+    "@defied/prism-tokens/tokens.css": {
+      "values": [],
+      "types": []
+    },
+    "@defied/prism-vue": {
+      "values": [
+        "Slot",
+        "mergeFieldControlProps",
+        "provideField",
+        "useCollapse",
+        "useCollection",
+        "useCollectionItem",
+        "useControllableState",
+        "useField",
+        "useFieldControlProps",
+        "useFieldState",
+        "useMachine",
+        "useOverflow",
+        "usePresence"
+      ],
+      "types": [
+        "Collection",
+        "CollectionRecord"
+      ]
+    }
+  }
+}

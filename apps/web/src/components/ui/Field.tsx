@@ -21,8 +21,8 @@ const slots: StyleSlots = tailwindSlots({
     "base": "flex gap-prism-1-5 font-prism-sans [min-width:0]",
     "variants": {
       "orientation": {
-        "vertical": "flex-col",
-        "horizontal": "flex-row flex-wrap items-center gap-x-prism-3"
+        "vertical": "data-[orientation=vertical]:flex-col",
+        "horizontal": "data-[orientation=horizontal]:flex-row data-[orientation=horizontal]:flex-wrap data-[orientation=horizontal]:items-center data-[orientation=horizontal]:gap-x-prism-3"
       }
     }
   },

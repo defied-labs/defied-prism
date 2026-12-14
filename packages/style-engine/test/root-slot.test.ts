@@ -209,8 +209,8 @@ describe("format 2 (ADR-0001 §1)", () => {
     expect(() => css({ name: "probe", format: 1, base: { display: "flex" } } as Recipe)).not.toThrow();
   });
 
-  it("rejects any other format", () => {
-    expect(() => css({ name: "probe", format: 3, base: {} } as unknown as Recipe)).toThrow(/unsupported format 3; expected 1, 2 or none/);
+  it("rejects any newer format with the update message", () => {
+    expect(() => css({ name: "probe", format: 3, base: {} } as unknown as Recipe)).toThrow(/is format 3, but this version reads recipe formats 1 to 2/);
   });
 
   it("reports a malformed block before a missing format", () => {

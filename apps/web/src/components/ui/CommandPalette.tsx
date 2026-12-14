@@ -13,6 +13,7 @@ import {
   type HTMLAttributes,
   type InputHTMLAttributes,
   type KeyboardEvent,
+  type MutableRefObject,
   type ReactNode,
   type RefObject,
 } from "react";
@@ -53,9 +54,9 @@ const slots: StyleSlots = tailwindSlots({
     "base": "fixed z-(--prism-z-modal) top-[15vh] [left:0] [right:0] [margin-inline:auto] box-border [width:calc(100vw_-_2_*_var(--prism-space-4))] max-h-[70vh] flex flex-col overflow-hidden rounded-prism-lg border border-solid border-prism-border bg-prism-bg text-prism-fg shadow-prism-lg font-prism-sans [animation:prism-zoom-in_var(--prism-duration-normal)_var(--prism-easing-emphasized)] data-[state=closed]:[animation:prism-zoom-out_var(--prism-duration-fast)_var(--prism-easing-exit)_forwards] data-[state=closed]:pointer-events-none focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:var(--prism-focus-ring-offset)]",
     "variants": {
       "size": {
-        "sm": "max-w-[28rem]",
-        "md": "max-w-[36rem]",
-        "lg": "max-w-[48rem]"
+        "sm": "data-[size=sm]:max-w-[28rem]",
+        "md": "data-[size=md]:max-w-[36rem]",
+        "lg": "data-[size=lg]:max-w-[48rem]"
       }
     }
   },
@@ -92,6 +93,15 @@ const slots: StyleSlots = tailwindSlots({
 export type { CommandItemData };
 
 type Size = "sm" | "md" | "lg";
+
+/** A ref that always holds the latest `value`, for effects and handlers to read. */
+function useLatest<T>(value: T): MutableRefObject<T> {
+  const ref = useRef(value);
+  useIsomorphicLayoutEffect(() => {
+    ref.current = value;
+  });
+  return ref;
+}
 
 type ItemRecord = CollectionRecord<{
   /** DOM id of the option element. */
@@ -200,22 +210,24 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
       [records, visibleIds, blank],
     );
 
-    // Highlight the first enabled match whenever the matches change
+    // Highlight the first enabled match whenever the matches change (keyed
+    // on the ids: `ordered` is a new array every render)
     const orderedKey = ordered.map((r) => r.id).join("\n");
-    // biome-ignore lint/correctness/useExhaustiveDependencies: keyed on the ids (orderedKey); `ordered` is a new array every render
-    useEffect(() => {
+    const [highlightedFor, setHighlightedFor] = useState<string | null>(null);
+    if (orderedKey !== highlightedFor) {
+      setHighlightedFor(orderedKey);
       setHighlighted(ordered[firstEnabled(ordered)]?.id ?? null);
-    }, [orderedKey]);
+    }
 
     // Start fresh each time the palette opens
-    useIsomorphicLayoutEffect(() => {
+    const [wasOpen, setWasOpen] = useState(open);
+    if (open !== wasOpen) {
+      setWasOpen(open);
       if (open) setQuery("");
-    }, [open]);
+    }
 
-    const setOpenRef = useRef(setOpen);
-    setOpenRef.current = setOpen;
-    const openRef = useRef(open);
-    openRef.current = open;
+    const setOpenRef = useLatest(setOpen);
+    const openRef = useLatest(open);
 
     // Optional global shortcut toggles the palette
     useEffect(() => {
@@ -230,7 +242,7 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
       };
       document.addEventListener("keydown", handler);
       return () => document.removeEventListener("keydown", handler);
-    }, [shortcut]);
+    }, [shortcut, setOpenRef, openRef]);
 
     // Keep the highlighted command in view
     useEffect(() => {
@@ -466,8 +478,7 @@ export const CommandItem = forwardRef<HTMLDivElement, CommandItemProps>(
     const id = useId();
     const elementRef = useRef<HTMLDivElement>(null);
     const composedRef = useComposedRefs(ref, elementRef);
-    const onSelectRef = useRef(onSelect);
-    onSelectRef.current = onSelect;
+    const onSelectRef = useLatest(onSelect);
 
     // Text is remembered by value while the item is filtered out (not rendered)
     useCollectionItem(
