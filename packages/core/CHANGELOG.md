@@ -1,5 +1,49 @@
 # @defied/prism-core
 
+## 0.5.0
+
+### Minor Changes
+
+- a52b893: Switch is the first native-ready component (ADR-0001 phase 1):
+
+  - **Core:** new `resolveRecipe(recipe, target, input)`, the pure resolver for native platforms. It applies a compiled native recipe for one element and returns plain values: dp lengths, `#rrggbbaa` colors from the active theme, inherited text (font size, line height ratio, color, system font), transitions and animations. Under reduced motion, duration tokens become 0ms, as `tokens.css` makes them on the web; literal durations (the Button spinner's 700ms) keep running on both. A boolean variant set to `false` selects no value, as the web writes no `data-` attribute for it. It throws on anything it can't resolve instead of rendering something different from the web. `ResolvedStyle.ownText` lists the text properties the element sets itself, so a runtime knows where inherited text motion stops. Also exported: the `NativeRecipe` / `ResolvedStyle` contract types, `NATIVE_STATES` and `TEXT_PROPERTIES` (what text inherits).
+  - **Core:** removed the unused `StyleResolver`, `StyleContext`, `ComponentTokens` and `StyleEngine` placeholder types.
+  - **CLI (Switch):** the checked look now reaches the track and thumb through root → slot rules instead of the `--prism-switch-on` / `--prism-switch-travel` custom properties with `color-mix()` and `calc()`. Computed styles are unchanged in every size, state and theme (measured in Chromium for vanilla CSS and Tailwind). If you overrode `--prism-switch-on` or `--prism-switch-travel`, style the track and thumb directly instead.
+    - Vanilla CSS and CSS Modules emit them as `@scope (.prism-switch:is(…)) to (.prism-switch) { :where(:scope).prism-switch:is(…) .prism-switch-track { … } }`: the root's state stops at a nested instance of the same component, with the specificity of `.prism-switch:is(…) .prism-switch-track`, also after lightningcss lowers the CSS for older targets. A slot must stay outside nested instances' roots. `@scope` needs Chrome/Edge 118+, Safari 17.4+, Firefox 146+. CSS Modules: verified with lightningcss (Vite's `css.transformer: "lightningcss"`, Turbopack); check your postcss-modules version renames classes inside `@scope (…)`.
+    - Tailwind: the root carries a `prism-switch` marker class (keep it if you edit the classes) and the track and thumb use arbitrary variants such as `[.prism-switch:is(…)_&:not(:where(…))]:`. They match like vanilla CSS, except for three alternating nested levels (open > closed > open), where the innermost slot isn't styled.
+  - **CLI (Tailwind, every component):** classes from a variant's lookup table now carry its attribute, e.g. `data-[size=sm]:px-prism-2`, so they weigh what the vanilla `[data-size="sm"]` selector does and win or lose against state classes as vanilla CSS does. The rendered element already carries the attribute; custom templates must keep `data-<variant>` on every slot a variant styles.
+  - **CLI (every component):** variant values must be letters, digits, `-` or `_` (all shipped components already are); others now fail at build instead of producing a selector the browser drops. Root → slot rules can't contain parts yet, and two of them setting one slot property with equal specificity are rejected (Tailwind can't order them as CSS does).
+
+- 756cead: Entry points for React Native:
+
+  - **Core:** the native resolver is also exported from a new `@defied/prism-core/styles` entry, which has no DOM code and no tailwind-merge, so native bundles don't pull in the root barrel.
+  - **React:** new `@defied/prism-react/native` entry with `useMachine`, `useControllableState` and `useComposedRefs`. It is the DOM-free subset for React Native templates. `useMachine` now imports from `@defied/prism-core/machine` instead of the root barrel.
+
+- cc0eb7f: **A recipe's `format` is the oldest reader that can compile it.** The CLI reads recipe formats 1 to 2. A recipe with a newer `format` is refused before anything else is checked, with the recipe, its format and the supported range named, and "Update @defied/prism-cli to install it." A `format` that isn't a whole number from 1 up (`0`, `1.5`, `"2"`) is refused as malformed. The unknown-key check stays as a second guard. Compound variants, when they land, will be format 3.
+
+  **Recipe JSON Schema.** `@defied/prism-core/recipe.schema.json` (draft 2020-12) describes recipe formats 1 and 2: `name` and `base` required, no unknown top-level keys, `format` 1 or 2. It is generated from the style engine's recipe types and checked against every shipped recipe.
+
+### Patch Changes
+
+- cc0eb7f: Fixes from a cold start in a fresh `create-next-app` (Next 16, React 19, Tailwind 4, eslint-config-next).
+
+  - **Generated React components pass the React Hooks lint rules** that Next's default ESLint setup runs (eslint-plugin-react-hooks 7, including the React Compiler rules `refs`, `immutability` and `set-state-in-effect`, and `exhaustive-deps`). Before, `npx eslint .` reported errors in Combobox, CommandPalette, DataTable, Dialog, Drawer, DropdownMenu, Header, Popover, Sidebar, Tabs and Tooltip. The components no longer read or write refs during render: callbacks read by effects are kept in refs updated after commit, the dialog's zoom origin is captured in a layout effect, and values derived from props are adjusted during render instead of in an effect. Behavior is unchanged. A CLI test now generates every React component in every CSS target and lints it with these rules.
+  - **DataTable columns can come from a Server Component.** A column's `accessor` can now be a row property name (`accessor: "role"`, typed `keyof Row & string`) as well as a function, in React and Vue. Sorting, `cell`, `compare` and the Vue `#cell-<id>` slot get the property's value. Function accessors keep working. `cell` and `compare` are still functions, so columns that use them must be defined in a client component.
+  - **`prism init` puts components next to your code.** The default components directory is `src/components/ui` when the project has a `src/` directory and `components/ui` when it doesn't (create-next-app's default layout). Before, it always used `src/components/ui`, creating a `src/` folder in projects without one. The "same setup without questions" command printed after an interactive init leaves out `--components-path` only when the path is the project's default.
+
+- a59c727: **Tailwind: `className` overrides variant styles again.** Since variant classes became `data-[variant=…]:`-prefixed (so they weigh what vanilla CSS's selectors do), a consumer class such as `bg-red-500` or `px-0` no longer replaced what a variant sets: both classes stayed, and the variant's won. `slotClass` now drops a variant's class when a consumer class sets the same property, as it did before. State classes (`hover:`, `disabled:` and the like) are kept, as with any Tailwind class.
+
+  **`prism add` refuses recipes it can't fully read.** A recipe with a top-level key or a block key this version doesn't know, such as a construct from a newer recipe format, is refused with the key named, instead of being installed without those styles. Update `@defied/prism-cli` to install it. `add` now also reads and compiles every component it would write, dependencies included, before writing any file, and reports every failure at once.
+
+- cc0eb7f: **Plain-http registries are refused.** `prism add` and `prism sync` refuse an `http://` registry (from `--registry` or prism.json's `registryPath`) unless its host is loopback (`localhost`, `127.0.0.0/8`, `[::1]`) or `--allow-insecure-registry` is passed: fetched templates are written into the project as code, and plain http lets anyone on the network change them. The check runs before anything is fetched. Any location with a scheme is now parsed as a URL: `HTTP://…` is no longer treated as a local path, schemes other than http(s) (`file:`, `ftp:`, `javascript:`…) are refused, and so are malformed URLs. Lookalike hosts (`localhost.evil.com`, `127.0.0.1.nip.io`, `localhost@evil.com`, `[::ffff:127.0.0.1]`) count as remote.
+
+  **Registry transport is hardened.** Redirects are no longer followed blindly: each hop is checked against the same policy, a plain-http redirect may only stay on the registry's own origin (another host must be https://), more than 5 redirects or a redirect without a Location is an error, and the auth token is sent to the registry's origin only. A registry URL carrying credentials (`https://user:token@…`) is refused, and no message ever prints a URL's credentials, query or fragment. Registry text that reaches the terminal (error bodies, manifest names, React Native portability details) has escape sequences and control characters stripped and is truncated, so a registry can't rewrite your terminal or fake output. The timeout now covers the whole request, body included, and responses over 5 MB are refused. A manifest's template `source` must be a relative path inside the component's directory, component names (from the command line, prism.json's `components`, or dependencies) must be lowercase letters, digits and dashes, and a registry on a network share (`\\host\share`, `//host/share`) is refused unless `--allow-insecure-registry`, since reading it connects to that host and can send it your Windows credentials.
+
+  **Manifest runtime ranges match the workspace.** Every component manifest named its Prism packages at `^0.1.0` (and React Native's `@defied/prism-react` at `^0.4.0`). `build:registry` now derives them from the workspace package versions (`^<version>`, the range `prism init` installs), and `check:registry` fails when they drift.
+
+- Updated dependencies [a52b893]
+  - @defied/prism-tokens@0.4.0
+
 ## 0.4.0
 
 ### Minor Changes

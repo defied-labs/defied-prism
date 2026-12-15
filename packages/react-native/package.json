@@ -1,6 +1,6 @@
 {
   "name": "@defied/prism-react-native",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Defied Prism React Native runtime: renders the components `prism add` generates from portable recipes, with tokens, themes, interaction states and motion.",
   "license": "MIT",
   "repository": {
