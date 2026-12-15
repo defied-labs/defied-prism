@@ -112,10 +112,12 @@ jobs:
 
       # Versions the pending changesets would release, then checks every
       # import/token a package or CLI template needs exists in the versions
-      # npm users would get. Throwaway: this job never commits.
+      # npm users would get. Throwaway: this job never commits. Uses the
+      # root "version" script, as the Version Packages PR does, so the
+      # manifests' runtime ranges are regenerated for the new versions.
       - name: Check release dependencies (as the next release would version them)
         run: |
-          pnpm changeset version
+          pnpm run version
           pnpm build
           node scripts/check-release-deps.mjs
 

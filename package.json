@@ -14,7 +14,7 @@
     "lint": "turbo lint",
     "dev:web": "turbo -F web dev",
     "test": "turbo test",
-    "version": "changeset version && pnpm --filter @defied/prism-core registry:since",
+    "version": "changeset version && pnpm --filter @defied/prism-core registry:since && pnpm --filter @defied/prism-core build:registry",
     "release": "pnpm build && node scripts/check-release-deps.mjs && node scripts/check-runtime-api.mjs && changeset publish",
     "check:runtime-api": "turbo build --filter=@defied/prism-core --filter=@defied/prism-react --filter=@defied/prism-vue --filter=@defied/prism-react-native --filter=@defied/prism-tokens && node scripts/check-runtime-api.mjs",
     "test:scripts": "node --test scripts/check-runtime-api.test.mjs"
