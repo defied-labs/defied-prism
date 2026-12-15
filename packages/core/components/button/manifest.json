@@ -104,7 +104,7 @@
         ],
         "runtimeVersion": {
           "package": "@defied/prism-react",
-          "version": "^0.3.1"
+          "version": "^0.4.0"
         },
         "dependencies": [
           {
@@ -114,7 +114,7 @@
           },
           {
             "package": "@defied/prism-react",
-            "version": "^0.3.1",
+            "version": "^0.4.0",
             "type": "dependency"
           }
         ]
@@ -150,13 +150,13 @@
           },
           {
             "package": "@defied/prism-vue",
-            "version": "^0.3.1",
+            "version": "^0.3.2",
             "type": "dependency"
           }
         ],
         "runtimeVersion": {
           "package": "@defied/prism-vue",
-          "version": "^0.3.1"
+          "version": "^0.3.2"
         }
       },
       {
@@ -172,7 +172,7 @@
         ],
         "runtimeVersion": {
           "package": "@defied/prism-react-native",
-          "version": "^0.0.0"
+          "version": "^0.1.0"
         },
         "dependencies": [
           {
@@ -187,12 +187,12 @@
           },
           {
             "package": "@defied/prism-react-native",
-            "version": "^0.0.0",
+            "version": "^0.1.0",
             "type": "dependency"
           },
           {
             "package": "@defied/prism-react",
-            "version": "^0.3.1",
+            "version": "^0.4.0",
             "type": "dependency"
           }
         ]
@@ -207,12 +207,12 @@
   "dependencies": [
     {
       "package": "@defied/prism-core",
-      "version": "^0.4.0",
+      "version": "^0.5.0",
       "type": "dependency"
     },
     {
       "package": "@defied/prism-tokens",
-      "version": "^0.3.2",
+      "version": "^0.4.0",
       "type": "dependency"
     }
   ],

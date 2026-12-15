@@ -1,5 +1,17 @@
 # @defied/prism-vue
 
+## 0.3.2
+
+### Patch Changes
+
+- Updated dependencies [cc0eb7f]
+- Updated dependencies [a59c727]
+- Updated dependencies [a52b893]
+- Updated dependencies [756cead]
+- Updated dependencies [cc0eb7f]
+- Updated dependencies [cc0eb7f]
+  - @defied/prism-core@0.5.0
+
 ## 0.3.1
 
 ### Patch Changes

@@ -1,6 +1,6 @@
 {
   "name": "@defied/prism-cli",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Defied Prism CLI: add accessible React and Vue components to your project as source you own, styled with Tailwind CSS, CSS Modules or plain CSS. React Native is experimental.",
   "license": "MIT",
   "repository": {
