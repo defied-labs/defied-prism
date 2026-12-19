@@ -85,6 +85,18 @@ export const RECIPE_STATES = {
     css: '[data-orientation="vertical"]',
     tailwind: "data-[orientation=vertical]:",
   },
+  /**
+   * A right-to-left page (a dir="rtl" ancestor or the element's own), for what
+   * logical properties can't express: a physical translate, a gradient's angle.
+   * The attribute, not :dir(rtl): bundlers targeting browsers before :dir()
+   * (Vite's defaults) rewrite it as :lang(ar, he, …), which follows the
+   * language instead. In return a dir="ltr" element inside an rtl page
+   * matches (any rtl ancestor does), and dir="auto" or a direction set only
+   * in CSS isn't seen.
+   * Not Tailwind's `rtl:`, whose :where() adds no specificity: this weighs what
+   * the vanilla rule does.
+   */
+  _rtl: { css: ':is([dir="rtl"], [dir="rtl"] *)', tailwind: "[&:is([dir=rtl],[dir=rtl]_*)]:" },
   _placeholder: { css: "::placeholder", tailwind: "placeholder:" },
 } as const;
 

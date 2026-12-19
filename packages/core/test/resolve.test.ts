@@ -172,7 +172,7 @@ describe("resolveRecipe rejects what it can't resolve", () => {
 describe("NATIVE_STATES", () => {
   it("is every recipe state except the web-only ones, without the underscore", () => {
     const expected = Object.keys(RECIPE_STATES)
-      .filter((s) => !["_even", "_focusWithin", "_placeholder"].includes(s))
+      .filter((s) => !["_even", "_focusWithin", "_rtl", "_placeholder"].includes(s))
       .map((s) => s.slice(1))
       .sort();
     expect([...NATIVE_STATES].sort()).toEqual(expected);

@@ -4,6 +4,7 @@ import {
   compileRecipeCss,
   compileRecipeTailwind,
   defineRecipe,
+  type Recipe,
   token,
 } from "../src/recipe";
 
@@ -124,6 +125,15 @@ describe("recipe compilers", () => {
     ]);
   });
 
+  it("_rtl styles the element on a right-to-left page, equally specific in both targets", () => {
+    const rtl: Recipe = { name: "dir", base: { "--x": "1", _rtl: { "--x": "-1" } } };
+    // The dir attribute, not :dir(): bundlers targeting browsers before :dir() (Vite's
+    // defaults) rewrite :dir(rtl) as :lang(ar, he, …), which follows the language instead
+    expect(compileRecipeCss(rtl).css).toContain('.prism-dir:is([dir="rtl"], [dir="rtl"] *) {\n  --x: -1;\n}');
+    // Not Tailwind's rtl:, whose :where() weighs nothing: the same (0,2,0) as the vanilla rule
+    expect(compileRecipeTailwind(rtl).slots.root!.base).toBe("[--x:1] [&:is([dir=rtl],[dir=rtl]_*)]:[--x:-1]");
+  });
+
   it("rejects unknown tokens, states and default variants", () => {
     expect(() =>
       compileRecipeCss({ name: "x", base: { color: "{color.nope}" } }),
@@ -131,6 +141,10 @@ describe("recipe compilers", () => {
     expect(() =>
       compileRecipeCss({ name: "x", base: { _hovr: { color: "red" } } }),
     ).toThrow(/Unknown state "_hovr"/);
+    // A newer recipe's state: the reader can't tell it from a typo, so it gives both remedies
+    expect(() => compileRecipeCss({ name: "x", base: { _hovr: { color: "red" } } })).toThrow(
+      /Update @defied\/prism-cli, or use a recipe written for this version/,
+    );
     expect(() =>
       compileRecipeCss({ name: "x", base: {}, variants: { size: { sm: {} } }, defaultVariants: { size: "xl" } }),
     ).toThrow(/not a declared variant/);

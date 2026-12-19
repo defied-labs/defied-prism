@@ -60,9 +60,14 @@ Rules the compiler enforces (it will fail the build otherwise):
   `padding` and `paddingInline`) on the same element and state.
 - **States** are `_hover _hoverAny _active _focus _focusVisible _disabled
   _focusWithin _expanded _ariaDisabled _loading _open _closed _collapsed _checked _indeterminate
-  _current _selected _highlighted _invalid _even _horizontal _vertical
+  _current _selected _highlighted _invalid _even _horizontal _vertical _rtl
   _placeholder`. `_current` matches `aria-current`; `_even` is
-  `:nth-child(even)`: never number children in JS for styling. `_hover` only
+  `:nth-child(even)`: never number children in JS for styling. `_rtl` matches
+  a `dir="rtl"` attribute on the element or an ancestor (not `:dir(rtl)`,
+  which production builds rewrite as `:lang()`), for the physical values
+  logical properties can't replace (a translate, an angle); prefer
+  `insetInlineStart`, `paddingInline` and the like, which follow the real
+  direction without it. `_hover` only
   matches enabled form controls; use `_hoverAny` for links, rows and other
   non-form elements. `_checked` matches `:checked` and `aria-checked="true"`.
   A state styles only the element it's on: to style child slots from the

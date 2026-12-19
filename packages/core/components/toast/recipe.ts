@@ -11,19 +11,49 @@ const status = (s: Status) => ({
 });
 
 const edge = t("space.4");
+/** An item's slide offset: wholly past the left or the right screen edge */
+const toLeft = "calc(-100% - 1rem)";
+const toRight = "calc(100% + 1rem)";
+/**
+ * Pinned to the top-end corner, where it sat as the row's last item, so a long
+ * action label can't push it out of the toast. Set from the position variant:
+ * a variant rule outweighs IconButton's own `position: relative` whichever
+ * stylesheet loads last (and Tailwind emits variant classes after plain ones).
+ */
+const closeButton = {
+  position: "absolute",
+  top: t("space.3"),
+  insetInlineEnd: t("space.4"),
+};
+
+/**
+ * A label longer than the row wraps onto more lines instead of being cut off
+ * (Button is nowrap and centered: a clip would lose both ends); a word wider
+ * than the button on its own (large text on a narrow screen) breaks as a last
+ * resort. From the position variant for the same reason as closeButton.
+ */
+const actionButton = { whiteSpace: "normal", overflowWrap: "anywhere" };
+
 const position = (block: "top" | "bottom", inline: "start" | "center" | "end") => ({
   top: block === "top" ? edge : "auto",
   bottom: block === "bottom" ? edge : "auto",
-  insetInlineStart: inline === "end" ? "auto" : inline === "center" ? "50%" : edge,
-  insetInlineEnd: inline === "end" ? edge : "auto",
+  // Center is physical, as its translate is: a logical 50% inset becomes
+  // right: 50% on right-to-left pages, and the translate then moves it off screen
+  ...(inline === "center"
+    ? { left: "50%", right: "auto" }
+    : { insetInlineStart: inline === "end" ? "auto" : edge, insetInlineEnd: inline === "end" ? edge : "auto" }),
   transform: inline === "center" ? "translateX(-50%)" : "none",
   // Newest toast sits nearest the screen edge
   flexDirection: block === "top" ? "column-reverse" : "column",
   // Toasts slide in from, and back out to, the edge the toaster sits on
   "slot:item": {
-    "--prism-slide-x": inline === "start" ? "calc(-100% - 1rem)" : inline === "end" ? "calc(100% + 1rem)" : "0",
+    "--prism-slide-x": inline === "start" ? toLeft : inline === "end" ? toRight : "0",
     "--prism-slide-y": inline !== "center" ? "0" : block === "top" ? "calc(-100% - 1rem)" : "calc(100% + 1rem)",
+    // The slide is a physical translate: start and end swap sides on right-to-left pages
+    ...(inline !== "center" && { _rtl: { "--prism-slide-x": inline === "start" ? toRight : toLeft } }),
   },
+  "slot:close": closeButton,
+  "slot:action": actionButton,
 });
 
 const focusRing = {
@@ -49,6 +79,9 @@ export default defineRecipe({
     // Wraps each toast; collapses its row on exit so the others glide into place
     item: {
       display: "grid",
+      // Without it the implicit column grows to the toast's 22rem, and the
+      // toast's max-width: 100% no longer follows the viewport-capped root
+      gridTemplateColumns: "minmax(0, 1fr)",
       gridTemplateRows: "1fr",
       animation: `prism-slide-in ${t("duration.normal")} ${t("easing.emphasized")}`,
       transition: [
@@ -71,12 +104,18 @@ export default defineRecipe({
       overflow: "hidden",
       minHeight: "0",
       display: "flex",
+      // The action drops below the text when the text would get under 8rem
+      flexWrap: "wrap",
       alignItems: "flex-start",
       gap: t("space.3"),
+      // 22rem and max-width: 100% include padding and border with or without a page reset
+      boxSizing: "border-box",
       width: "22rem",
       maxWidth: "100%",
       paddingBlock: t("space.3"),
-      paddingInline: t("space.4"),
+      paddingInlineStart: t("space.4"),
+      // Room for the close button, which sits in this padding's corner
+      paddingInlineEnd: `calc(${[t("space.4"), t("control.sm"), t("space.3")].join(" + ")})`,
       borderWidth: "1px",
       borderStyle: "solid",
       borderRadius: t("radius.lg"),
@@ -92,7 +131,10 @@ export default defineRecipe({
       flexDirection: "column",
       gap: t("space.1"),
       flexGrow: "1",
+      flexBasis: "8rem",
       minWidth: "0",
+      // As tall as the close button, so a one-line toast doesn't clip it
+      minHeight: t("control.sm"),
     },
     title: {
       fontWeight: t("weight.semibold"),
@@ -116,12 +158,13 @@ export default defineRecipe({
       animationFillMode: "forwards",
     },
     // Action and close are Prism Button / IconButton; the slots only lay them out
+    // Never wider than a row; its label wraps there (actionButton)
     action: {
       flexShrink: "0",
+      maxWidth: "100%",
     },
-    close: {
-      flexShrink: "0",
-    },
+    // Placed by each position (closeButton), outweighing IconButton's own position
+    close: {},
   },
   variants: {
     position: {

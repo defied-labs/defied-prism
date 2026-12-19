@@ -134,7 +134,8 @@ function flatten(declarations: Declarations, at: Place, ctx: Context, out: Rule[
       const state = RECIPE_STATES[key as RecipeState];
       if (!state) {
         throw new Error(
-          `[prism] Unknown state "${key}" in ${where}. Known: ${Object.keys(RECIPE_STATES).join(", ")}.`,
+          `[prism] Unknown state "${key}" in ${where}. Known: ${Object.keys(RECIPE_STATES).join(", ")}. ` +
+            `Update @defied/prism-cli, or use a recipe written for this version.`,
         );
       }
       if (!isBlock(value)) {

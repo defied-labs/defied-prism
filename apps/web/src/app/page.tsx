@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+
 import stats from "@/generated/stats.json";
 import { ModeToggle } from "@/components/mode-toggle";
 import { Command } from "@/components/site/copy-button";
@@ -7,10 +9,27 @@ import { HeroPrism } from "@/components/site/hero-prism";
 import { MachineVisualizer } from "@/components/site/machine-visualizer";
 import { StackMatrix } from "@/components/site/stack-matrix";
 import Section from "@/components/home/Section";
+import { homeSchema } from "@/components/seo/home-schema";
+import { JsonLd } from "@/components/seo/json-ld";
+import { BASE_OPEN_GRAPH, HOME_TITLE, SITE_DESCRIPTION } from "@/lib/site";
+
+export const metadata: Metadata = {
+  title: { absolute: HOME_TITLE },
+  alternates: { canonical: "/" },
+  openGraph: {
+    ...BASE_OPEN_GRAPH,
+    type: "website",
+    title: HOME_TITLE,
+    description: SITE_DESCRIPTION,
+    url: "/",
+  },
+  twitter: { card: "summary_large_image", title: HOME_TITLE, description: SITE_DESCRIPTION },
+};
 
 export default function Home() {
   return (
     <div className="min-h-svh">
+      <JsonLd data={homeSchema} />
       <header className="sticky top-0 z-40 bg-background/70 backdrop-blur">
         <nav
           aria-label="Main"

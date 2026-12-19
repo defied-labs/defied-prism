@@ -5,6 +5,7 @@ import { Inter, Lora } from "next/font/google";
 import "../index.css";
 import "@defied/prism-vue-demos/style.css";
 import Providers from "@/components/providers";
+import { BASE_OPEN_GRAPH, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -16,10 +17,15 @@ const lora = Lora({
   subsets: ["latin"],
 });
 
+// Site-wide defaults only. Canonical and og:url are set per page: set here,
+// they'd be inherited by 404s and any new page, pointing them at the homepage.
 export const metadata: Metadata = {
-  title: "Defied Prism",
-  description:
-    "Accessible components generated for React or Vue, styled with Tailwind or CSS Modules, written into your repo as code you own.",
+  metadataBase: new URL(SITE_URL),
+  title: { default: SITE_NAME, template: `%s · ${SITE_NAME}` },
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  openGraph: { ...BASE_OPEN_GRAPH, type: "website" },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({

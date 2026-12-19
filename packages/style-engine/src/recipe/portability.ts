@@ -36,7 +36,7 @@ export interface Portability {
 }
 
 /** States whose meaning has no native source (D3). */
-const WEB_ONLY_STATES = new Set(["_even", "_focusWithin"]);
+const WEB_ONLY_STATES = new Set(["_even", "_focusWithin", "_rtl"]);
 
 const ROOT = "root";
 
@@ -61,7 +61,9 @@ function checkKey(key: string, at: Walk) {
     throw new Error(`[prism] "${key}" in ${at.origin} is reserved for a future platform block; use "web".`);
   }
   if (key.startsWith("_") && !Object.hasOwn(RECIPE_STATES, key)) {
-    throw new Error(`[prism] Unknown state "${key}" in ${at.origin}.`);
+    throw new Error(
+      `[prism] Unknown state "${key}" in ${at.origin}. Update @defied/prism-cli, or use a recipe written for this version.`,
+    );
   }
 }
 

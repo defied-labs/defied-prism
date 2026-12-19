@@ -14,6 +14,7 @@
 
 .item {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: 1fr;
   --prism-animation-value: prism-slide-in var(--prism-duration-normal) var(--prism-easing-emphasized);
   animation: var(--prism-animation-value);
@@ -33,12 +34,15 @@
   overflow: hidden;
   min-height: 0;
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   gap: var(--prism-space-3);
+  box-sizing: border-box;
   width: 22rem;
   max-width: 100%;
   padding-block: var(--prism-space-3);
-  padding-inline: var(--prism-space-4);
+  padding-inline-start: var(--prism-space-4);
+  padding-inline-end: calc(var(--prism-space-4) + var(--prism-control-sm) + var(--prism-space-3));
   border-width: 1px;
   border-style: solid;
   border-radius: var(--prism-radius-lg);
@@ -60,7 +64,9 @@
   flex-direction: column;
   gap: var(--prism-space-1);
   flex-grow: 1;
+  flex-basis: 8rem;
   min-width: 0;
+  min-height: var(--prism-control-sm);
 }
 
 .title {
@@ -89,15 +95,27 @@
 
 .action {
   flex-shrink: 0;
-}
-
-.close {
-  flex-shrink: 0;
+  max-width: 100%;
 }
 
 .item[data-position="top-start"] {
   --prism-slide-x: calc(-100% - 1rem);
   --prism-slide-y: 0;
+}
+
+.item[data-position="top-start"]:is([dir="rtl"], [dir="rtl"] *) {
+  --prism-slide-x: calc(100% + 1rem);
+}
+
+.close[data-position="top-start"] {
+  position: absolute;
+  top: var(--prism-space-3);
+  inset-inline-end: var(--prism-space-4);
+}
+
+.action[data-position="top-start"] {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .root[data-position="top-start"] {
@@ -114,11 +132,22 @@
   --prism-slide-y: calc(-100% - 1rem);
 }
 
+.close[data-position="top-center"] {
+  position: absolute;
+  top: var(--prism-space-3);
+  inset-inline-end: var(--prism-space-4);
+}
+
+.action[data-position="top-center"] {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 .root[data-position="top-center"] {
   top: var(--prism-space-4);
   bottom: auto;
-  inset-inline-start: 50%;
-  inset-inline-end: auto;
+  left: 50%;
+  right: auto;
   transform: translateX(-50%);
   flex-direction: column-reverse;
 }
@@ -126,6 +155,21 @@
 .item[data-position="top-end"] {
   --prism-slide-x: calc(100% + 1rem);
   --prism-slide-y: 0;
+}
+
+.item[data-position="top-end"]:is([dir="rtl"], [dir="rtl"] *) {
+  --prism-slide-x: calc(-100% - 1rem);
+}
+
+.close[data-position="top-end"] {
+  position: absolute;
+  top: var(--prism-space-3);
+  inset-inline-end: var(--prism-space-4);
+}
+
+.action[data-position="top-end"] {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .root[data-position="top-end"] {
@@ -142,6 +186,21 @@
   --prism-slide-y: 0;
 }
 
+.item[data-position="bottom-start"]:is([dir="rtl"], [dir="rtl"] *) {
+  --prism-slide-x: calc(100% + 1rem);
+}
+
+.close[data-position="bottom-start"] {
+  position: absolute;
+  top: var(--prism-space-3);
+  inset-inline-end: var(--prism-space-4);
+}
+
+.action[data-position="bottom-start"] {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 .root[data-position="bottom-start"] {
   top: auto;
   bottom: var(--prism-space-4);
@@ -156,11 +215,22 @@
   --prism-slide-y: calc(100% + 1rem);
 }
 
+.close[data-position="bottom-center"] {
+  position: absolute;
+  top: var(--prism-space-3);
+  inset-inline-end: var(--prism-space-4);
+}
+
+.action[data-position="bottom-center"] {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 .root[data-position="bottom-center"] {
   top: auto;
   bottom: var(--prism-space-4);
-  inset-inline-start: 50%;
-  inset-inline-end: auto;
+  left: 50%;
+  right: auto;
   transform: translateX(-50%);
   flex-direction: column;
 }
@@ -168,6 +238,21 @@
 .item[data-position="bottom-end"] {
   --prism-slide-x: calc(100% + 1rem);
   --prism-slide-y: 0;
+}
+
+.item[data-position="bottom-end"]:is([dir="rtl"], [dir="rtl"] *) {
+  --prism-slide-x: calc(-100% - 1rem);
+}
+
+.close[data-position="bottom-end"] {
+  position: absolute;
+  top: var(--prism-space-3);
+  inset-inline-end: var(--prism-space-4);
+}
+
+.action[data-position="bottom-end"] {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .root[data-position="bottom-end"] {

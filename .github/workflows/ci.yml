@@ -102,6 +102,11 @@ jobs:
       - name: Build all packages
         run: pnpm build
 
+      # Reads the docs site's prerendered output: canonicals, og:image for
+      # every page, sitemap coverage, JSON-LD, llms files, no 404 canonical
+      - name: Docs site SEO
+        run: pnpm --filter web seo:check
+
       - name: Verify packed packages
         run: node scripts/verify-packs.mjs
 

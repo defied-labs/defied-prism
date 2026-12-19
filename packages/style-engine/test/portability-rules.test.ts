@@ -183,6 +183,11 @@ describe("recipe walk", () => {
     expect(result.webOnly).toEqual({ root: ["_focusWithin > cursor"] });
   });
 
+  it("reports _rtl as a web-only state: native has no direction source yet", () => {
+    const result = recipe({ base: { _rtl: { "--x": "-1" } } });
+    expect(result.undecided).toEqual([{ slot: "root", origin: "base", path: "_rtl", property: "_rtl", reason: "web-only state" }]);
+  });
+
   it("prefixes web-only entries with their variant", () => {
     const result = recipe({
       base: { web: {} },
@@ -211,7 +216,7 @@ describe("recipe walk", () => {
     [{ base: { _placeholder: { _disabled: { color: "red" } } } }, /"_disabled" can't be nested in _placeholder/],
     [{ base: { _placeholder: { "part:icon": { color: "red" } } } }, /"part:icon" can't be nested in _placeholder/],
     [{ base: { "slot:ghost": {} } }, /slot keys are only allowed/],
-    [{ base: { _nope: {} } }, /Unknown state "_nope"/],
+    [{ base: { _nope: {} } }, /Unknown state "_nope" in base\. .*Update @defied\/prism-cli, or use a recipe written for this version/],
     [{ base: { native: {} } }, /reserved for a future platform block/],
     [{}, /base in recipe "probe" must be an object/],
   ])("rejects malformed recipe %j", (r, message) => {

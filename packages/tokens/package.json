@@ -8,7 +8,7 @@
     "url": "git+https://github.com/defied-labs/defied-prism.git",
     "directory": "packages/tokens"
   },
-  "homepage": "https://github.com/defied-labs/defied-prism#readme",
+  "homepage": "https://prism.defied.dev",
   "bugs": {
     "url": "https://github.com/defied-labs/defied-prism/issues"
   },

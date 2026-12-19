@@ -11,6 +11,7 @@
     "start": "next start",
     "test": "pnpm snippets && vitest run --passWithNoTests",
     "snippets": "tsx scripts/generate-snippets.ts && tsx scripts/generate-docs.ts && tsx scripts/generate-api.ts",
+    "seo:check": "tsx scripts/check-seo.ts",
     "ui:check": "tsx scripts/ui-copies.ts --check",
     "ui:sync": "tsx scripts/ui-copies.ts --write"
   },
