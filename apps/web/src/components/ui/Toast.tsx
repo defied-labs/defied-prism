@@ -27,7 +27,7 @@ import { tailwindSlots } from "@defied/prism-core/tailwind";
 // Filled in by `prism add` from the component's recipe.
 const slots: StyleSlots = tailwindSlots({
   "root": {
-    "base": "fixed z-(--prism-z-toast) flex gap-prism-2 [width:max-content] [max-width:calc(100vw_-_2rem)] m-0 p-0 pointer-events-none font-prism-sans",
+    "base": "fixed z-(--prism-z-toast) flex gap-prism-2 [width:max-content] [max-width:calc(100%_-_2rem)] m-0 p-0 pointer-events-none font-prism-sans",
     "variants": {
       "position": {
         "top-start": "data-[position=top-start]:top-prism-4 data-[position=top-start]:[bottom:auto] data-[position=top-start]:[inset-inline-start:var(--prism-space-4)] data-[position=top-start]:[inset-inline-end:auto] data-[position=top-start]:[transform:none] data-[position=top-start]:[flex-direction:column-reverse]",
@@ -53,7 +53,7 @@ const slots: StyleSlots = tailwindSlots({
     }
   },
   "toast": {
-    "base": "relative overflow-hidden [min-height:0] flex flex-wrap items-start gap-prism-3 box-border w-[22rem] max-w-full py-prism-3 ps-prism-4 [padding-inline-end:calc(var(--prism-space-4)_+_var(--prism-control-sm)_+_var(--prism-space-3))] border border-solid rounded-prism-lg shadow-prism-lg text-prism-sm leading-prism-normal [pointer-events:var(--prism-toast-events,_auto)] [animation:prism-scale-in_var(--prism-duration-normal)_var(--prism-easing-emphasized)] focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:var(--prism-focus-ring-offset)]",
+    "base": "relative overflow-hidden [min-height:0] box-border w-[22rem] max-w-full py-prism-3 ps-prism-4 [padding-inline-end:calc(var(--prism-space-4)_+_var(--prism-control-sm)_+_var(--prism-space-3))] border border-solid rounded-prism-lg shadow-prism-lg text-prism-sm leading-prism-normal [pointer-events:var(--prism-toast-events,_auto)] [animation:prism-scale-in_var(--prism-duration-normal)_var(--prism-easing-emphasized)] focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:var(--prism-focus-ring-offset)]",
     "variants": {
       "status": {
         "neutral": "data-[status=neutral]:bg-prism-neutral-bg data-[status=neutral]:text-prism-neutral-fg data-[status=neutral]:border-prism-neutral-border",
@@ -64,8 +64,12 @@ const slots: StyleSlots = tailwindSlots({
       }
     }
   },
+  "body": {
+    "base": "flex flex-wrap items-start gap-prism-3 box-border [max-height:calc(100dvh_-_2rem_-_var(--prism-space-3)_-_var(--prism-space-3)_-_2px)] [overflow-x:hidden] overflow-y-auto [padding:calc(var(--prism-focus-ring-width)_+_var(--prism-focus-ring-offset))] [margin:calc(-1_*_calc(var(--prism-focus-ring-width)_+_var(--prism-focus-ring-offset)))]",
+    "variants": {}
+  },
   "content": {
-    "base": "flex flex-col gap-prism-1 grow [flex-basis:8rem] [min-width:0] min-h-(--prism-control-sm)",
+    "base": "flex flex-col gap-prism-1 grow [flex-basis:8rem] [min-width:0] [overflow-wrap:anywhere] min-h-(--prism-control-sm)",
     "variants": {}
   },
   "title": {
@@ -308,23 +312,25 @@ function ToastItem({ toast: item, open, onExited, store, position, dismissLabel,
           }
         }}
       >
-        <div {...slot("content")}>
-          {item.title && <div {...slot("title")}>{item.title}</div>}
-          {item.description && <div {...slot("description")}>{item.description}</div>}
+        <div {...slot("body")}>
+          <div {...slot("content")}>
+            {item.title && <div {...slot("title")}>{item.title}</div>}
+            {item.description && <div {...slot("description")}>{item.description}</div>}
+          </div>
+          {item.action && (
+            <Button
+              variant="outline"
+              size="sm"
+              {...slot("action")}
+              onClick={() => {
+                item.action?.onClick?.();
+                dismiss();
+              }}
+            >
+              {item.action.label}
+            </Button>
+          )}
         </div>
-        {item.action && (
-          <Button
-            variant="outline"
-            size="sm"
-            {...slot("action")}
-            onClick={() => {
-              item.action?.onClick?.();
-              dismiss();
-            }}
-          >
-            {item.action.label}
-          </Button>
-        )}
         <IconButton variant="ghost" size="sm" aria-label={dismissLabel} {...slot("close")} onClick={dismiss}>
           <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
             <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />

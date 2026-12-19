@@ -31,6 +31,10 @@
         "role": "status",
         "optional": true
       },
+      "body": {
+        "element": "div",
+        "optional": true
+      },
       "content": {
         "element": "div",
         "optional": true
@@ -479,6 +483,48 @@
         "path": "_focusVisible",
         "property": "outline",
         "reason": "needs a structured value"
+      },
+      {
+        "slot": "body",
+        "origin": "base",
+        "path": "",
+        "property": "maxHeight",
+        "reason": "calc()"
+      },
+      {
+        "slot": "body",
+        "origin": "base",
+        "path": "",
+        "property": "overflowX",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "body",
+        "origin": "base",
+        "path": "",
+        "property": "overflowY",
+        "reason": "web-only property"
+      },
+      {
+        "slot": "body",
+        "origin": "base",
+        "path": "",
+        "property": "padding",
+        "reason": "calc()"
+      },
+      {
+        "slot": "body",
+        "origin": "base",
+        "path": "",
+        "property": "margin",
+        "reason": "calc()"
+      },
+      {
+        "slot": "content",
+        "origin": "base",
+        "path": "",
+        "property": "overflowWrap",
+        "reason": "web-only property"
       },
       {
         "slot": "description",

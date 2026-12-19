@@ -56,6 +56,9 @@ const position = (block: "top" | "bottom", inline: "start" | "center" | "end") =
   "slot:action": actionButton,
 });
 
+/** A focus ring's width and offset: what a scroller must leave around a button */
+const ringRoom = `calc(${t("focus.ring-width")} + ${t("focus.ring-offset")})`;
+
 const focusRing = {
   outline: `${t("focus.ring-width")} solid ${t("color.ring")}`,
   outlineOffset: t("focus.ring-offset"),
@@ -69,7 +72,8 @@ export default defineRecipe({
     display: "flex",
     gap: t("space.2"),
     width: "max-content",
-    maxWidth: "calc(100vw - 2rem)",
+    // Of the viewport less a classic scrollbar (100vw includes it): a fixed box's 100%
+    maxWidth: "calc(100% - 2rem)",
     margin: "0",
     padding: "0",
     pointerEvents: "none",
@@ -103,11 +107,6 @@ export default defineRecipe({
       position: "relative",
       overflow: "hidden",
       minHeight: "0",
-      display: "flex",
-      // The action drops below the text when the text would get under 8rem
-      flexWrap: "wrap",
-      alignItems: "flex-start",
-      gap: t("space.3"),
       // 22rem and max-width: 100% include padding and border with or without a page reset
       boxSizing: "border-box",
       width: "22rem",
@@ -126,6 +125,23 @@ export default defineRecipe({
       animation: `prism-scale-in ${t("duration.normal")} ${t("easing.emphasized")}`,
       _focusVisible: focusRing,
     },
+    // Text and action. Scrolls when the toast would be taller than the screen (a
+    // fixed toaster can't scroll); the close button and progress bar sit outside it
+    body: {
+      display: "flex",
+      // The action drops below the text when the text would get under 8rem
+      flexWrap: "wrap",
+      alignItems: "flex-start",
+      gap: t("space.3"),
+      boxSizing: "border-box",
+      // The screen less the toaster's edges, the toast's padding and its border
+      maxHeight: `calc(${["100dvh", "2rem", t("space.3"), t("space.3"), "2px"].join(" - ")})`,
+      overflowX: "hidden",
+      overflowY: "auto",
+      // Room for the action's focus ring inside the scroller, cancelled outside
+      padding: ringRoom,
+      margin: `calc(-1 * ${ringRoom})`,
+    },
     content: {
       display: "flex",
       flexDirection: "column",
@@ -133,6 +149,8 @@ export default defineRecipe({
       flexGrow: "1",
       flexBasis: "8rem",
       minWidth: "0",
+      // A URL or an ID breaks rather than run under the buttons
+      overflowWrap: "anywhere",
       // As tall as the close button, so a one-line toast doesn't clip it
       minHeight: t("control.sm"),
     },

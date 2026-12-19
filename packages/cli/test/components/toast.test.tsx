@@ -97,6 +97,18 @@ describe("Toast", () => {
     expect(toasts()[0]!.parentElement!.getAttribute("data-state")).toBe("open");
   });
 
+  it("the text and the action sit in the toast's body; the close button and the progress bar outside it", () => {
+    const store = setup();
+    add(store, { title: "Saved", description: "All good", action: { label: "Undo", onClick: () => {} } });
+    const toast = toasts()[0]!;
+    const body = toast.querySelector('[data-slot="toast-body"]')!;
+    // The body scrolls a toast taller than the screen; the close button and the countdown stay put
+    expect(body.parentElement).toBe(toast);
+    expect([...body.children].map((c) => c.getAttribute("data-slot"))).toEqual(["toast-content", "toast-action"]);
+    expect(toast.querySelector('[data-slot="toast-close"]')!.parentElement).toBe(toast);
+    expect(toast.querySelector('[data-slot="toast-progress"]')!.parentElement).toBe(toast);
+  });
+
   it("persistent toasts stay until dismissed", () => {
     const store = setup();
     add(store, { title: "Stay", duration: Infinity });

@@ -113,19 +113,21 @@ function onAction() {
       @focusin="onFocusIn"
       @focusout="onFocusOut"
     >
-      <div v-bind="slot('content')">
-        <div v-if="toast.title" v-bind="slot('title')">{{ toast.title }}</div>
-        <div v-if="toast.description" v-bind="slot('description')">{{ toast.description }}</div>
+      <div v-bind="slot('body')">
+        <div v-bind="slot('content')">
+          <div v-if="toast.title" v-bind="slot('title')">{{ toast.title }}</div>
+          <div v-if="toast.description" v-bind="slot('description')">{{ toast.description }}</div>
+        </div>
+        <Button
+          v-if="toast.action"
+          variant="outline"
+          size="sm"
+          v-bind="slot('action')"
+          @click="onAction"
+        >
+          {{ toast.action.label }}
+        </Button>
       </div>
-      <Button
-        v-if="toast.action"
-        variant="outline"
-        size="sm"
-        v-bind="slot('action')"
-        @click="onAction"
-      >
-        {{ toast.action.label }}
-      </Button>
       <IconButton
         variant="ghost"
         size="sm"
@@ -137,8 +139,8 @@ function onAction() {
           <path
             d="M4 4l8 8M12 4l-8 8"
             stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
+            stroke-width="1.5"
+            stroke-linecap="round"
           />
         </svg>
       </IconButton>

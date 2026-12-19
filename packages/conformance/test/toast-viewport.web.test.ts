@@ -100,8 +100,10 @@ const attributes = (variants: Parameters<typeof variantData>[0]) =>
     .map(([k, v]) => `${k}="${v}"`)
     .join(" ");
 
-/** The React template's markup: region > item > toast > content (title, description) + close IconButton */
-function markup(styling: Styling, position: Position, className?: string, action?: string): string {
+/** The React template's markup: region > item > toast > body (content, action Button) + close IconButton + progress */
+const TITLE = "Changes saved";
+
+function markup(styling: Styling, position: Position, className?: string, action?: string, title = TITLE): string {
   const variants = toastVariants(position);
   const slot = (name: string) => `data-slot="toast-${name}" ${attributes(variants)} class="${styling.toast(name, position)}"`;
   // IconButton spreads the slot's props, then sets its own data-* and merges the slot's class into its own
@@ -120,9 +122,10 @@ function markup(styling: Styling, position: Position, className?: string, action
     `<div role="region" aria-label="Notifications" data-slot="toast" ${attributes({ position })} class="${styling.toast("root", position, className)}">` +
     `<div ${slot("item")} data-state="open">` +
     `<div role="status" aria-atomic="true" ${slot("toast")}>` +
-    `<div ${slot("content")}><div ${slot("title")}>Changes saved</div>` +
+    `<div ${slot("body")}><div ${slot("content")}><div ${slot("title")}>${title}</div>` +
     `<div ${slot("description")}>Your profile was updated and will be visible to your team shortly.</div></div>` +
-    `${actionButton}${close}</div></div></div>`
+    `${actionButton}</div>${close}` +
+    `<div aria-hidden="true" ${slot("progress")} style="animation-duration: 5000ms"></div></div></div></div>`
   );
 }
 
@@ -136,11 +139,15 @@ interface Rect {
 }
 
 let browser: Browser | undefined;
+/** With classic (space-taking) scrollbars, as on Windows and Linux desktops; headless hides them by default */
+let scrollbars: Browser | undefined;
 beforeAll(async () => {
   browser = await chromium.launch();
+  scrollbars = await chromium.launch({ ignoreDefaultArgs: ["--hide-scrollbars"] });
 }, 60_000);
 afterAll(async () => {
   await browser?.close();
+  await scrollbars?.close();
 }, 60_000);
 
 /**
@@ -162,17 +169,23 @@ interface Options {
   action?: string;
   /** The root font size, for text zoom (default: the browser's 16px) */
   rootFontSize?: string;
+  /** The toast's title (default TITLE) */
+  title?: string;
+  /** A page taller than the screen, in a browser with classic scrollbars */
+  scrollingPage?: boolean;
+  /** Scroll the toast's body to its end before measuring */
+  scrollBody?: boolean;
 }
 
-async function measure(styling: Styling, width: number, position: Position, { close = false, dir = "ltr", className, entering = false, lang = "en", action, rootFontSize }: Options = {},
+async function measure(styling: Styling, width: number, position: Position, { close = false, dir = "ltr", className, entering = false, lang = "en", action, rootFontSize, title, scrollingPage = false, scrollBody = false }: Options = {},
 ) {
-  const page = await browser!.newPage({ viewport: { width, height: 640 }, deviceScaleFactor: 1 });
+  const page = await (scrollingPage ? scrollbars : browser)!.newPage({ viewport: { width, height: 640 }, deviceScaleFactor: 1 });
   try {
     await page.setContent(
       `<!doctype html><html lang="${lang}" dir="${dir}"${rootFontSize ? ` style="font-size:${rootFontSize}"` : ""}><head><style>${buildTokensCss()}</style><style>${styling.css}</style></head>` +
-        `<body style="margin:0">${markup(styling, position, className, action)}</body></html>`,
+        `<body style="margin:0${scrollingPage ? ";height:3000px" : ""}">${markup(styling, position, className, action, title)}</body></html>`,
     );
-    return await page.evaluate(async ({ close, entering }) => {
+    return await page.evaluate(async ({ close, entering, scrollBody }) => {
       const element = (slot: string) => document.querySelector(`[data-slot="toast-${slot}"]`)!;
       const slidingIn = (a: Animation) => entering && a instanceof CSSAnimation && a.animationName === "prism-slide-in";
       const settle = () => {
@@ -188,12 +201,14 @@ async function measure(styling: Styling, width: number, position: Position, { cl
       const transitions = () => document.getAnimations().filter((a) => a instanceof CSSTransition).length;
       let exit = 0;
       if (close) {
+        // usePresence's state, as the template passes it to the item
         element("item").setAttribute("data-state", "closed");
         // Starts the transition from the open layout
         element("item").getBoundingClientRect();
         exit = transitions();
         settle();
       }
+      if (scrollBody) element("body").scrollTop = element("body").scrollHeight;
       const rect = (slot: string): Rect => {
         const el = document.querySelector(`[data-slot="toast-${slot}"]`);
         if (!el) return { left: 0, right: 0, top: 0, bottom: 0, width: 0, height: 0 };
@@ -230,25 +245,48 @@ async function measure(styling: Styling, width: number, position: Position, { cl
         })(),
         /** How far the toast's content overflows its box (clipped by overflow: hidden) */
         overflow: element("toast").scrollWidth - element("toast").clientWidth,
+        body: rect("body"),
+        progress: rect("progress"),
+        /** Whether the body's contents scroll (taller than the body) */
+        bodyScrolls: element("body").scrollHeight > element("body").clientHeight,
+        /** The body's width less a scrollbar, if it shows one */
+        bodyClientWidth: element("body").clientWidth,
+        /** The title's overflow past its own box */
+        titleOverflow: element("title").scrollWidth - element("title").clientWidth,
+        /** The page width without a classic scrollbar */
+        clientWidth: document.documentElement.clientWidth,
         item: rect("item"),
         /** Transitions the close started */
         exit,
         /** The toast's vertical padding and border: a 0fr row can't take it lower */
         toastFrame: frame.reduce((sum, p) => sum + Number.parseFloat(style[p]), 0),
       };
-    }, { close, entering });
+    }, { close, entering, scrollBody });
   } finally {
     await page.close();
   }
 }
 
-/** Pinned in the "with an action" tests below */
-const DESKTOP_LAYOUT: Record<string, { content: number[]; action: number[]; close: number[]; height: number }> = {
-  // [x, y, width, height] from the toast's corner, measured with the recipe before the action could wrap
-  "(none)": { content: [17, 13, 274, 63.5], action: [], close: [303, 13, 32, 32], height: 89.5 },
-  Undo: { content: [17, 13, 201.19, 84.5], action: [230.19, 13, 60.81, 32], close: [303, 13, 32, 32], height: 110.5 },
-  "View details": { content: [17, 13, 159.89, 84.5], action: [188.89, 13, 102.11, 32], close: [303, 13, 32, 32], height: 110.5 },
+/**
+ * The desktop layout from before the action could wrap, as offsets from the toast's corner
+ * (measured with the earlier recipe). Text widths depend on the font the machine has (no
+ * Inter here: Segoe UI on Windows, a Linux sans on CI), so the widths of the text and the
+ * action are pinned by the edges and gaps around them, not as numbers.
+ */
+const DESKTOP_LAYOUT = {
+  /** The text starts here */
+  content: { left: 17, top: 13 },
+  /** Without an action, the text runs up to the gap before the close button */
+  contentRightAlone: 291,
+  /** The action sits on the text's first line and ends at the gap before the close button */
+  action: { top: 13, right: 291, height: 32 },
+  /** Between the text and the action */
+  gap: 12,
+  close: [303, 13, 32, 32] as const,
+  /** Below the text */
+  paddingBottom: 13,
 };
+const DESKTOP_LABELS = ["(none)", "Undo", "View details"];
 
 const TARGETS = {
   vanilla: async () => vanilla(),
@@ -407,12 +445,71 @@ describe.each(Object.keys(TARGETS) as (keyof typeof TARGETS)[])("toast in a narr
     });
 
     // Measured before the change: action and close in one row beside the text
-    const DESKTOP: Record<string, { content: number[]; action: number[]; close: number[]; height: number }> = DESKTOP_LAYOUT;
-    it.each(Object.keys(DESKTOP))("1280px, %s: the layout is as before", async (label) => {
+    it.each(DESKTOP_LABELS)("1280px, %s: the layout is as before", async (label) => {
+      const L = DESKTOP_LAYOUT;
       const m = await measure(styling, 1280, "bottom-end", { action: label === "(none)" ? undefined : label });
-      const at = (r: Rect) => [r.left - m.toast.left, r.top - m.toast.top, r.width, r.height].map((v) => Math.round(v * 100) / 100);
-      const actual = { content: at(m.content), action: label === "(none)" ? [] : at(m.action), close: at(m.close), height: m.toast.height };
-      expect(actual).toEqual(DESKTOP[label]);
+      const x = (v: number) => v - m.toast.left;
+      const y = (v: number) => v - m.toast.top;
+      const close = [x(m.close.left), y(m.close.top), m.close.width, m.close.height] as const;
+      L.close.forEach((v, i) => expect(close[i], `close [x, y, w, h][${i}]`).toBeCloseTo(v, 1));
+      expect(x(m.content.left), "text left").toBeCloseTo(L.content.left, 1);
+      expect(y(m.content.top), "text top").toBeCloseTo(L.content.top, 1);
+      expect(m.toast.height, "toast ends below the text").toBeCloseTo(y(m.content.bottom) + L.paddingBottom, 1);
+      if (label === "(none)") {
+        expect(x(m.content.right), "text right").toBeCloseTo(L.contentRightAlone, 1);
+        return;
+      }
+      expect(y(m.action.top), "action top").toBeCloseTo(L.action.top, 1);
+      expect(m.action.height, "action height").toBeCloseTo(L.action.height, 1);
+      expect(x(m.action.right), "action right").toBeCloseTo(L.action.right, 1);
+      expect(m.action.left - m.content.right, "gap between text and action").toBeCloseTo(L.gap, 1);
+    });
+  });
+
+  describe("long content", () => {
+    // At this size the text runs taller than the screen, and the toaster is fixed: it can't scroll
+    it.each(["bottom-end", "top-start"] as const)("320px at double text size, %s: the toast fits the screen and its body scrolls", async (position) => {
+      const m = await measure(styling, 320, position, { action: "View details", rootFontSize: "32px" });
+      const seen = JSON.stringify({ toast: m.toast, body: m.body });
+      expect(m.toast.top, `toast top on screen: ${seen}`).toBeGreaterThanOrEqual(-0.5);
+      expect(m.toast.bottom, `toast bottom on screen: ${seen}`).toBeLessThanOrEqual(640.5);
+      expect(m.bodyScrolls, "the rest of the text and the action scroll into view").toBe(true);
+      expect(m.closeHit, `close reachable: ${seen}`).toBe(true);
+    });
+
+    it.each(["bottom-end", "top-start"] as const)("320px at double text size, %s: scrolled to its end, the action shows and the close button and progress bar stay put", async (position) => {
+      const m = await measure(styling, 320, position, { action: "View details", rootFontSize: "32px", scrollBody: true });
+      const seen = JSON.stringify({ toast: m.toast, body: m.body, action: m.action, close: m.close, progress: m.progress });
+      expect(m.action.bottom, `action inside the body: ${seen}`).toBeLessThanOrEqual(m.body.bottom + 0.5);
+      expect(m.action.top, `action inside the body: ${seen}`).toBeGreaterThanOrEqual(m.body.top - 0.5);
+      expect(m.close.top - m.toast.top, `close at the toast's top: ${seen}`).toBeLessThan(m.close.height);
+      expect(m.closeHit, `close reachable: ${seen}`).toBe(true);
+      expect(m.progress.bottom, `progress at the toast's bottom: ${seen}`).toBeCloseTo(m.toast.bottom - 1, 1);
+    });
+
+    it("closing a long toast doesn't re-lay out its text", async () => {
+      const open = await measure(styling, 320, "bottom-end", { action: "View details", rootFontSize: "32px" });
+      const closed = await measure(styling, 320, "bottom-end", { action: "View details", rootFontSize: "32px", close: true });
+      expect(closed.bodyClientWidth).toBe(open.bodyClientWidth);
+    });
+
+    it.each([320, 1280])("%ipx: an ordinary toast's body doesn't scroll", async (width) => {
+      const m = await measure(styling, width, "bottom-end", { action: "Undo" });
+      expect(m.bodyScrolls).toBe(false);
+    });
+
+    it.each(["ltr", "rtl"] as const)("320px, %s: an unbroken title wraps inside its box, clear of the buttons", async (dir) => {
+      const m = await measure(styling, 320, "bottom-end", { dir, action: "Copy", title: "https://example.com/some/really/long/path/without/breaks/at/all" });
+      expect(m.titleOverflow, "title overflow").toBeLessThanOrEqual(0);
+      expect(m.overflow, "nothing overflows the toast").toBeLessThanOrEqual(0);
+      expect(dir === "ltr" ? m.title.right <= m.close.left : m.title.left >= m.close.right, "title clear of the close button").toBe(true);
+    });
+
+    it.each(["bottom-start", "bottom-center", "bottom-end"] as const)("320px beside a classic scrollbar, %s: 16px margins inside the page width", async (position) => {
+      const m = await measure(styling, 320, position, { scrollingPage: true });
+      expect(m.clientWidth, "the browser shows a classic scrollbar").toBeLessThan(320);
+      expect(m.toast.left).toBeCloseTo(16, 1);
+      expect(m.toast.right).toBeCloseTo(m.clientWidth - 16, 1);
     });
   });
 });

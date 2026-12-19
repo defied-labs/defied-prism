@@ -5,7 +5,7 @@
   display: flex;
   gap: var(--prism-space-2);
   width: max-content;
-  max-width: calc(100vw - 2rem);
+  max-width: calc(100% - 2rem);
   margin: 0;
   padding: 0;
   pointer-events: none;
@@ -33,10 +33,6 @@
   position: relative;
   overflow: hidden;
   min-height: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: var(--prism-space-3);
   box-sizing: border-box;
   width: 22rem;
   max-width: 100%;
@@ -59,6 +55,19 @@
   outline-offset: var(--prism-focus-ring-offset);
 }
 
+.body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--prism-space-3);
+  box-sizing: border-box;
+  max-height: calc(100dvh - 2rem - var(--prism-space-3) - var(--prism-space-3) - 2px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: calc(var(--prism-focus-ring-width) + var(--prism-focus-ring-offset));
+  margin: calc(-1 * calc(var(--prism-focus-ring-width) + var(--prism-focus-ring-offset)));
+}
+
 .content {
   display: flex;
   flex-direction: column;
@@ -66,6 +75,7 @@
   flex-grow: 1;
   flex-basis: 8rem;
   min-width: 0;
+  overflow-wrap: anywhere;
   min-height: var(--prism-control-sm);
 }
 

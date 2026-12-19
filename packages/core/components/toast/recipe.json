@@ -6,7 +6,7 @@
     "display": "flex",
     "gap": "{space.2}",
     "width": "max-content",
-    "maxWidth": "calc(100vw - 2rem)",
+    "maxWidth": "calc(100% - 2rem)",
     "margin": "0",
     "padding": "0",
     "pointerEvents": "none",
@@ -30,10 +30,6 @@
       "position": "relative",
       "overflow": "hidden",
       "minHeight": "0",
-      "display": "flex",
-      "flexWrap": "wrap",
-      "alignItems": "flex-start",
-      "gap": "{space.3}",
       "boxSizing": "border-box",
       "width": "22rem",
       "maxWidth": "100%",
@@ -53,6 +49,18 @@
         "outlineOffset": "{focus.ring-offset}"
       }
     },
+    "body": {
+      "display": "flex",
+      "flexWrap": "wrap",
+      "alignItems": "flex-start",
+      "gap": "{space.3}",
+      "boxSizing": "border-box",
+      "maxHeight": "calc(100dvh - 2rem - {space.3} - {space.3} - 2px)",
+      "overflowX": "hidden",
+      "overflowY": "auto",
+      "padding": "calc({focus.ring-width} + {focus.ring-offset})",
+      "margin": "calc(-1 * calc({focus.ring-width} + {focus.ring-offset}))"
+    },
     "content": {
       "display": "flex",
       "flexDirection": "column",
@@ -60,6 +68,7 @@
       "flexGrow": "1",
       "flexBasis": "8rem",
       "minWidth": "0",
+      "overflowWrap": "anywhere",
       "minHeight": "{control.sm}"
     },
     "title": {

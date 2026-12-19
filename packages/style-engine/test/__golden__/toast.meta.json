@@ -39,6 +39,7 @@
     "root": "prism-toast",
     "item": "prism-toast-item",
     "toast": "prism-toast-toast",
+    "body": "prism-toast-body",
     "content": "prism-toast-content",
     "title": "prism-toast-title",
     "description": "prism-toast-description",

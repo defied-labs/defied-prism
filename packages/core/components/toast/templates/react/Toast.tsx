@@ -226,23 +226,25 @@ function ToastItem({ toast: item, open, onExited, store, position, dismissLabel,
           }
         }}
       >
-        <div {...slot("content")}>
-          {item.title && <div {...slot("title")}>{item.title}</div>}
-          {item.description && <div {...slot("description")}>{item.description}</div>}
+        <div {...slot("body")}>
+          <div {...slot("content")}>
+            {item.title && <div {...slot("title")}>{item.title}</div>}
+            {item.description && <div {...slot("description")}>{item.description}</div>}
+          </div>
+          {item.action && (
+            <Button
+              variant="outline"
+              size="sm"
+              {...slot("action")}
+              onClick={() => {
+                item.action?.onClick?.();
+                dismiss();
+              }}
+            >
+              {item.action.label}
+            </Button>
+          )}
         </div>
-        {item.action && (
-          <Button
-            variant="outline"
-            size="sm"
-            {...slot("action")}
-            onClick={() => {
-              item.action?.onClick?.();
-              dismiss();
-            }}
-          >
-            {item.action.label}
-          </Button>
-        )}
         <IconButton variant="ghost" size="sm" aria-label={dismissLabel} {...slot("close")} onClick={dismiss}>
           <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
             <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
