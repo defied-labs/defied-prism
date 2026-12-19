@@ -1,5 +1,13 @@
 # @defied/prism-react
 
+## 0.4.1
+
+### Patch Changes
+
+- 4435a3e: **The npm page links to the docs site.** The homepage of each of these packages is now https://prism.defied.dev instead of the GitHub README; the repository link still goes to GitHub. `@defied/prism-react-native` keeps the README until the site documents it.
+- Updated dependencies [4435a3e]
+  - @defied/prism-core@0.5.1
+
 ## 0.4.0
 
 ### Minor Changes
