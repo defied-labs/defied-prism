@@ -1,5 +1,48 @@
 # @defied/prism-cli
 
+## 0.5.1
+
+### Patch Changes
+
+- 4435a3e: **The npm page links to the docs site.** The homepage of each of these packages is now https://prism.defied.dev instead of the GitHub README; the repository link still goes to GitHub. `@defied/prism-react-native` keeps the README until the site documents it.
+- 4435a3e: **A long toast action label no longer hides the text or the close button.** The text, the action and the close button shared one row, and only the text could shrink, so on a narrow screen a label such as "Benachrichtigungen anzeigen" squeezed the title and description to 0px wide, and a longer one pushed the close button past the toast's edge, where it was clipped and couldn't be clicked.
+
+  - The action now moves below the text when the text would otherwise get narrower than 8rem. With a short label, or on a wider screen, the layout is unchanged: action and close sit beside the text, at the same positions as before.
+  - The close button is pinned to the toast's top-end corner, where it already sat, so nothing can push it out. The toast keeps room for it on every row, and a toast is at least as tall as the button.
+  - A label longer than the row wraps onto more lines, making the button taller, instead of widening the toast. A single word wider than the button (very large text on a narrow screen) breaks as a last resort. Short labels look as before.
+  - Keyboard order is unchanged: the action, then the close button, even when the action sits below the text and the close button above it.
+
+  The close button's position and the action's wrapping are set per `position` variant, so they outweigh IconButton's `position: relative` and Button's `white-space: nowrap` whatever order the stylesheets load in. If you replaced the close button with a larger one, widen the toast's `padding-inline-end` to match.
+
+  Run `prism sync` to regenerate an installed Toast with this change.
+
+- 2d48326: **Toast handles long content.**
+
+  - **A toast is never taller than the screen.** The toaster is fixed, so it can't scroll: with very large text, a long description made a toast taller than the screen and pushed its top, close button included, off it. The text and the action now sit in a new `toast-body` element, at most the screen's height less the toaster's margins and the toast's padding, which scrolls when its contents are taller. The close button and the progress bar stay outside it, so they stay in place while the text scrolls. Ordinary toasts are unchanged. If you style the toast's row layout (its `display`, `gap` or `flex-wrap`), move that to `[data-slot="toast-body"]`.
+  - **A long word breaks.** A URL, an ID or a file path in a title or description wraps inside the toast instead of running under the action and close buttons.
+  - **Even margins next to a classic scrollbar.** The toaster's maximum width came from `100vw`, which includes a Windows or Linux scrollbar, so a toast sat 1px from one edge and 16px from the other. It now uses the width the page actually has.
+
+  **Vue: the toast's and the alert's close icons draw as in React.** Their templates wrote `strokeWidth` and `strokeLinecap`, React's names, which Vue passes through as-is and SVG ignores, so the icon drew a thinner, square-capped cross. They now use `stroke-width` and `stroke-linecap`.
+
+  Run `prism sync` to regenerate installed components with these changes.
+
+- 4435a3e: **Toast fits narrow viewports.** On a 320px-wide screen a toast spanned x = 16–368px: 48px off-screen, with its close button out of reach, and the toaster is fixed so the page couldn't be scrolled to it. Each toast's item is a grid whose implicit column grew to the toast's 22rem, so the toast's `max-width: 100%` resolved against that column instead of the viewport-capped toaster. The item now sets `grid-template-columns: minmax(0, 1fr)`. On a left-to-right page at 320px, a toast spans 16–304px in every position (the `*-center` positions included); at 375px it keeps 16px each side, and on wider screens it is 352px as before. The exit collapse (`grid-template-rows` 1fr → 0fr) is unchanged.
+
+  **Vanilla CSS and CSS Modules: the toast is 352px, as in Tailwind.** The toast slot now sets `box-sizing: border-box`. Without a page-wide reset (Prism ships none, and Tailwind's preflight provides one) its padding and border were added to the 22rem: 386px wide on desktop, and still off-screen at 320px even with the column fix. If you relied on the 386px width, set `width` on the toast yourself.
+
+  Run `prism sync` to regenerate an installed Toast with these changes.
+
+- 4435a3e: **Toast works on right-to-left pages.**
+
+  - **`top-center` and `bottom-center` stay on screen.** The toaster was centered with `inset-inline-start: 50%` and `translateX(-50%)`. On a right-to-left page the inset becomes `right: 50%`, but the translate still moves left, so the toaster sat off the left edge: at 320px a toast spanned x = -272–16px with its close button out of reach, and at 1280px it sat at 112–464px instead of the middle. The center positions now set `left: 50%` (physical, like the translate), so they are centered in either direction: 16–304px at 320px and 464–816px at 1280px. A margin you set on the Toaster still moves it, as before.
+  - **Start and end toasts slide in from, and out to, their own edge.** The slide is a physical translate, so on a right-to-left page a `*-start` toast (on the right) slid in from the middle of the screen, and a `*-end` toast likewise. The slide now reverses under a `dir="rtl"` attribute, on the page or any ancestor of the toaster, in development and in production builds alike.
+
+  Run `prism sync` to regenerate an installed Toast with these changes.
+
+  Recipes can use the new `_rtl` state for the physical values logical properties can't express, such as a translate. It matches `[dir="rtl"]` on the element or an ancestor (`:is([dir="rtl"], [dir="rtl"] *)`; in Tailwind `[&:is([dir=rtl],[dir=rtl]_*)]:`, weighing what the vanilla rule weighs). It deliberately isn't `:dir(rtl)`: production builds targeting browsers before `:dir()` (Vite's defaults) rewrite that as a list of `:lang()`, so it would follow the page's language instead of its direction. In return, it counts a `dir="ltr"` element inside a right-to-left page as right-to-left (any `dir="rtl"` ancestor matches), and it doesn't see `dir="auto"` or a direction set only in CSS. It's web-only for now: native reports it as a web-only state.
+
+  An unknown state in a recipe now also says "Update @defied/prism-cli, or use a recipe written for this version", since it may come from a newer recipe rather than a typo.
+
 ## 0.5.0
 
 ### Minor Changes
