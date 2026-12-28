@@ -1,3 +1,5 @@
+import { recheckTopLayer } from "./top-layer";
+
 const counts = new WeakMap<Element, number>();
 
 /**
@@ -27,6 +29,7 @@ export function hideOthers(element: Element): () => void {
     }
     node = node.parentElement;
   }
+  recheckTopLayer();
 
   return () => {
     for (const sibling of hidden) {
@@ -37,5 +40,6 @@ export function hideOthers(element: Element): () => void {
         sibling.removeAttribute("inert");
       }
     }
+    recheckTopLayer();
   };
 }

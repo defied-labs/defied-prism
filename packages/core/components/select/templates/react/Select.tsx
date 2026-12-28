@@ -19,6 +19,7 @@ import {
   type RefObject,
 } from "react";
 import {
+  useAnchor,
   useCollection,
   useCollectionItem,
   useComposedRefs,
@@ -430,6 +431,7 @@ export const SelectContent = forwardRef<HTMLDivElement, SelectContentProps>(
     const composedRef = useComposedRefs(ref, listboxRef);
     // Stays visible with data-state="closed" while the exit animation plays
     const { present, state } = usePresence(open, listboxRef);
+    useAnchor(present, listboxRef, { root: "select" });
     return (
       <div
         aria-labelledby={labelledBy}

@@ -17,6 +17,9 @@ export default defineRecipe({
       maxWidth: "20rem",
       paddingBlock: t("space.1"),
       paddingInline: t("space.2"),
+      // Browsers give top-layer popups a border and scrolling of their own
+      borderStyle: "none",
+      overflow: "visible",
       borderRadius: t("radius.md"),
       background: t("color.inverse"),
       color: t("color.inverse-fg"),

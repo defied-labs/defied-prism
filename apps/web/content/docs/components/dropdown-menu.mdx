@@ -17,7 +17,7 @@ npx @defied/prism-cli add dropdown-menu
 
 `DropdownMenu` holds the open state and positions the menu, `DropdownMenuTrigger` toggles it, and `DropdownMenuContent` holds the items. Handle a choice on the item itself: in React pass `onSelect`; in Vue listen for `@select`. Selecting an item closes the menu and returns focus to the trigger. Put a `DropdownMenuLabel` inside a `DropdownMenuGroup` and it names that group for screen readers.
 
-Enter, Space and ArrowDown open the menu on the first item, ArrowUp on the last. Typing jumps to the matching item, and Escape or an outside click closes it.
+Enter, Space and ArrowDown open the menu on the first item, ArrowUp on the last. Typing jumps to the matching item, and Escape or an outside click closes it. Near the bottom of the screen the menu opens above its trigger, and it isn't clipped by a scrolling container such as a table.
 
 ## Checkbox and radio items
 

@@ -48,6 +48,10 @@ export interface ComboboxContextValue {
   send: (event: ComboboxEvent) => void;
   type: (value: string) => void;
   choose: (item: ItemEntry | undefined) => void;
+  /** Closes the list and drops typed text that wasn't chosen. */
+  leave: () => void;
+  /** The input holds typed text that isn't the selected item's. */
+  unchosen: ComputedRef<boolean>;
   collection: Collection<ItemEntry>;
 }
 

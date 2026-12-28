@@ -56,7 +56,7 @@ export function MachineVisualizer() {
               <div ref={framework === "react" ? reactHost : vueHost} className="grid min-h-10 place-items-center">
                 {framework === "react" ? (
                   <Button loading={loading} disabled={disabled}>
-                    Ship it
+                    Save changes
                   </Button>
                 ) : (
                   <VueIsland demo="button" props={{ loading, disabled, variant: "primary", size: "md" }} />
@@ -128,7 +128,7 @@ export function MachineVisualizer() {
         </div>
         <p className="text-xs text-muted-foreground">
           Highlighted rows are the transitions available from where the buttons are now. The table is rendered
-          from the shipped <code>buttonMachineDefinition</code>, not written by hand.
+          from the shipped <code>buttonMachineDefinition</code>.
         </p>
       </div>
     </div>

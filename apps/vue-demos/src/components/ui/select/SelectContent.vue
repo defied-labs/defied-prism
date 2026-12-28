@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { normalizeClass, ref, useAttrs } from "vue";
-import { useField, usePresence } from "@defied/prism-vue";
+import { useAnchor, useField, usePresence } from "@defied/prism-vue";
 import { slotClass, variantData } from "@defied/prism-core";
 import { useSelectContext } from "./context";
 import { slots } from "./styles";
@@ -14,6 +14,7 @@ const field = useField();
 const listboxRef = ref<HTMLDivElement | null>(null);
 // Stays visible with data-state="closed" while the exit animation plays
 const { present, state } = usePresence(() => ctx.open.value, listboxRef);
+useAnchor(present, listboxRef, { root: "select" });
 
 const rootAttrs = () => {
   const { class: className, ...rest } = attrs;

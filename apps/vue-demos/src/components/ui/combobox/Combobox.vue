@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, normalizeClass, provide, ref, useAttrs, useId, watch } from "vue";
+import { computed, normalizeClass, provide, ref, shallowRef, useAttrs, useId, watch } from "vue";
 import { useCollection, useFieldControlProps, useMachine } from "@defied/prism-vue";
 import { onDismiss, slotClass, variantData } from "@defied/prism-core";
 import {
@@ -68,7 +68,10 @@ const emit = defineEmits<{
   "update:modelValue": [value: string | null];
   valueChange: [value: string | null];
   "update:inputValue": [inputValue: string];
-  /** As the user types, and with the item's text when one is selected. */
+  /**
+   * As the user types, and with the selected item's text when one is chosen
+   * or when focus leaves without choosing.
+   */
   inputValueChange: [inputValue: string];
 }>();
 
@@ -78,19 +81,20 @@ const defaultFilter: ComboboxFilter = (item, query) =>
   matchesQuery({ value: item.value, label: item.textValue }, query);
 
 const controlledValue = () => (props.modelValue !== undefined ? props.modelValue : props.value);
-const initialSelected = controlledValue() !== undefined ? controlledValue()! : props.defaultValue;
 
 // The machine owns typed text, highlight and selection; timers (none here) live in the adapter
 const { state, send } = useMachine(() =>
   createComboboxMachineDefinition({
-    selected: initialSelected,
+    selected: props.defaultValue,
     inputValue: props.inputValue ?? "",
     open: props.defaultOpen,
   }),
 );
 const highlighted = computed(() => state.value.data.highlighted);
-const selected = computed(() => state.value.data.selected);
-const inputValue = computed(() => props.inputValue ?? state.value.data.inputValue);
+const selected = computed(() => {
+  const value = controlledValue();
+  return value !== undefined ? value : state.value.data.selected;
+});
 const open = computed(() => state.value.status === "open");
 const labelling = ref<Labelling>({});
 // Field supplies disabled/required when the Combobox doesn't
@@ -101,8 +105,44 @@ const control = useFieldControlProps(() => ({
 
 const collection = useCollection<ItemEntry>();
 const { items } = collection;
-const labelOf = (value: string | null | undefined) =>
-  items.value.find((item) => item.value === value)?.textValue ?? "";
+
+// The selected item's text, or undefined until that item exists. It is
+// remembered, as the item may unmount (a server search that no longer returns
+// it), even before a controlled value catches up with the pick.
+interface RememberedItem {
+  value: string;
+  text: string;
+}
+const selectedItem = computed(() => items.value.find((item) => item.value === selected.value));
+const lastSelected = shallowRef<RememberedItem>();
+const lastChosen = shallowRef<RememberedItem>();
+watch(
+  selectedItem,
+  (item) => {
+    if (item) lastSelected.value = { value: item.value, text: item.textValue };
+  },
+  { immediate: true, flush: "sync" },
+);
+const knownText = computed(() =>
+  selected.value === null
+    ? ""
+    : (selectedItem.value?.textValue ??
+      [lastSelected.value, lastChosen.value].find((item) => item?.value === selected.value)?.text),
+);
+const selectedText = computed(() => knownText.value ?? "");
+
+// The input shows the selection, except between typing and choosing or leaving
+const typing = ref(false);
+const typedText = computed(() => state.value.data.inputValue);
+watch([controlledValue, typedText], ([value, text], [previousValue, previousText]) => {
+  // The app set a value (a clear button): show it. Not when it did so in
+  // response to typing, which would wipe what the user just typed.
+  if (value !== previousValue && text === previousText) typing.value = false;
+});
+const inputValue = computed(
+  () => props.inputValue ?? (typing.value ? typedText.value : selectedText.value),
+);
+const unchosen = computed(() => typing.value && inputValue.value !== selectedText.value);
 
 const visible = computed(() => {
   const list = items.value;
@@ -111,7 +151,11 @@ const visible = computed(() => {
   const byValue = new Map(list.map((item) => [item.value, item]));
   return filterOptions(
     list.map((item) => ({ value: item.value, label: item.textValue, disabled: item.disabled })),
-    { inputValue: inputValue.value, selected: selected.value },
+    // The selection's own text isn't a query: show every item
+    {
+      inputValue: inputValue.value === selectedText.value ? "" : inputValue.value,
+      selected: selected.value,
+    },
     (option: ComboboxOption, query) => filter(byValue.get(option.value)!, query),
   ).map((option) => byValue.get(option.value)!);
 });
@@ -120,36 +164,35 @@ const visibleGroups = computed(
   () => new Set(visible.value.flatMap((item) => (item.groupId ? [item.groupId] : []))),
 );
 
-// The input shows the initial selection's text once its item registers
-let pendingLabel = initialSelected != null && props.inputValue === undefined;
+// Text that was typed but not chosen isn't the value: put the selection's
+// back, so the input never shows one thing and submits another
+const reportRestored = ref(false);
+function leave() {
+  send(ComboboxEvents.close());
+  if (!typing.value) return;
+  typing.value = false;
+  reportRestored.value = true;
+}
+// Reported once the app has reacted to the same event (it may turn the typed
+// text into an item on blur), and once the selection's text is known
 watch(
-  items,
-  () => {
-    if (!pendingLabel) return;
-    const label = labelOf(state.value.data.selected);
-    if (!label) return;
-    pendingLabel = false;
-    if (state.value.data.inputValue === "") send(ComboboxEvents.sync(state.value.data.selected, label));
+  [reportRestored, knownText],
+  ([report, known]) => {
+    if (!report || known === undefined) return;
+    reportRestored.value = false;
+    if (!typing.value && (props.inputValue ?? typedText.value) !== known) setInputValue(known);
   },
-  { immediate: true, flush: "sync" },
-);
-
-// Follow a controlled value
-watch(controlledValue, (next) => {
-  if (next === undefined || next === selected.value) return;
-  send(ComboboxEvents.sync(next, props.inputValue ?? labelOf(next)));
-});
-
-// Follow a controlled input value
-watch(
-  () => props.inputValue,
-  (next) => {
-    if (next === undefined || next === state.value.data.inputValue) return;
-    send(ComboboxEvents.sync(state.value.data.selected, next));
-  },
+  { flush: "post" },
 );
 
 const rootRef = ref<HTMLElement | null>(null);
+
+function onFocusout(event: FocusEvent) {
+  if (rootRef.value?.contains(event.relatedTarget as Node | null)) return;
+  // Still the active element: the user switched windows and will be back
+  if (event.target === document.activeElement) send(ComboboxEvents.close());
+  else leave();
+}
 const listboxId = `${useId()}-listbox`;
 const variants = computed(() => ({ size: props.size }));
 
@@ -209,6 +252,7 @@ provide(ComboboxContext, {
   send,
   type: (next) => {
     const previous = selected.value;
+    typing.value = true;
     send(ComboboxEvents.input(next));
     setInputValue(next);
     if (next === "" && previous !== null && previous !== undefined) setValue(null);
@@ -217,10 +261,14 @@ provide(ComboboxContext, {
     if (!item || item.disabled) return;
     const previousText = inputValue.value;
     const previous = selected.value;
+    typing.value = false;
+    lastChosen.value = { value: item.value, text: item.textValue };
     send(ComboboxEvents.select({ value: item.value, label: item.textValue }));
     if (item.textValue !== previousText) setInputValue(item.textValue);
     if (item.value !== previous) setValue(item.value);
   },
+  leave,
+  unchosen,
   collection,
 });
 
@@ -238,7 +286,7 @@ const rootAttrs = () => {
 </script>
 
 <template>
-  <div ref="rootRef" v-bind="rootAttrs()">
+  <div ref="rootRef" v-bind="rootAttrs()" @focusout="onFocusout">
     <slot />
     <input
       v-if="name"

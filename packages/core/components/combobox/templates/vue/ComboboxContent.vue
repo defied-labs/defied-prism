@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { normalizeClass, ref, useAttrs } from "vue";
-import { useField, usePresence } from "@defied/prism-vue";
+import { useAnchor, useField, usePresence } from "@defied/prism-vue";
 import { slotClass, variantData } from "@defied/prism-core";
 import { useComboboxContext } from "./context";
 import { slots } from "./styles";
@@ -16,6 +16,7 @@ const ctx = useComboboxContext("ComboboxContent");
 const field = useField();
 const el = ref<HTMLElement | null>(null);
 const { present, state } = usePresence(() => ctx.showList.value, el);
+useAnchor(present, el, { root: "combobox" });
 
 const rootAttrs = () => {
   const { class: className, ...rest } = attrs;
@@ -28,6 +29,8 @@ const rootAttrs = () => {
     ...rest,
     id: ctx.listboxId,
     role: "listbox",
+    // Browsers make a scrolling list a tab stop; focus stays in the input
+    tabindex: -1,
     hidden: !present.value,
     "data-state": state.value,
     "data-slot": "combobox-listbox",
@@ -38,5 +41,5 @@ const rootAttrs = () => {
 </script>
 
 <template>
-  <div ref="el" v-bind="rootAttrs()"><slot /></div>
+  <div ref="el" v-bind="rootAttrs()" @mousedown.prevent><slot /></div>
 </template>

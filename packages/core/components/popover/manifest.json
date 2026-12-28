@@ -286,6 +286,20 @@
         "slot": "content",
         "origin": "base",
         "path": "",
+        "property": "maxHeight",
+        "reason": "var()"
+      },
+      {
+        "slot": "content",
+        "origin": "base",
+        "path": "",
+        "property": "overflow",
+        "reason": "var()"
+      },
+      {
+        "slot": "content",
+        "origin": "base",
+        "path": "",
         "property": "animation",
         "reason": "needs a structured value"
       },

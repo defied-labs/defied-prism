@@ -16,7 +16,7 @@ import {
   type Ref,
 } from "react";
 import { createPortal } from "react-dom";
-import { Slot, useComposedRefs, useControllableState, usePresence } from "@defied/prism-react";
+import { Slot, useComposedRefs, useControllableState, useHydrated, usePresence } from "@defied/prism-react";
 import {
   hideOthers,
   lockScroll,
@@ -84,6 +84,10 @@ function useLatest<T>(value: T): MutableRefObject<T> {
 interface DrawerContextValue {
   open: boolean;
   setOpen: (open: boolean) => void;
+  /** Remembers the DrawerTrigger that is opening the drawer. */
+  setTrigger: (trigger: HTMLElement | null) => void;
+  /** What opened the drawer, for focus to return to. */
+  opener: HTMLElement | null;
   contentId: string;
   titleId: string;
   descriptionId: string;
@@ -116,13 +120,29 @@ export function Drawer({ open: openProp, defaultOpen = false, onOpenChange, chil
   });
   const [hasTitle, setHasTitle] = useState(false);
   const [hasDescription, setHasDescription] = useState(false);
+  const [trigger, setTrigger] = useState<HTMLElement | null>(null);
+  const [opener, setOpener] = useState<HTMLElement | null>(null);
+  const [wasOpen, setWasOpen] = useState(false);
   const id = useId();
+
+  // Focus returns to the trigger, else to what had focus (controlled opens).
+  // Captured while rendering the open, before an autoFocus field inside can
+  // have taken focus.
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) {
+      setOpener(trigger ?? (typeof document === "undefined" ? null : (document.activeElement as HTMLElement | null)));
+      setTrigger(null);
+    }
+  }
 
   return (
     <DrawerContext.Provider
       value={{
         open,
         setOpen,
+        setTrigger,
+        opener,
         contentId: `${id}-content`,
         titleId: `${id}-title`,
         descriptionId: `${id}-description`,
@@ -170,7 +190,7 @@ DrawerButton.displayName = "DrawerButton";
 
 export const DrawerTrigger = forwardRef<HTMLButtonElement, TriggerProps>(
   ({ onClick, ...props }, ref) => {
-    const { open, setOpen, contentId } = useDrawer("DrawerTrigger");
+    const { open, setOpen, setTrigger, contentId } = useDrawer("DrawerTrigger");
     return (
       <DrawerButton
         {...props}
@@ -183,7 +203,9 @@ export const DrawerTrigger = forwardRef<HTMLButtonElement, TriggerProps>(
         data-state={open ? "open" : "closed"}
         onClick={(event) => {
           onClick?.(event);
-          if (!event.defaultPrevented) setOpen(!open);
+          if (event.defaultPrevented) return;
+          if (!open) setTrigger(event.currentTarget);
+          setOpen(!open);
         }}
       />
     );
@@ -226,32 +248,39 @@ export const DrawerContent = forwardRef<HTMLDivElement, DrawerContentProps>(
 
     const setOpenRef = useLatest(drawer.setOpen);
     const initialFocusRef = useLatest(initialFocus);
+    const openerRef = useLatest(drawer.opener);
+    // Read when a dismissal happens: re-running the effect below for a changed
+    // prop would move focus back to the start while the user is typing
+    const closeOnEscapeRef = useLatest(closeOnEscape);
+    const closeOnOutsideClickRef = useLatest(closeOnOutsideClick);
+    // The portal can't be hydrated: it renders right after
+    const hydrated = useHydrated();
 
     useEffect(() => {
       const content = contentRef.current;
       const portal = portalRef.current;
-      if (!drawer.open || !content || !portal) return;
+      if (!drawer.open || !hydrated || !content || !portal) return;
 
       const cleanups = [
         lockScroll(),
         hideOthers(portal),
         onDismiss({
           inside: () => [content],
-          escape: closeOnEscape,
-          outside: closeOnOutsideClick,
+          escape: () => closeOnEscapeRef.current,
+          outside: () => closeOnOutsideClickRef.current,
           onDismiss: () => setOpenRef.current(false),
         }),
         // Last, so focus moves in after the rest of the page is inert
-        trapFocus(content, { initialFocus: initialFocusRef.current?.() }),
+        trapFocus(content, { initialFocus: initialFocusRef.current?.(), opener: openerRef.current }),
       ];
       return () => {
         for (const cleanup of cleanups.reverse()) cleanup();
       };
-    }, [drawer.open, closeOnEscape, closeOnOutsideClick, setOpenRef, initialFocusRef]);
+    }, [drawer.open, hydrated, setOpenRef, initialFocusRef, openerRef, closeOnEscapeRef, closeOnOutsideClickRef]);
 
     // Stays mounted, data-state="closed", while the exit animation plays
     const { present, state } = usePresence(drawer.open, contentRef);
-    if (!present || typeof document === "undefined") return null;
+    if (!present || !hydrated) return null;
 
     return createPortal(
       <div ref={portalRef}>

@@ -17,7 +17,7 @@ import {
   type Ref,
 } from "react";
 import { createPortal } from "react-dom";
-import { Slot, useComposedRefs, useControllableState, usePresence } from "@defied/prism-react";
+import { Slot, useComposedRefs, useControllableState, useHydrated, usePresence } from "@defied/prism-react";
 import {
   hideOthers,
   lockScroll,
@@ -49,6 +49,8 @@ interface DialogContextValue {
   setOpen: (open: boolean) => void;
   /** Remembers the DialogTrigger that is opening the dialog; the content grows out of it. */
   setTrigger: (trigger: HTMLElement | null) => void;
+  /** What opened the dialog, for focus to return to. */
+  opener: HTMLElement | null;
   /** Zoom-origin custom properties for the current (or last) open. */
   origin: Record<string, string> | null;
   contentId: string;
@@ -84,6 +86,7 @@ export function Dialog({ open: openProp, defaultOpen = false, onOpenChange, chil
   const [hasTitle, setHasTitle] = useState(false);
   const [hasDescription, setHasDescription] = useState(false);
   const [trigger, setTrigger] = useState<HTMLElement | null>(null);
+  const [opener, setOpener] = useState<HTMLElement | null>(null);
   const [origin, setOrigin] = useState<Record<string, string> | null>(null);
   const [wasOpen, setWasOpen] = useState(false);
   const id = useId();
@@ -92,6 +95,7 @@ export function Dialog({ open: openProp, defaultOpen = false, onOpenChange, chil
   // element (controlled opens). Captured while rendering the open, before
   // anything commits, so an autoFocus field inside can't have taken focus
   // yet; kept until the next open so it shrinks back into the same point.
+  // Focus returns to it too.
   if (open !== wasOpen) {
     setWasOpen(open);
     if (open) {
@@ -100,7 +104,8 @@ export function Dialog({ open: openProp, defaultOpen = false, onOpenChange, chil
       const focused =
         typeof document === "undefined" || document.activeElement === document.body
           ? null
-          : document.activeElement;
+          : (document.activeElement as HTMLElement | null);
+      setOpener(trigger ?? focused);
       setOrigin(zoomOriginVars(trigger ?? focused));
       setTrigger(null);
     }
@@ -112,6 +117,7 @@ export function Dialog({ open: openProp, defaultOpen = false, onOpenChange, chil
         open,
         setOpen,
         setTrigger,
+        opener,
         origin,
         contentId: `${id}-content`,
         titleId: `${id}-title`,
@@ -227,32 +233,39 @@ export const DialogContent = forwardRef<HTMLDivElement, DialogContentProps>(
 
     const setOpenRef = useLatest(dialog.setOpen);
     const initialFocusRef = useLatest(initialFocus);
+    const openerRef = useLatest(dialog.opener);
+    // Read when a dismissal happens: re-running the effect below for a changed
+    // prop would move focus back to the start while the user is typing
+    const closeOnEscapeRef = useLatest(closeOnEscape);
+    const closeOnOutsideClickRef = useLatest(closeOnOutsideClick);
+    // The portal can't be hydrated: it renders right after
+    const hydrated = useHydrated();
 
     useEffect(() => {
       const content = contentRef.current;
       const portal = portalRef.current;
-      if (!dialog.open || !content || !portal) return;
+      if (!dialog.open || !hydrated || !content || !portal) return;
 
       const cleanups = [
         lockScroll(),
         hideOthers(portal),
         onDismiss({
           inside: () => [content],
-          escape: closeOnEscape,
-          outside: closeOnOutsideClick,
+          escape: () => closeOnEscapeRef.current,
+          outside: () => closeOnOutsideClickRef.current,
           onDismiss: () => setOpenRef.current(false),
         }),
         // Last, so focus moves in after the rest of the page is inert
-        trapFocus(content, { initialFocus: initialFocusRef.current?.() }),
+        trapFocus(content, { initialFocus: initialFocusRef.current?.(), opener: openerRef.current }),
       ];
       return () => {
         for (const cleanup of cleanups.reverse()) cleanup();
       };
-    }, [dialog.open, closeOnEscape, closeOnOutsideClick, setOpenRef, initialFocusRef]);
+    }, [dialog.open, hydrated, setOpenRef, initialFocusRef, openerRef, closeOnEscapeRef, closeOnOutsideClickRef]);
 
     // Stays mounted, data-state="closed", while the exit animation plays
     const { present, state } = usePresence(dialog.open, contentRef);
-    if (!present || typeof document === "undefined") return null;
+    if (!present || !hydrated) return null;
 
     return createPortal(
       <div ref={portalRef}>

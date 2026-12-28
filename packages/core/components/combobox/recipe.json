@@ -23,10 +23,12 @@
       "borderStyle": "solid",
       "borderColor": "{color.border}",
       "background": "{color.bg}",
+      "color": "{color.fg}",
       "boxShadow": "{shadow.lg}",
       "animation": "prism-roll-in {duration.normal} {easing.standard}",
       "padding": "{space.1}",
-      "maxHeight": "16rem",
+      "width": "var(--prism-anchor-width, auto)",
+      "maxHeight": "min(16rem, var(--prism-available-height, 16rem))",
       "overflowY": "auto",
       "transformOrigin": "top",
       "_closed": {
@@ -75,10 +77,11 @@
       "borderStyle": "solid",
       "borderColor": "{color.border}",
       "background": "{color.bg}",
+      "color": "{color.muted-fg}",
       "boxShadow": "{shadow.lg}",
       "animation": "prism-fade-in {duration.fast} {easing.standard}",
+      "width": "var(--prism-anchor-width, auto)",
       "padding": "{space.2}",
-      "color": "{color.muted-fg}",
       "fontSize": "{text.sm}"
     }
   },

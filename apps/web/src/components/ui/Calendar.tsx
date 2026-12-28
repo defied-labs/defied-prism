@@ -11,7 +11,7 @@ import {
   type HTMLAttributes,
   type KeyboardEvent,
 } from "react";
-import { useControllableState } from "@defied/prism-react";
+import { useControllableState, useHydrated } from "@defied/prism-react";
 import { slotClass, variantData, type StyleSlots } from "@defied/prism-core";
 import { IconButton } from "./IconButton";
 import {
@@ -112,6 +112,9 @@ const slots: StyleSlots = tailwindSlots({
 
 const parse = (value: string | null | undefined) => (value ? parseISO(value) : null);
 
+/** Weeks shown while the month isn't known yet (most months span five). */
+const PENDING_WEEKS = Array.from({ length: 5 }, (_, week) => Array.from({ length: 7 }, (_, day) => `${week}-${day}`));
+
 export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(
   (
     {
@@ -147,32 +150,43 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(
       },
     });
     const value = parse(valueISO);
-    const now = useMemo(() => parse(todayProp) ?? todayDate(), [todayProp]);
+    // The server can't know the visitor's date (nor can a page built yesterday),
+    // so without a `today` prop it is unknown until hydration is done
+    const hydrated = useHydrated();
+    const now = useMemo(() => parse(todayProp) ?? (hydrated ? todayDate() : null), [todayProp, hydrated]);
     const constraints = {
       min: parse(minProp),
       max: parse(maxProp),
       isDateDisabled: isDateDisabled && ((d: CalendarDate) => isDateDisabled(toISO(d))),
     };
 
-    const initial = clampDate(value ?? parse(defaultMonth) ?? now, constraints);
-    const [monthISO, setMonthISO] = useControllableState<string>({
+    const start = value ?? parse(defaultMonth) ?? now;
+    // Where the calendar starts, fixed once known; null while that depends on today
+    const [initial, setInitial] = useState(start && clampDate(start, constraints));
+    if (!initial && start) setInitial(clampDate(start, constraints));
+    const [monthISO, setMonthISO] = useControllableState<string | null>({
       value: monthProp,
-      defaultValue: toISO(startOfMonth(initial)),
-      onChange: onMonthChange,
+      defaultValue: null,
+      onChange: (next) => {
+        if (next) onMonthChange?.(next);
+      },
     });
-    const month = startOfMonth(parse(monthISO) ?? now);
-    const monthKey = toISO(month);
+    const shownDate = parse(monthISO) ?? initial;
+    const month = shownDate && startOfMonth(shownDate);
+    const monthKey = month ? toISO(month) : "";
 
     // Which way the last month change went: later months float in from the
     // right, earlier ones from the left; the first render uses `enterFrom`
     const [shown, setShown] = useState({ key: monthKey, step: 0 });
-    if (shown.key !== monthKey) setShown({ key: monthKey, step: monthKey > shown.key ? 1 : -1 });
+    if (shown.key !== monthKey) {
+      setShown({ key: monthKey, step: shown.key === "" ? 0 : monthKey > shown.key ? 1 : -1 });
+    }
 
     // The roving tab stop: kept inside the displayed month
-    const [focusedState, setFocused] = useState<CalendarDate>(initial);
-    const focused = isSameMonth(focusedState, month)
-      ? focusedState
-      : clampDate(value && isSameMonth(value, month) ? value : isSameMonth(now, month) ? now : month, constraints);
+    const [focusedState, setFocused] = useState<CalendarDate | null>(initial);
+    const inMonth = (date: CalendarDate | null) => (date && month && isSameMonth(date, month) ? date : null);
+    const fallback = inMonth(value) ?? inMonth(now) ?? month;
+    const focused = inMonth(focusedState) ?? (fallback && clampDate(fallback, constraints));
 
     const shouldFocus = useRef(false);
     const gridRef = useRef<HTMLTableElement>(null);
@@ -184,7 +198,7 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(
 
     const moveFocus = (date: CalendarDate) => {
       setFocused(date);
-      if (!isSameMonth(date, month)) setMonthISO(toISO(startOfMonth(date)));
+      if (!inMonth(date)) setMonthISO(toISO(startOfMonth(date)));
       shouldFocus.current = true;
     };
 
@@ -195,18 +209,18 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(
     };
 
     const goMonth = (delta: number) => {
+      if (!month || !focused) return;
       const next = addMonths(month, delta);
       setMonthISO(toISO(next));
       setFocused(clampDate(addMonths(focused, delta), constraints));
     };
 
-    const weeks = monthGrid(month, weekStartsOn);
     const weekdays = weekdayNames(locale, weekStartsOn);
-    const prevDisabled = disabled || isMonthOutOfRange(addMonths(month, -1), constraints);
-    const nextDisabled = disabled || isMonthOutOfRange(addMonths(month, 1), constraints);
+    const prevDisabled = disabled || !month || isMonthOutOfRange(addMonths(month, -1), constraints);
+    const nextDisabled = disabled || !month || isMonthOutOfRange(addMonths(month, 1), constraints);
 
     const onGridKeyDown = (event: KeyboardEvent<HTMLTableElement>) => {
-      if (disabled) return;
+      if (disabled || !focused) return;
       if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
         select(focused);
@@ -253,7 +267,7 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(
             {...variantData(variants)}
             className={slotClass(slots, "heading", variants)}
           >
-            {formatMonthYear(month, locale)}
+            {month ? formatMonthYear(month, locale) : "\u00a0"}
           </h2>
           <IconButton
             variant="ghost"
@@ -273,6 +287,7 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(
           // biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: APG date picker grid: a table with role="grid", keyboard handled on the grid
           role="grid"
           aria-labelledby={headingId}
+          aria-busy={!month || undefined}
           data-slot="calendar-grid"
           {...variantData(variants)}
           className={slotClass(slots, "grid", variants)}
@@ -302,11 +317,30 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(
                 : undefined
             }
           >
-            {weeks.map((week, row) => (
+            {!month &&
+              PENDING_WEEKS.map((week) => (
+                <tr key={week[0]}>
+                  {week.map((key) => (
+                    // Holds the space, so nothing moves when the month appears
+                    // biome-ignore lint/a11y/useFocusableInteractive: placeholder cells are deliberately not focusable (no date to pick)
+                    <td
+                      key={key}
+                      // biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: APG grid: placeholder cells keep the grid rectangular
+                      role="gridcell"
+                      {...variantData(variants)}
+                      className={slotClass(slots, "cell", variants)}
+                      style={{ visibility: "hidden" }}
+                    >
+                      {"\u00a0"}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            {(month ? monthGrid(month, weekStartsOn) : []).map((week, row) => (
               <tr key={week[0] ? toISO(week[0]) : row}>
                 {week.map((date) => {
                   const iso = toISO(date);
-                  if (!isSameMonth(date, month)) {
+                  if (!inMonth(date)) {
                     // biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: APG grid: outside-month placeholder cells keep the grid rectangular
                     // biome-ignore lint/a11y/useFocusableInteractive: placeholder cells are deliberately not focusable (no date to pick)
                     return <td key={iso} role="gridcell" />;

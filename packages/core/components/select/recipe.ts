@@ -61,13 +61,16 @@ export default defineRecipe({
       marginTop: t("space.1"),
       boxSizing: "border-box",
       padding: t("space.1"),
-      maxHeight: "16rem",
+      // useAnchor sets both variables: as wide as the trigger, no taller than the room it has
+      width: "var(--prism-anchor-width, auto)",
+      maxHeight: "min(16rem, var(--prism-available-height, 16rem))",
       overflowY: "auto",
       borderRadius: t("radius.md"),
       borderWidth: "1px",
       borderStyle: "solid",
       borderColor: t("color.border"),
       background: t("color.bg"),
+      color: t("color.fg"),
       boxShadow: t("shadow.lg"),
       // Unrolls down from the trigger; rolls back up on close
       transformOrigin: "top",

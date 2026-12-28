@@ -17,7 +17,7 @@ import {
   type ReactNode,
   type Ref,
 } from "react";
-import { Slot, useComposedRefs, useControllableState, usePresence } from "@defied/prism-react";
+import { useAnchor, Slot, useComposedRefs, useControllableState, usePresence } from "@defied/prism-react";
 import { nextIndex, onDismiss, slotClass, variantData, type StyleSlots } from "@defied/prism-core";
 import {
   TYPEAHEAD_TIMEOUT,
@@ -34,7 +34,7 @@ const slots: StyleSlots = tailwindSlots({
     "variants": {}
   },
   "content": {
-    "base": "absolute z-(--prism-z-dropdown) top-[100%] mt-prism-1 box-border min-w-[10rem] p-prism-1 rounded-prism-md border border-solid border-prism-border bg-prism-bg text-prism-fg shadow-prism-lg font-prism-sans [transform-origin:top] [animation:prism-roll-in_var(--prism-duration-normal)_var(--prism-easing-emphasized)] data-[state=closed]:pointer-events-none data-[state=closed]:[animation:prism-roll-out_var(--prism-duration-fast)_var(--prism-easing-exit)_forwards] focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:var(--prism-focus-ring-offset)]",
+    "base": "absolute z-(--prism-z-dropdown) top-[100%] mt-prism-1 box-border min-w-[10rem] [max-height:var(--prism-available-height,_none)] [overflow:var(--prism-overflow,_visible)] p-prism-1 rounded-prism-md border border-solid border-prism-border bg-prism-bg text-prism-fg shadow-prism-lg font-prism-sans [transform-origin:top] [animation:prism-roll-in_var(--prism-duration-normal)_var(--prism-easing-emphasized)] data-[state=closed]:pointer-events-none data-[state=closed]:[animation:prism-roll-out_var(--prism-duration-fast)_var(--prism-easing-exit)_forwards] focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:var(--prism-focus-ring-offset)]",
     "variants": {
       "align": {
         "start": "data-[align=start]:[left:0]",
@@ -246,6 +246,7 @@ export const DropdownMenuContent = forwardRef<HTMLDivElement, DropdownMenuConten
     const variants = { align };
     // Stays visible with data-state="closed" while the exit animation plays
     const { present, state } = usePresence(menu.open, contentRef);
+    useAnchor(present, contentRef, { root: "dropdown-menu", align });
     const typeahead = useRef<{ buffer: string; timer?: ReturnType<typeof setTimeout> }>({
       buffer: "",
     });

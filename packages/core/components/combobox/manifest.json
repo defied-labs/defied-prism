@@ -374,6 +374,20 @@
         "slot": "listbox",
         "origin": "base",
         "path": "",
+        "property": "width",
+        "reason": "var()"
+      },
+      {
+        "slot": "listbox",
+        "origin": "base",
+        "path": "",
+        "property": "maxHeight",
+        "reason": "min()/max()/clamp()"
+      },
+      {
+        "slot": "listbox",
+        "origin": "base",
+        "path": "",
         "property": "overflowY",
         "reason": "web-only property"
       },
@@ -411,6 +425,13 @@
         "path": "",
         "property": "animation",
         "reason": "needs a structured value"
+      },
+      {
+        "slot": "empty",
+        "origin": "base",
+        "path": "",
+        "property": "width",
+        "reason": "var()"
       }
     ],
     "webOnly": {}

@@ -30,7 +30,7 @@ export function CopyButton({ text, label = "Copy" }: { text: string; label?: str
 export function Command({ children }: { children: string }) {
   return (
     <div className="flex min-w-0 items-center justify-between gap-3 rounded-lg border bg-muted/60 py-1.5 pl-4 pr-1.5 font-mono text-sm">
-      <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap">
+      <code className="min-w-0 flex-1 break-words">
         <span className="select-none text-muted-foreground">$ </span>
         {children}
       </code>

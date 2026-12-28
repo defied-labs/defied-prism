@@ -257,6 +257,13 @@
         "slot": "content",
         "origin": "base",
         "path": "",
+        "property": "borderStyle",
+        "reason": "borderStyle: none"
+      },
+      {
+        "slot": "content",
+        "origin": "base",
+        "path": "",
         "property": "--prism-zoom-scale",
         "reason": "custom property"
       },

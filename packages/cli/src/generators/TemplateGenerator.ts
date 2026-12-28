@@ -3,10 +3,10 @@ import os from "node:os";
 import path from "node:path";
 
 import type { Generator } from "./Generator";
-import type { ComponentManifest } from "../registry/ComponentManifest";
+import type { ComponentFile, ComponentManifest } from "../registry/ComponentManifest";
 import type { RegistryClient } from "../registry/RegistryClient";
 import { ManifestValidator } from "../registry/ManifestValidator";
-import type { StyleTarget } from "../config/types";
+import { STYLINGS, type Styling, type StyleTarget } from "../config/types";
 import type { Framework } from "../registry/ComponentManifest";
 
 export interface GeneratorOptions {
@@ -25,6 +25,101 @@ export interface GeneratorOptions {
  *   const slots: StyleSlots = {{STYLE_SLOTS}};
  */
 const PLACEHOLDER = "{{STYLE_SLOTS}}";
+
+/** A relative path inside the components directory; registries may be remote. */
+function safeDestination(destination: string, component: string): string {
+  const normalized = path.normalize(destination);
+  if (
+    path.isAbsolute(normalized) ||
+    normalized.split(/[\\/]/).includes("..")
+  ) {
+    throw new Error(
+      `[prism] Component "${component}" declares an unsafe destination: "${destination}".`,
+    );
+  }
+  return normalized;
+}
+
+function stylesheetName(componentName: string, styling: StyleTarget): string | null {
+  switch (styling) {
+    case "css-modules":
+      return `${componentName}.module.css`;
+    case "css":
+      return `${componentName}.css`;
+    default:
+      return null;
+  }
+}
+
+/** The import a component generated for `styling` gets; native components get none. */
+function styleImport(componentName: string, styling: StyleTarget): string | null {
+  switch (styling) {
+    case "css-modules":
+      return `import styles from "./${stylesheetName(componentName, styling)}";`;
+    case "css":
+      return `import "./${stylesheetName(componentName, styling)}";`;
+    case "tailwind":
+      return `import { tailwindSlots } from "@defied/prism-core/tailwind";`;
+    case "native":
+      return null;
+  }
+}
+
+/**
+ * Whether `source` has the import `styling` generates and no other target's.
+ * Ignores what a formatter changes: spacing, quotes, the semicolon.
+ */
+function isGeneratedFor(source: string, componentName: string, styling: Styling): boolean {
+  const normalize = (code: string) => code.replace(/\s+/g, "").replaceAll("'", '"').replace(/;$/, "");
+  const code = normalize(source);
+  return STYLINGS.every(
+    (target) => code.includes(normalize(styleImport(componentName, target)!)) === (target === styling),
+  );
+}
+
+/** Compound Vue components keep their slots in one file; the rest import it. */
+function hasStyleSlots(file: ComponentFile, raw: string): boolean {
+  return (file.type ?? "component") === "component" && raw.includes(PLACEHOLDER);
+}
+
+/**
+ * The stylesheets in `componentsPath` that `styling` generated for a component;
+ * none for Tailwind. One counts only if the file on disk that would import it
+ * was generated for `styling`: a user's own stylesheet can have the same name.
+ */
+export async function findGeneratedStylesheets(
+  manifest: ComponentManifest,
+  framework: Framework,
+  styling: Styling,
+  registry: RegistryClient,
+  componentsPath: string,
+): Promise<string[]> {
+  const component = manifest.metadata.name;
+  const files = manifest.compatibility.frameworks.find((f) => f.framework === framework)?.files ?? [];
+  const destinations = files.map((file) => safeDestination(file.destination, component));
+  const found: string[] = [];
+  for (const [index, file] of files.entries()) {
+    const destination = destinations[index]!;
+    const { dir, name } = path.parse(destination);
+    const stylesheet = stylesheetName(name, styling);
+    if (!stylesheet || !hasStyleSlots(file, await registry.getFile(component, file.source))) continue;
+    const target = path.join(dir, stylesheet);
+    // Shipped by the registry as a file of its own: every target writes it
+    if (destinations.includes(target)) continue;
+    const source = await readIfExists(path.join(componentsPath, destination));
+    if (source !== null && isGeneratedFor(source, name, styling)) found.push(path.join(componentsPath, target));
+  }
+  return found;
+}
+
+async function readIfExists(file: string): Promise<string | null> {
+  try {
+    return await fs.readFile(file, "utf8");
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
+    throw error;
+  }
+}
 
 /**
  * Writes a component's templates for one framework, with the compiled styles
@@ -64,20 +159,17 @@ export class TemplateGenerator implements Generator {
     try {
       let injected = 0;
       for (const file of entry.files) {
-        const destination = this.safeDestination(file.destination, validManifest.metadata.name);
-        const isComponent = (file.type ?? "component") === "component";
-
+        const destination = safeDestination(file.destination, validManifest.metadata.name);
         const raw = await this.registry.getFile(
           validManifest.metadata.name,
           file.source,
         );
-        // Compound Vue components keep their slots in one file; the rest import it
-        const hasSlots = isComponent && raw.includes(PLACEHOLDER);
+        const hasSlots = hasStyleSlots(file, raw);
         const baseName = path.parse(destination).name;
         const content = hasSlots ? this.injectStyles(raw, baseName) : raw;
         await this.stage(stagingDir, destination, content);
 
-        const stylesheet = this.stylesheetName(baseName);
+        const stylesheet = stylesheetName(baseName, this.options.styling);
         if (hasSlots && stylesheet) {
           if (this.options.styleFile === null) {
             throw new Error(
@@ -111,31 +203,6 @@ export class TemplateGenerator implements Generator {
     await fs.writeFile(target, content, "utf8");
   }
 
-  /** A relative path inside the components directory; registries may be remote. */
-  private safeDestination(destination: string, component: string): string {
-    const normalized = path.normalize(destination);
-    if (
-      path.isAbsolute(normalized) ||
-      normalized.split(/[\\/]/).includes("..")
-    ) {
-      throw new Error(
-        `[prism] Component "${component}" declares an unsafe destination: "${destination}".`,
-      );
-    }
-    return normalized;
-  }
-
-  private stylesheetName(componentName: string): string | null {
-    switch (this.options.styling) {
-      case "css-modules":
-        return `${componentName}.module.css`;
-      case "css":
-        return `${componentName}.css`;
-      default:
-        return null;
-    }
-  }
-
   private injectStyles(content: string, componentName: string): string {
     if (!content.includes(PLACEHOLDER)) {
       throw new Error(
@@ -144,20 +211,8 @@ export class TemplateGenerator implements Generator {
     }
 
     // The native recipe is a literal: nothing to import
-    if (this.options.styling === "native") {
-      return content.split(PLACEHOLDER).join(this.options.slotsExpression);
-    }
-
-    const stylesheet = this.stylesheetName(componentName);
-    const withImport =
-      this.options.styling === "css-modules"
-        ? this.addImport(content, `import styles from "./${stylesheet}";
-`)
-        : this.options.styling === "css"
-          ? this.addImport(content, `import "./${stylesheet}";
-`)
-          : this.addImport(content, `import { tailwindSlots } from "@defied/prism-core/tailwind";
-`);
+    const statement = styleImport(componentName, this.options.styling);
+    const withImport = statement ? this.addImport(content, `${statement}\n`) : content;
 
     return withImport.split(PLACEHOLDER).join(this.options.slotsExpression);
   }

@@ -11,6 +11,8 @@
       "boxSizing": "border-box",
       "width": "max-content",
       "maxWidth": "20rem",
+      "maxHeight": "var(--prism-available-height, none)",
+      "overflow": "var(--prism-overflow, visible)",
       "padding": "{space.4}",
       "borderRadius": "{radius.md}",
       "borderWidth": "1px",

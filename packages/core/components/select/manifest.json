@@ -505,6 +505,20 @@
         "slot": "listbox",
         "origin": "base",
         "path": "",
+        "property": "width",
+        "reason": "var()"
+      },
+      {
+        "slot": "listbox",
+        "origin": "base",
+        "path": "",
+        "property": "maxHeight",
+        "reason": "min()/max()/clamp()"
+      },
+      {
+        "slot": "listbox",
+        "origin": "base",
+        "path": "",
         "property": "overflowY",
         "reason": "web-only property"
       },

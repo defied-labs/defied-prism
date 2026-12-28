@@ -19,7 +19,9 @@ const drawer = useDrawer("DrawerTrigger");
 
 function onClick(event: MouseEvent) {
   emit("click", event);
-  if (!event.defaultPrevented) drawer.open.value = !drawer.open.value;
+  if (event.defaultPrevented) return;
+  if (!drawer.open.value) drawer.trigger.current = event.currentTarget as HTMLElement;
+  drawer.open.value = !drawer.open.value;
 }
 
 // Read in the render, so state changes re-render the trigger

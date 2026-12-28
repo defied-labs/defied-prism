@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { normalizeClass, onBeforeUnmount, onMounted, ref, useAttrs, watch } from "vue";
 import { nextIndex, onDismiss, slotClass, variantData } from "@defied/prism-core";
-import { usePresence } from "@defied/prism-vue";
+import { useAnchor, usePresence } from "@defied/prism-vue";
 import {
   TYPEAHEAD_TIMEOUT,
   isTypeaheadKey,
@@ -29,6 +29,7 @@ const menu = useMenu("DropdownMenuContent");
 const contentRef = ref<HTMLDivElement | null>(null);
 // Stays visible with data-state="closed" while the exit animation plays
 const { present, state } = usePresence(() => menu.open.value, contentRef);
+useAnchor(present, contentRef, () => ({ root: "dropdown-menu", align: props.align }));
 const typeahead: { buffer: string; timer?: ReturnType<typeof setTimeout> } = { buffer: "" };
 const variants = () => ({ align: props.align });
 

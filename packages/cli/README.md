@@ -44,7 +44,7 @@ Wrap your app root in `<PrismProvider theme="light">` from `@defied/prism-react-
 | --- | --- |
 | `prism init [--framework react\|vue\|react-native]` | Creates `prism.json` for the project. |
 | `prism add <component> [--style tailwind\|css-modules\|css]` | Generates a component, plus any Prism components it depends on. `--style` is web only. |
-| `prism sync [--style ...]` | Regenerates every installed component, for example after upgrading the CLI or switching styling. Overwrites local edits. |
+| `prism sync [--style ...]` | Regenerates every installed component, for example after upgrading the CLI or switching styling. Overwrites local edits. Switching styling also deletes the stylesheets generated for the previous one, and lists them. |
 | `prism theme --primary <color> [--dark-primary <color>] [--out <file>]` | Generates a CSS file that re-themes Prism from your brand colours (hex, `rgb()` or `oklch()`). Default output: `src/prism-theme.css`. |
 
 `add` and `sync` also take `--registry <path|url>` to install from a registry other than the one bundled with the CLI.

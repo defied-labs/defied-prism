@@ -37,8 +37,9 @@ export function Install() {
           </ol>
           <p className="mt-5 text-sm text-muted-foreground">
             <code className="font-mono">init</code> installs the runtime packages with your package manager.
-            Then switch every component to another styling engine at any time:{" "}
-            <code className="font-mono">npx @defied/prism-cli sync --style css-modules</code>
+            To switch every component to another styling later, run{" "}
+            <code className="font-mono">npx @defied/prism-cli sync --style css-modules</code>. It overwrites your
+            edits to them.
           </p>
         </TabPanel>
       ))}

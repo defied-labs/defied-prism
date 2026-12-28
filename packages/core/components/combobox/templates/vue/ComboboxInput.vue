@@ -58,7 +58,8 @@ function move(key: string) {
 
 // The consumer's listeners (in attrs) run first; respect their preventDefault
 function onKeyDown(event: KeyboardEvent) {
-  if (event.defaultPrevented) return;
+  // Keys pressed while composing (Japanese, Chinese, Korean) are the input method's
+  if (event.defaultPrevented || event.isComposing || event.keyCode === 229) return;
   switch (event.key) {
     case "ArrowDown":
     case "ArrowUp": {
@@ -81,6 +82,10 @@ function onKeyDown(event: KeyboardEvent) {
       if (ctx.open.value && item) {
         event.preventDefault();
         ctx.choose(item);
+      } else if (ctx.unchosen.value) {
+        // Would submit the selection while the input shows something else
+        event.preventDefault();
+        ctx.leave();
       }
       break;
     }
@@ -91,12 +96,6 @@ function onKeyDown(event: KeyboardEvent) {
 function openList(event: Event) {
   if (event.defaultPrevented || ctx.open.value || control().disabled) return;
   ctx.send(ComboboxEvents.open(null));
-}
-
-function onBlur(event: FocusEvent) {
-  if (!ctx.rootRef.value?.contains(event.relatedTarget as Node | null)) {
-    ctx.send(ComboboxEvents.close());
-  }
 }
 
 // Read in the render, so attribute, Field and state changes re-render the input
@@ -145,6 +144,5 @@ function onUpdate(value: string) {
     @keydown="onKeyDown"
     @focus="openList"
     @click="openList"
-    @blur="onBlur"
   />
 </template>

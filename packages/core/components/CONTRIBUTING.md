@@ -176,9 +176,20 @@ const slots: StyleSlots = {{STYLE_SLOTS}};
   combobox). Plain state is fine otherwise. Machines are pure: timers live
   in the adapter.
 - Follow the WAI-ARIA Authoring Practices pattern for the widget.
-- Overlays that don't need a portal (popovers, menus) are absolutely
-  positioned inside a `position: relative` root. No collision handling yet.
-- SSR: don't touch `document` during render.
+- Popups (popovers, menus, listboxes) stay inside their `position: relative`
+  root, with no portal. The recipe positions them absolutely, which is what
+  server-rendered markup shows; `useAnchor` then keeps them on screen and
+  out of clipping containers (Floating UI). Set `color`, `border` and
+  `overflow` in the popup's recipe: in the top layer, browsers give it theirs.
+  For one that can outgrow the screen, `maxHeight` and `overflow` come from
+  `--prism-available-height` and `--prism-overflow` (see popover).
+- Modals: pass `trapFocus` the `opener`, captured when opening. Safari doesn't
+  focus a clicked button, and an autoFocus field takes focus before the trap.
+- Focus, pointer, layout or hydration behavior: test it in
+  `packages/conformance/test/behavior`, in a real browser. jsdom ignores
+  `inert` and has no layout, so a passing jsdom test proves nothing there.
+- SSR: don't touch `document` or read the clock during render; use
+  `useHydrated` for what the server can't know.
 
 ## API shape
 

@@ -8,8 +8,8 @@ export type DismissReason = "escape" | "outside";
 interface Layer {
   inside: () => (Element | null | undefined)[];
   dismiss: (reason: DismissReason, event: Event) => void;
-  escape: boolean;
-  outside: boolean;
+  escape: () => boolean;
+  outside: () => boolean;
 }
 
 const stack: Layer[] = [];
@@ -25,7 +25,7 @@ const top = () => stack[stack.length - 1];
 
 function onKeyDown(event: KeyboardEvent) {
   const layer = top();
-  if (event.key !== "Escape" || !layer?.escape) return;
+  if (event.key !== "Escape" || !layer?.escape()) return;
   event.stopPropagation();
   layer.dismiss("escape", event);
 }
@@ -38,7 +38,7 @@ function onPointerDown(event: Event) {
     return;
   }
   const layer = top();
-  if (!layer?.outside) return;
+  if (!layer?.outside()) return;
   const target = event.target as Node;
   if (layer.inside().some((el) => el?.contains(target))) return;
   layer.dismiss("outside", event);
@@ -66,19 +66,21 @@ export interface DismissOptions {
   /** Elements that count as "inside" (the layer plus e.g. its trigger). */
   inside: () => (Element | null | undefined)[];
   onDismiss: (reason: DismissReason, event: Event) => void;
-  /** Dismiss on Escape (default true). */
-  escape?: boolean;
-  /** Dismiss on pointer down outside (default true). */
-  outside?: boolean;
+  /** Dismiss on Escape (default true). A function is asked each time, so it can change while the layer is open. */
+  escape?: boolean | (() => boolean);
+  /** Dismiss on pointer down outside (default true). A function is asked each time. */
+  outside?: boolean | (() => boolean);
   document?: Document;
 }
+
+const asGetter = (option: boolean | (() => boolean) = true) => (typeof option === "function" ? option : () => option);
 
 /** Registers a dismissable layer on top of the stack. Returns the unregister function. */
 export function onDismiss(options: DismissOptions): () => void {
   const layer: Layer = {
     inside: options.inside,
-    escape: options.escape ?? true,
-    outside: options.outside ?? true,
+    escape: asGetter(options.escape),
+    outside: asGetter(options.outside),
     dismiss: options.onDismiss,
   };
   stack.push(layer);

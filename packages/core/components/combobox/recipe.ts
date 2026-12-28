@@ -13,6 +13,7 @@ const popup = {
   borderStyle: "solid",
   borderColor: t("color.border"),
   background: t("color.bg"),
+  color: t("color.fg"),
   boxShadow: t("shadow.lg"),
   animation: `prism-fade-in ${t("duration.fast")} ${t("easing.standard")}`,
 } as const;
@@ -33,7 +34,9 @@ export default defineRecipe({
     listbox: {
       ...popup,
       padding: t("space.1"),
-      maxHeight: "16rem",
+      // useAnchor sets both variables: as wide as the input, no taller than the room it has
+      width: "var(--prism-anchor-width, auto)",
+      maxHeight: "min(16rem, var(--prism-available-height, 16rem))",
       overflowY: "auto",
       // Unrolls down from the input, and rolls back up on close
       transformOrigin: "top",
@@ -66,6 +69,7 @@ export default defineRecipe({
     },
     empty: {
       ...popup,
+      width: "var(--prism-anchor-width, auto)",
       padding: t("space.2"),
       color: t("color.muted-fg"),
       fontSize: t("text.sm"),

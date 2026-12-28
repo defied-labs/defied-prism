@@ -44,6 +44,9 @@ export default defineRecipe({
       marginTop: t("space.1"),
       boxSizing: "border-box",
       minWidth: "10rem",
+      // Scrolls when taller than the room it has (set by useAnchor)
+      maxHeight: "var(--prism-available-height, none)",
+      overflow: "var(--prism-overflow, visible)",
       padding: t("space.1"),
       borderRadius: t("radius.md"),
       borderWidth: "1px",

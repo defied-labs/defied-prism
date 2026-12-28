@@ -19,7 +19,9 @@ npx @defied/prism-cli add popover
 
 ## Placement
 
-`side` picks the edge of the trigger the content sits on (default `bottom`), and `align` lines it up along that edge (default `center`).
+`side` picks the edge of the trigger the content sits on (default `bottom`), and `align` lines it up along that edge (default `center`). Without enough room there, the content flips to the opposite side and slides along the trigger to stay on screen.
+
+The content is positioned with Floating UI and isn't clipped by scrolling containers. It stays next to the trigger in the DOM, so it needs no portal. Its margin towards the trigger sets the gap.
 
 <Demo id="popover/placement" />
 

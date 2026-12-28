@@ -1,6 +1,11 @@
+import fs from "node:fs/promises";
+import path from "node:path";
+
 import { loadConfig, recordInstalledComponent, saveConfig, styleTarget } from "../config/loadConfig";
 import type { Styling } from "../config/types";
 
+import { findGeneratedStylesheets } from "../generators/TemplateGenerator";
+import { createRegistryClient } from "../registry/RegistryClient";
 import { assertComponentName } from "../registry/safety";
 import { assertNativeInstallable, regenerateComponent, resolveInstallOrder, resolveRegistryPath } from "./add";
 import { warnOutdatedRuntimePackages } from "./runtime-check";
@@ -11,6 +16,37 @@ interface SyncOptions {
   registry?: string;
   /** Allow a plain-http registry on a non-loopback host (--allow-insecure-registry). */
   allowInsecureRegistry?: boolean;
+}
+
+const displayPath = (file: string) => file.replaceAll(path.sep, "/");
+
+/** Deletes `files` and returns those removed; one that can't be deleted is reported, not fatal. */
+async function removeStylesheets(files: string[]): Promise<string[]> {
+  const removed: string[] = [];
+  for (const file of files) {
+    try {
+      await fs.rm(file);
+      removed.push(file);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === "ENOENT") continue;
+      console.warn(`⚠ Couldn't remove ${displayPath(file)}, delete it yourself: ${error instanceof Error ? error.message : error}`);
+    }
+  }
+  return removed;
+}
+
+function listRemoved(removed: string[], previous: Styling): void {
+  if (removed.length === 0) return;
+  console.log(`\nRemoved ${removed.length} stylesheet${removed.length === 1 ? "" : "s"} generated for ${previous}:`);
+  for (const file of removed) console.log(`  ${displayPath(file)}`);
+}
+
+/** Saves the new styling, keeping what the run recorded in prism.json meanwhile. */
+async function switchStyling(previous: Styling, next: Styling): Promise<void> {
+  const config = await loadConfig();
+  if (config.framework === "react-native") return;
+  await saveConfig({ ...config, styling: next });
+  console.log(`✓ Switched styling in prism.json: ${previous} -> ${next}`);
 }
 
 export async function syncCommand(options: SyncOptions) {
@@ -50,30 +86,45 @@ export async function syncCommand(options: SyncOptions) {
     }
   }
 
-  if (config.framework !== "react-native" && options.style && options.style !== config.styling) {
-    const previous = config.styling;
-    await saveConfig({ ...config, styling: options.style });
-    console.log(
-      `✓ Switched styling in prism.json: ${previous} -> ${options.style}`,
-    );
-  }
+  // Set when the run switches styling. prism.json changes only once every
+  // component synced: until then a rerun must know what it's switching from
+  const change =
+    config.framework !== "react-native" && options.style && options.style !== config.styling
+      ? { previous: config.styling, next: options.style }
+      : null;
 
   console.log(
     `Syncing ${components.length} component(s) with styling="${styling}"…\n`,
   );
 
   if (components.length === 0) {
+    if (change) await switchStyling(change.previous, change.next);
     console.log("No installed components to sync.");
 
     return;
   }
 
+  const registry = createRegistryClient(registryPath, { allowInsecure });
+
   let succeeded = 0;
 
   let failed = 0;
 
+  const removed: string[] = [];
+
   for (const component of components) {
     try {
+      // Looked up before regenerating, while the previous source is on disk
+      const stale =
+        change && installed.includes(component)
+          ? await findGeneratedStylesheets(
+              await registry.getManifest(component),
+              config.framework,
+              change.previous,
+              registry,
+              config.componentsPath,
+            )
+          : [];
       const usedStyling = await regenerateComponent(component, {
         framework: config.framework,
         styling,
@@ -81,6 +132,7 @@ export async function syncCommand(options: SyncOptions) {
         allowInsecureRegistry: allowInsecure,
         componentsPath: config.componentsPath,
       });
+      removed.push(...(await removeStylesheets(stale)));
 
       console.log(
         added.includes(component)
@@ -97,7 +149,14 @@ export async function syncCommand(options: SyncOptions) {
     }
   }
 
+  if (change) listRemoved(removed, change.previous);
+
   console.log(`\nSync complete: ${succeeded} ok, ${failed} failed.`);
+
+  if (change && failed === 0) await switchStyling(change.previous, change.next);
+  else if (change) {
+    console.log(`prism.json still uses "${change.previous}". Run \`prism sync --style ${change.next}\` again to finish switching.`);
+  }
 
   if (failed > 0) process.exitCode = 1;
 

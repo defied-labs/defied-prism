@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 
-import { Badge } from "@/components/ui/Badge";
 import { Field, FieldLabel } from "@/components/ui/Field";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/Select";
 import { Switch } from "@/components/ui/Switch";
@@ -14,7 +13,7 @@ import { reactDemos, type ButtonDemoProps } from "./react-demos";
 import { VueIsland, type DemoName } from "./vue-island";
 
 type Framework = "react" | "vue";
-type Styling = "tailwind" | "css-modules";
+type Styling = "tailwind" | "css-modules" | "css";
 /** Generated files per framework and styling, from scripts/generate-snippets.ts. */
 type ComponentSnippets = Record<Framework, Record<Styling, Snippet[]>>;
 
@@ -33,13 +32,13 @@ const loadSnippets = (name: string) =>
 
 /** The styling each live preview actually renders with. */
 const LIVE_STYLING: Record<Framework, Styling> = { react: "tailwind", vue: "css-modules" };
-const STYLING_LABEL: Record<Styling, string> = { tailwind: "Tailwind", "css-modules": "CSS Modules" };
+const STYLING_LABEL: Record<Styling, string> = { tailwind: "Tailwind", "css-modules": "CSS Modules", css: "Plain CSS" };
 const FRAMEWORK_LABEL: Record<Framework, string> = { react: "React", vue: "Vue" };
 
 export function StackMatrix() {
   const [demo, setDemo] = useState<DemoName>("button");
-  const [framework, setFramework] = useState<Framework>("vue");
-  const [styling, setStyling] = useState<Styling>("css-modules");
+  const [framework, setFramework] = useState<Framework>("react");
+  const [styling, setStyling] = useState<Styling>("tailwind");
   const [button, setButton] = useState<Required<ButtonDemoProps>>({
     variant: "primary",
     size: "md",
@@ -88,14 +87,9 @@ export function StackMatrix() {
 
               <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
                 <div className="flex flex-col gap-4 rounded-xl border bg-card p-5">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Badge status="success" variant="subtle" size="sm">
-                      Live
-                    </Badge>
-                    <span className="text-sm text-muted-foreground">
-                      Running in {FRAMEWORK_LABEL[framework]}, styled with {STYLING_LABEL[liveStyling]}
-                    </span>
-                  </div>
+                  <p className="text-sm text-muted-foreground">
+                    Running in {FRAMEWORK_LABEL[framework]}, styled with {STYLING_LABEL[liveStyling]}
+                  </p>
 
                   <div className="grid min-h-48 place-items-center rounded-lg border border-dashed bg-background p-6">
                     {framework === "react" ? (
@@ -108,7 +102,7 @@ export function StackMatrix() {
                   {liveStyling !== styling && (
                     <p className="text-xs text-muted-foreground">
                       The preview uses {STYLING_LABEL[liveStyling]}; the code shows the {STYLING_LABEL[styling]}{" "}
-                      output. Both are compiled from the same recipe into the same declarations.
+                      output. Both are compiled from the same style definition.
                     </p>
                   )}
 
@@ -144,9 +138,9 @@ function Toggle<T extends string>({
   onChange: (value: T) => void;
 }) {
   return (
-    <div role="group" aria-label={label} className="flex items-center gap-2">
+    <div role="group" aria-label={label} className="flex flex-wrap items-center gap-2">
       <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{label}</span>
-      <div className="flex rounded-lg border p-0.5">
+      <div className="flex flex-wrap rounded-lg border p-0.5">
         {(Object.keys(options) as T[]).map((key) => (
           <Button
             key={key}

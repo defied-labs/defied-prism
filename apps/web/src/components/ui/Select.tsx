@@ -19,6 +19,7 @@ import {
   type RefObject,
 } from "react";
 import {
+  useAnchor,
   useCollection,
   useCollectionItem,
   useComposedRefs,
@@ -60,7 +61,7 @@ const slots: StyleSlots = tailwindSlots({
     "variants": {}
   },
   "listbox": {
-    "base": "absolute z-(--prism-z-dropdown) top-[100%] [left:0] [right:0] mt-prism-1 box-border p-prism-1 max-h-[16rem] overflow-y-auto rounded-prism-md border border-solid border-prism-border bg-prism-bg shadow-prism-lg [transform-origin:top] [animation:prism-roll-in_var(--prism-duration-normal)_var(--prism-easing-emphasized)] data-[state=closed]:pointer-events-none data-[state=closed]:[animation:prism-roll-out_var(--prism-duration-fast)_var(--prism-easing-exit)_forwards]",
+    "base": "absolute z-(--prism-z-dropdown) top-[100%] [left:0] [right:0] mt-prism-1 box-border p-prism-1 [width:var(--prism-anchor-width,_auto)] [max-height:min(16rem,_var(--prism-available-height,_16rem))] overflow-y-auto rounded-prism-md border border-solid border-prism-border bg-prism-bg text-prism-fg shadow-prism-lg [transform-origin:top] [animation:prism-roll-in_var(--prism-duration-normal)_var(--prism-easing-emphasized)] data-[state=closed]:pointer-events-none data-[state=closed]:[animation:prism-roll-out_var(--prism-duration-fast)_var(--prism-easing-exit)_forwards]",
     "variants": {}
   },
   "option": {
@@ -470,6 +471,7 @@ export const SelectContent = forwardRef<HTMLDivElement, SelectContentProps>(
     const composedRef = useComposedRefs(ref, listboxRef);
     // Stays visible with data-state="closed" while the exit animation plays
     const { present, state } = usePresence(open, listboxRef);
+    useAnchor(present, listboxRef, { root: "select" });
     return (
       <div
         aria-labelledby={labelledBy}

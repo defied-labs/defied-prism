@@ -16,7 +16,7 @@ import {
   type ReactElement,
   type Ref,
 } from "react";
-import { Slot, useComposedRefs, useMachine, usePresence } from "@defied/prism-react";
+import { useAnchor, Slot, useComposedRefs, useMachine, usePresence } from "@defied/prism-react";
 import {
   isTooltipOpen,
   onDismiss,
@@ -193,6 +193,7 @@ export const TooltipContent = forwardRef<HTMLSpanElement, TooltipContentProps>(
     const composedRef = useComposedRefs(ref, contentRef);
     // Stays visible with data-state="closed" while the exit animation plays
     const { present, state } = usePresence(open, contentRef);
+    useAnchor(present, contentRef, { root: "tooltip", side, align: "center" });
     const variants = { side };
 
     return (

@@ -9,7 +9,7 @@ const stack = ref("vue");
 
 <template>
   <Select v-model="stack">
-    <SelectTrigger aria-label="Framework"><SelectValue placeholder="Pick a framework" /></SelectTrigger>
+    <SelectTrigger aria-label="Framework" style="min-width: 11rem"><SelectValue placeholder="Pick a framework" /></SelectTrigger>
     <SelectContent>
       <SelectGroup>
         <SelectLabel>Shipping today</SelectLabel>

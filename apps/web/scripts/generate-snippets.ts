@@ -11,6 +11,8 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync, mkdirSyn
 import os from "node:os";
 import path from "node:path";
 
+import { codeToTokensBase, type BundledLanguage } from "shiki";
+
 import { regenerateComponent } from "../../../packages/cli/src/commands/add";
 
 const registryPath = path.resolve(import.meta.dirname, "../../../packages/core");
@@ -27,12 +29,33 @@ export const SHOWCASE = [
   "data-table",
 ] as const;
 const FRAMEWORKS = ["react", "vue"] as const;
-const STYLINGS = ["tailwind", "css-modules"] as const;
+const STYLINGS = ["tailwind", "css-modules", "css"] as const;
 
 interface Snippet {
   /** Path as written into the project, relative to componentsPath. */
   path: string;
   code: string;
+  /** `code` highlighted: spans with inline colors, lines separated by newlines. */
+  html: string;
+}
+
+const LANGUAGES: Record<string, BundledLanguage> = { ".tsx": "tsx", ".ts": "ts", ".vue": "vue", ".css": "css" };
+const escapeHtml = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+/** Highlighted here, so the page ships no highlighter. The code panel is always dark. */
+async function highlight(file: string, code: string): Promise<string> {
+  const lang = LANGUAGES[path.extname(file)];
+  if (!lang) throw new Error(`No highlighting language for ${file}`);
+  const lines = await codeToTokensBase(code, { lang, theme: "github-dark-default" });
+  return lines
+    .map((tokens) =>
+      tokens
+        .map(({ content, color }) =>
+          content.trim() ? `<span style="color:${color}">${escapeHtml(content)}</span>` : content,
+        )
+        .join(""),
+    )
+    .join("\n");
 }
 
 function listFiles(dir: string, base = dir): string[] {
@@ -52,12 +75,13 @@ try {
       for (const styling of STYLINGS) {
         const componentsPath = path.join(tmp, framework, styling, name);
         await regenerateComponent(name, { framework, styling, registryPath, componentsPath });
-        snippets[name][framework][styling] = listFiles(componentsPath)
-          .sort((a, b) => order(a) - order(b) || a.localeCompare(b))
-          .map((file) => ({
-            path: file,
-            code: readFileSync(path.join(componentsPath, file), "utf8").replace(/\r\n/g, "\n"),
-          }));
+        const files = listFiles(componentsPath).sort((a, b) => order(a) - order(b) || a.localeCompare(b));
+        snippets[name][framework][styling] = await Promise.all(
+          files.map(async (file) => {
+            const code = readFileSync(path.join(componentsPath, file), "utf8").replace(/\r\n/g, "\n");
+            return { path: file, code, html: await highlight(file, code) };
+          }),
+        );
       }
     }
   }
@@ -67,7 +91,7 @@ try {
 
 /** Main component first, its stylesheet next, plumbing (index/context) last. */
 function order(file: string): number {
-  if (/\.module\.css$/.test(file)) return 1;
+  if (/\.css$/.test(file)) return 1;
   if (/(index|context|types)\.ts$/.test(file)) return 3;
   if (/styles\.ts$/.test(file)) return 2;
   return 0;
@@ -83,7 +107,7 @@ const stats = {
   vueComponents: components.filter((m) =>
     m.compatibility.frameworks.some((f: { framework: string }) => f.framework === "vue"),
   ).length,
-  stylings: ["tailwind", "css-modules", "css"].length,
+  stylings: STYLINGS.length,
   machines: readdirSync(componentsDir, { recursive: true }).filter((f) => String(f).endsWith(".machine.ts")).length,
   vueReady: components
     .filter((m) => m.compatibility.frameworks.some((f: { framework: string }) => f.framework === "vue"))

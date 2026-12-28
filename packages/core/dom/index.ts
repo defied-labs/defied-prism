@@ -5,3 +5,4 @@ export * from "./hide-others";
 export * from "./roving";
 export * from "./overflow";
 export * from "./presence";
+export * from "./anchor";

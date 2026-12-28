@@ -7,6 +7,7 @@ import { CopyButton } from "./copy-button";
 export interface Snippet {
   path: string;
   code: string;
+  html: string;
 }
 
 /** Generated files, one tab per file, exactly as `prism add` writes them. */
@@ -48,7 +49,8 @@ export function CodeViewer({ files, root }: { files: Snippet[]; root: string }) 
             tabIndex={0}
             aria-label={`${f.path} source`}
           >
-            <code>{f.code}</code>
+            {/* Built from our own generated files by scripts/generate-snippets.ts, which escapes them */}
+            <code dangerouslySetInnerHTML={{ __html: f.html }} />
           </pre>
         </TabPanel>
       ))}

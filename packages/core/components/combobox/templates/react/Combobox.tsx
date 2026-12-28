@@ -18,6 +18,7 @@ import {
   type RefObject,
 } from "react";
 import {
+  useAnchor,
   useCollection,
   useCollectionItem,
   useComposedRefs,
@@ -75,6 +76,12 @@ function useLatest<T>(value: T): MutableRefObject<T> {
   return ref;
 }
 
+/** An item's text, kept for when the item itself has unmounted. */
+interface RememberedItem {
+  value: string | null;
+  text: string;
+}
+
 interface ComboboxContextValue {
   open: boolean;
   inputValue: string;
@@ -95,6 +102,10 @@ interface ComboboxContextValue {
   send: (event: ComboboxEvent) => void;
   type: (value: string) => void;
   choose: (item: ItemEntry | undefined) => void;
+  /** Closes the list and drops typed text that wasn't chosen. */
+  leave: () => void;
+  /** The input holds typed text that isn't the selected item's. */
+  unchosen: boolean;
   collection: Collection<ItemEntry>;
 }
 
@@ -114,7 +125,10 @@ export interface ComboboxProps extends Omit<HTMLAttributes<HTMLDivElement>, "def
   onValueChange?: (value: string | null) => void;
   /** Text in the input (controlled). */
   inputValue?: string;
-  /** Called as the user types, and with the item's text when one is selected. */
+  /**
+   * Called as the user types, and with the selected item's text when one is
+   * chosen or when focus leaves without choosing.
+   */
   onInputValueChange?: (inputValue: string) => void;
   /**
    * Which items match the typed text. Defaults to a case- and
@@ -156,20 +170,20 @@ export const Combobox = forwardRef<HTMLDivElement, ComboboxProps>(
       defaultOpen = false,
       className,
       children,
+      onBlur,
       ...props
     },
     ref,
   ) => {
-    const initialSelected = valueProp !== undefined ? valueProp : defaultValue;
     const { state, send } = useMachine(() =>
       createComboboxMachineDefinition({
-        selected: initialSelected,
+        selected: defaultValue,
         inputValue: inputValueProp ?? "",
         open: defaultOpen,
       }),
     );
-    const { highlighted, selected } = state.data;
-    const inputValue = inputValueProp ?? state.data.inputValue;
+    const { highlighted } = state.data;
+    const selected = valueProp !== undefined ? valueProp : state.data.selected;
     const open = state.status === "open";
     const [labelling, setLabelling] = useState<Labelling>({});
     const { disabled, required } = useFieldControlProps({
@@ -179,15 +193,45 @@ export const Combobox = forwardRef<HTMLDivElement, ComboboxProps>(
 
     const collection = useCollection<ItemEntry>();
     const { items } = collection;
-    const labelOf = (value: string | null | undefined) =>
-      items.find((item) => item.value === value)?.textValue ?? "";
+
+    // The selected item's text, or undefined until that item exists. It is
+    // remembered, as the item may unmount (a server search that no longer
+    // returns it), even before a controlled value catches up with the pick.
+    const [lastSelected, setLastSelected] = useState<RememberedItem | null>(null);
+    const [lastChosen, setLastChosen] = useState<RememberedItem | null>(null);
+    const selectedItem = items.find((item) => item.value === selected);
+    if (
+      selectedItem &&
+      (lastSelected?.value !== selectedItem.value || lastSelected.text !== selectedItem.textValue)
+    ) {
+      setLastSelected({ value: selectedItem.value, text: selectedItem.textValue });
+    }
+    const knownText =
+      selected === null
+        ? ""
+        : (selectedItem?.textValue ??
+          [lastSelected, lastChosen].find((item) => item?.value === selected)?.text);
+    const selectedText = knownText ?? "";
+
+    // The input shows the selection, except between typing and choosing or leaving
+    const [typing, setTyping] = useState(false);
+    const typedText = state.data.inputValue;
+    const [seen, setSeen] = useState({ value: valueProp, typedText });
+    if (seen.value !== valueProp || seen.typedText !== typedText) {
+      setSeen({ value: valueProp, typedText });
+      // The app set a value (a clear button): show it. Not when it did so in
+      // response to typing, which would wipe what the user just typed.
+      if (seen.value !== valueProp && seen.typedText === typedText) setTyping(false);
+    }
+    const inputValue = inputValueProp ?? (typing ? typedText : selectedText);
 
     const visible = useMemo(() => {
       if (filter === false) return items;
       const byValue = new Map(items.map((item) => [item.value, item]));
       return filterOptions(
         items.map((item) => ({ value: item.value, label: item.textValue, disabled: item.disabled })),
-        { inputValue, selected },
+        // The selection's own text isn't a query: show every item
+        { inputValue: inputValue === selectedText ? "" : inputValue, selected },
         (option: ComboboxOption, query) => {
           const item = byValue.get(option.value);
           return item ? filter(item, query) : false;
@@ -196,41 +240,12 @@ export const Combobox = forwardRef<HTMLDivElement, ComboboxProps>(
         const item = byValue.get(option.value);
         return item ? [item] : [];
       });
-    }, [items, inputValue, selected, filter]);
+    }, [items, inputValue, selected, selectedText, filter]);
     const visibleValues = useMemo(() => new Set(visible.map((item) => item.value)), [visible]);
     const visibleGroups = useMemo(
       () => new Set(visible.flatMap((item) => (item.groupId ? [item.groupId] : []))),
       [visible],
     );
-
-    // The input shows the initial selection's text once its item registers
-    const pendingLabel = useRef(initialSelected != null && inputValueProp === undefined);
-    useIsomorphicLayoutEffect(() => {
-      if (!pendingLabel.current) return;
-      const label = labelOf(state.data.selected);
-      if (!label) return;
-      pendingLabel.current = false;
-      if (state.data.inputValue === "") send(ComboboxEvents.sync(state.data.selected, label));
-    }, [items]);
-
-    // Following a controlled prop runs only when the prop changes: re-running
-    // on internal state would override the user's in-progress input. The rest
-    // is read from here, as of the latest render.
-    const latest = useLatest({ selected, inputValueProp, data: state.data, labelOf, send });
-
-    // Follow a controlled value
-    useEffect(() => {
-      const { selected, inputValueProp, labelOf, send } = latest.current;
-      if (valueProp === undefined || valueProp === selected) return;
-      send(ComboboxEvents.sync(valueProp, inputValueProp ?? labelOf(valueProp)));
-    }, [valueProp, latest]);
-
-    // Follow a controlled input value
-    useEffect(() => {
-      const { data, send } = latest.current;
-      if (inputValueProp === undefined || inputValueProp === data.inputValue) return;
-      send(ComboboxEvents.sync(data.selected, inputValueProp));
-    }, [inputValueProp, latest]);
 
     const rootRef = useRef<HTMLDivElement>(null);
     const composedRef = useComposedRefs(ref, rootRef);
@@ -253,6 +268,7 @@ export const Combobox = forwardRef<HTMLDivElement, ComboboxProps>(
     }, [highlighted, items]);
 
     const type = (next: string) => {
+      setTyping(true);
       send(ComboboxEvents.input(next));
       onInputValueChange?.(next);
       if (next === "" && selected !== null && selected !== undefined) onValueChange?.(null);
@@ -260,9 +276,40 @@ export const Combobox = forwardRef<HTMLDivElement, ComboboxProps>(
 
     const choose = (item: ItemEntry | undefined) => {
       if (!item || item.disabled) return;
+      setTyping(false);
+      setLastChosen({ value: item.value, text: item.textValue });
       send(ComboboxEvents.select({ value: item.value, label: item.textValue }));
       if (item.textValue !== inputValue) onInputValueChange?.(item.textValue);
       if (item.value !== selected) onValueChange?.(item.value);
+    };
+
+    // Text that was typed but not chosen isn't the value: put the selection's
+    // back, so the input never shows one thing and submits another
+    const [timesLeft, setTimesLeft] = useState(0);
+    const leave = () => {
+      send(ComboboxEvents.close());
+      if (!typing) return;
+      setTyping(false);
+      setTimesLeft((times) => times + 1);
+    };
+
+    // Reported once the app has reacted to the same event (it may turn the
+    // typed text into an item on blur), and once the selection's text is known
+    const latest = useLatest({ typing, text: inputValueProp ?? typedText, onInputValueChange });
+    const timesReported = useRef(0);
+    useEffect(() => {
+      if (timesReported.current === timesLeft || knownText === undefined) return;
+      timesReported.current = timesLeft;
+      const { typing, text, onInputValueChange } = latest.current;
+      if (!typing && text !== knownText) onInputValueChange?.(knownText);
+    }, [timesLeft, knownText, latest]);
+
+    const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
+      onBlur?.(event);
+      if (rootRef.current?.contains(event.relatedTarget as Node | null)) return;
+      // Still the active element: the user switched windows and will be back
+      if (event.target === event.target.ownerDocument.activeElement) send(ComboboxEvents.close());
+      else leave();
     };
 
     const context: ComboboxContextValue = {
@@ -284,14 +331,18 @@ export const Combobox = forwardRef<HTMLDivElement, ComboboxProps>(
       send,
       type,
       choose,
+      leave,
+      unchosen: typing && inputValue !== selectedText,
       collection,
     };
 
     return (
       <ComboboxContext.Provider value={context}>
+        {/* biome-ignore lint/a11y/noStaticElementInteractions: notices focus leaving; nothing to interact with */}
         <div
           {...props}
           ref={composedRef}
+          onBlur={handleBlur}
           data-slot="combobox"
           data-state={open ? "open" : "closed"}
           {...variantData(variants)}
@@ -372,7 +423,8 @@ export const ComboboxInput = forwardRef<HTMLInputElement, ComboboxInputProps>(
 
     const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
       onKeyDown?.(event);
-      if (event.defaultPrevented) return;
+      // Keys pressed while composing (Japanese, Chinese, Korean) are the input method's
+      if (event.defaultPrevented || event.nativeEvent.isComposing || event.keyCode === 229) return;
       switch (event.key) {
         case "ArrowDown":
         case "ArrowUp": {
@@ -393,6 +445,10 @@ export const ComboboxInput = forwardRef<HTMLInputElement, ComboboxInputProps>(
           if (open && highlightedItem) {
             event.preventDefault();
             ctx.choose(highlightedItem);
+          } else if (ctx.unchosen) {
+            // Would submit the selection while the input shows something else
+            event.preventDefault();
+            ctx.leave();
           }
           break;
         }
@@ -402,13 +458,6 @@ export const ComboboxInput = forwardRef<HTMLInputElement, ComboboxInputProps>(
     // Show every option as soon as the input is focused or clicked
     const openList = () => {
       if (!open && !control.disabled) send(ComboboxEvents.open(null));
-    };
-
-    const handleBlur = (event: FocusEvent<HTMLInputElement>) => {
-      onBlur?.(event);
-      if (!ctx.rootRef.current?.contains(event.relatedTarget as Node)) {
-        send(ComboboxEvents.close());
-      }
     };
 
     // Input merges the Field itself: hand it the caller's describedby/invalid
@@ -450,7 +499,7 @@ export const ComboboxInput = forwardRef<HTMLInputElement, ComboboxInputProps>(
           onClick?.(event);
           if (!event.defaultPrevented) openList();
         }}
-        onBlur={handleBlur}
+        onBlur={onBlur}
       />
     );
   },
@@ -464,11 +513,12 @@ export type ComboboxContentProps = HTMLAttributes<HTMLDivElement>;
  * register; stays visible with data-state="closed" while it rolls up.
  */
 export const ComboboxContent = forwardRef<HTMLDivElement, ComboboxContentProps>(
-  ({ className, children, ...props }, ref) => {
+  ({ className, children, onMouseDown, ...props }, ref) => {
     const { showList, listboxId, labelling, variants } = useComboboxContext("ComboboxContent");
     const nodeRef = useRef<HTMLDivElement>(null);
     const composedRef = useComposedRefs(ref, nodeRef);
     const { present, state } = usePresence(showList, nodeRef);
+    useAnchor(present, nodeRef, { root: "combobox" });
     const field = useField();
     const labelledBy =
       labelling.labelledBy ?? (field && !labelling.label ? field.labelId : undefined);
@@ -480,6 +530,12 @@ export const ComboboxContent = forwardRef<HTMLDivElement, ComboboxContentProps>(
         ref={composedRef}
         id={listboxId}
         role="listbox"
+        // Browsers make a scrolling list a tab stop; focus stays in the input
+        tabIndex={-1}
+        onMouseDown={(event) => {
+          onMouseDown?.(event);
+          event.preventDefault();
+        }}
         hidden={!present}
         data-state={state}
         data-slot="combobox-listbox"
@@ -628,11 +684,15 @@ export type ComboboxEmptyProps = Omit<HTMLAttributes<HTMLDivElement>, "role">;
 export const ComboboxEmpty = forwardRef<HTMLDivElement, ComboboxEmptyProps>(
   ({ className, children = "No results", ...props }, ref) => {
     const { open, visible, variants } = useComboboxContext("ComboboxEmpty");
-    if (!open || visible.length > 0) return null;
+    const nodeRef = useRef<HTMLDivElement>(null);
+    const composedRef = useComposedRefs(ref, nodeRef);
+    const present = open && visible.length === 0;
+    useAnchor(present, nodeRef, { root: "combobox" });
+    if (!present) return null;
     return (
       <div
         {...props}
-        ref={ref}
+        ref={composedRef}
         role="status"
         data-slot="combobox-empty"
         {...variantData(variants)}

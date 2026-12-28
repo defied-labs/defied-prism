@@ -13,7 +13,7 @@ import {
   type ReactElement,
   type Ref,
 } from "react";
-import { Slot, useComposedRefs, useControllableState, usePresence } from "@defied/prism-react";
+import { useAnchor, Slot, useComposedRefs, useControllableState, usePresence } from "@defied/prism-react";
 import { getFocusable, onDismiss, slotClass, variantData, type StyleSlots } from "@defied/prism-core";
 import { Button, type ButtonProps } from "./Button";
 import { tailwindSlots } from "@defied/prism-core/tailwind";
@@ -25,7 +25,7 @@ const slots: StyleSlots = tailwindSlots({
     "variants": {}
   },
   "content": {
-    "base": "absolute z-(--prism-z-dropdown) box-border [width:max-content] max-w-[20rem] p-prism-4 rounded-prism-md border border-solid border-prism-border bg-prism-bg text-prism-fg shadow-prism-md font-prism-sans text-prism-sm leading-prism-normal [animation:prism-roll-in_var(--prism-duration-normal)_var(--prism-easing-emphasized)] data-[state=closed]:pointer-events-none data-[state=closed]:[animation:prism-roll-out_var(--prism-duration-fast)_var(--prism-easing-exit)_forwards] focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:var(--prism-focus-ring-offset)]",
+    "base": "absolute z-(--prism-z-dropdown) box-border [width:max-content] max-w-[20rem] [max-height:var(--prism-available-height,_none)] [overflow:var(--prism-overflow,_visible)] p-prism-4 rounded-prism-md border border-solid border-prism-border bg-prism-bg text-prism-fg shadow-prism-md font-prism-sans text-prism-sm leading-prism-normal [animation:prism-roll-in_var(--prism-duration-normal)_var(--prism-easing-emphasized)] data-[state=closed]:pointer-events-none data-[state=closed]:[animation:prism-roll-out_var(--prism-duration-fast)_var(--prism-easing-exit)_forwards] focus-visible:[outline:var(--prism-focus-ring-width)_solid_var(--prism-color-ring)] focus-visible:[outline-offset:var(--prism-focus-ring-offset)]",
     "variants": {
       "side": {
         "top": "data-[side=top]:bottom-[100%] data-[side=top]:left-(--prism-popover-start) data-[side=top]:right-(--prism-popover-end) data-[side=top]:[translate:var(--prism-popover-shift)_0] data-[side=top]:mb-prism-2 data-[side=top]:[transform-origin:bottom] data-[side=top]:[--prism-roll-y:1] data-[side=top]:[--prism-roll-top:100%] data-[side=top]:[--prism-roll-bottom:0]",
@@ -183,6 +183,7 @@ export const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(
     const variants = { side, align };
     // Lingers with data-state="closed" while the exit animation plays
     const { present, state } = usePresence(popover.open, contentRef);
+    useAnchor(present, contentRef, { root: "popover", side, align });
 
     const setOpenRef = useLatest(popover.setOpen);
     const initialFocusRef = useLatest(initialFocus);

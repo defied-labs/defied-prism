@@ -28,12 +28,8 @@ export function HeroPrism(props: ComponentProps<typeof Prism>) {
   const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
 
   if (resolvedTheme !== "dark" || !isDesktop || reducedMotion) return null;
-  // data-prism switches the hero from centered to split (see page.tsx).
   return (
-    <div
-      data-prism
-      className="h-screen w-[60vw] absolute z-10 right-0 top-0 bottom-0 pointer-events-none"
-    >
+    <div className="pointer-events-none absolute inset-y-0 right-0 w-1/2">
       <Prism suspendWhenOffscreen {...props} />
     </div>
   );

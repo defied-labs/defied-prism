@@ -16,7 +16,7 @@ import {
   type ReactElement,
   type Ref,
 } from "react";
-import { Slot, useComposedRefs, useMachine, usePresence } from "@defied/prism-react";
+import { useAnchor, Slot, useComposedRefs, useMachine, usePresence } from "@defied/prism-react";
 import {
   isTooltipOpen,
   onDismiss,
@@ -38,7 +38,7 @@ const slots: StyleSlots = tailwindSlots({
     "variants": {}
   },
   "content": {
-    "base": "absolute z-(--prism-z-tooltip) [width:max-content] max-w-[20rem] py-prism-1 px-prism-2 rounded-prism-md bg-prism-inverse text-prism-inverse-fg shadow-prism-md font-prism-sans text-prism-xs leading-prism-snug [--prism-zoom-scale:0.8] [animation:prism-zoom-in_var(--prism-duration-normal)_var(--prism-easing-emphasized)] data-[state=closed]:pointer-events-none data-[state=closed]:[animation:prism-zoom-out_var(--prism-duration-fast)_var(--prism-easing-exit)_forwards]",
+    "base": "absolute z-(--prism-z-tooltip) [width:max-content] max-w-[20rem] py-prism-1 px-prism-2 border-none [overflow:visible] rounded-prism-md bg-prism-inverse text-prism-inverse-fg shadow-prism-md font-prism-sans text-prism-xs leading-prism-snug [--prism-zoom-scale:0.8] [animation:prism-zoom-in_var(--prism-duration-normal)_var(--prism-easing-emphasized)] data-[state=closed]:pointer-events-none data-[state=closed]:[animation:prism-zoom-out_var(--prism-duration-fast)_var(--prism-easing-exit)_forwards]",
     "variants": {
       "side": {
         "top": "data-[side=top]:bottom-[100%] data-[side=top]:left-[50%] data-[side=top]:[translate:-50%_0] data-[side=top]:mb-prism-2 data-[side=top]:[transform-origin:bottom] data-[side=top]:[--prism-zoom-y:0.5rem]",
@@ -210,6 +210,7 @@ export const TooltipContent = forwardRef<HTMLSpanElement, TooltipContentProps>(
     const composedRef = useComposedRefs(ref, contentRef);
     // Stays visible with data-state="closed" while the exit animation plays
     const { present, state } = usePresence(open, contentRef);
+    useAnchor(present, contentRef, { root: "tooltip", side, align: "center" });
     const variants = { side };
 
     return (

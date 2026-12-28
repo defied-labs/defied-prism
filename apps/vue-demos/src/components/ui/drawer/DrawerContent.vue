@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { normalizeClass, onBeforeUnmount, onMounted, ref, useAttrs, watch } from "vue";
 import { hideOthers, lockScroll, onDismiss, slotClass, trapFocus, variantData } from "@defied/prism-core";
-import { usePresence } from "@defied/prism-vue";
+import { useHydrated, usePresence } from "@defied/prism-vue";
 import { slots } from "./styles";
 import { useDrawer } from "./context";
 
@@ -32,8 +32,20 @@ const attrs = useAttrs();
 const drawer = useDrawer("DrawerContent");
 const contentRef = ref<HTMLDivElement | null>(null);
 const portalRef = ref<HTMLDivElement | null>(null);
+// Content teleported to <body> can't be hydrated: it renders right after
+const hydrated = useHydrated();
 // Stays mounted, data-state="closed", while the exit animation plays
 const { present, state } = usePresence(() => drawer.open.value, contentRef);
+
+// Focus returns to the trigger, else to what had focus (controlled opens).
+// Captured at once, before an autofocus field inside can have taken focus.
+let opener: HTMLElement | null = null;
+function captureOpener(isOpen: boolean) {
+  if (!isOpen || contentRef.value || typeof document === "undefined") return;
+  opener = drawer.trigger.current ?? (document.activeElement as HTMLElement | null);
+  drawer.trigger.current = null;
+}
+watch(() => drawer.open.value, captureOpener, { flush: "sync", immediate: true });
 
 const variants = () => ({ side: props.side, size: props.size });
 
@@ -43,7 +55,7 @@ function teardown() {
   cleanups = [];
 }
 
-function activate(open: boolean, escape: boolean, outside: boolean) {
+function activate(open: boolean) {
   teardown();
   const content = contentRef.value;
   const portal = portalRef.value;
@@ -53,21 +65,23 @@ function activate(open: boolean, escape: boolean, outside: boolean) {
     hideOthers(portal),
     onDismiss({
       inside: () => [content],
-      escape,
-      outside,
+      // Asked when a dismissal happens: activating again for a changed prop
+      // would move focus back to the start while the user is typing
+      escape: () => props.closeOnEscape,
+      outside: () => props.closeOnOutsideClick,
       onDismiss: () => {
         drawer.open.value = false;
       },
     }),
     // Last, so focus moves in after the rest of the page is inert
-    trapFocus(content, { initialFocus: props.initialFocus?.() }),
+    trapFocus(content, { initialFocus: props.initialFocus?.(), opener }),
   ];
 }
 
-const deps = () => [drawer.open.value, props.closeOnEscape, props.closeOnOutsideClick] as const;
 // After the DOM updates, like a React effect (an immediate watcher would run before mount)
-onMounted(() => activate(...deps()));
-watch(deps, (next) => activate(...next), { flush: "post" });
+const active = () => drawer.open.value && hydrated.value;
+onMounted(() => activate(active()));
+watch(active, activate, { flush: "post" });
 onBeforeUnmount(teardown);
 
 // Read in the render, so attribute and state changes re-render the content
@@ -98,7 +112,7 @@ const overlayAttrs = () => ({
 </script>
 
 <template>
-  <Teleport to="body">
+  <Teleport v-if="hydrated" to="body">
     <div v-if="present" ref="portalRef">
       <div v-bind="overlayAttrs()" />
       <div ref="contentRef" v-bind="contentAttrs()"><slot /></div>

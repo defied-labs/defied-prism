@@ -10,7 +10,7 @@ export const NPM_CLI_URL = "https://www.npmjs.com/package/@defied/prism-cli";
 export const HOME_TITLE =
   "Defied Prism: Accessible React & Vue components, generated into your repo";
 export const SITE_DESCRIPTION =
-  "Accessible components generated for React or Vue, styled with Tailwind or CSS Modules, written into your repo as code you own.";
+  "Accessible React and Vue components, added to your project as source code in Tailwind, CSS Modules or plain CSS.";
 
 /**
  * Open Graph fields every page carries. A page's `openGraph` replaces the

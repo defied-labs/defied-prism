@@ -12,6 +12,8 @@
       "maxWidth": "20rem",
       "paddingBlock": "{space.1}",
       "paddingInline": "{space.2}",
+      "borderStyle": "none",
+      "overflow": "visible",
       "borderRadius": "{radius.md}",
       "background": "{color.inverse}",
       "color": "{color.inverse-fg}",

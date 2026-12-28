@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, normalizeClass, ref, useAttrs, useId, watch } from "vue";
-import { useControllableState } from "@defied/prism-vue";
+import { useControllableState, useHydrated } from "@defied/prism-vue";
 import { slotClass, variantData, type StyleSlots } from "@defied/prism-core";
 import { IconButton } from "../icon-button";
 import {
@@ -100,7 +100,10 @@ const valueISO = useControllableState<string | null>({
   },
 });
 const value = computed(() => parse(valueISO.value));
-const now = computed(() => parse(props.today) ?? todayDate());
+// The server can't know the visitor's date (nor can a page built yesterday),
+// so without a `today` prop it is unknown until hydration is done
+const hydrated = useHydrated();
+const now = computed(() => parse(props.today) ?? (hydrated.value ? todayDate() : null));
 const constraints = computed(() => {
   const isDateDisabled = props.isDateDisabled;
   return {
@@ -110,45 +113,55 @@ const constraints = computed(() => {
   };
 });
 
-const initial = clampDate(value.value ?? parse(props.defaultMonth) ?? now.value, constraints.value);
-const monthISO = useControllableState<string>({
+// Where the calendar starts, fixed once known; null while that depends on today
+const initial = ref<CalendarDate | null>(null);
+watch(
+  now,
+  () => {
+    const start = value.value ?? parse(props.defaultMonth) ?? now.value;
+    if (!initial.value && start) initial.value = clampDate(start, constraints.value);
+  },
+  { immediate: true, flush: "sync" },
+);
+const monthISO = useControllableState<string | null>({
   value: () => props.month,
-  defaultValue: toISO(startOfMonth(initial)),
+  defaultValue: null,
   onChange: (next) => {
+    if (!next) return;
     emit("update:month", next);
     emit("monthChange", next);
   },
 });
-const month = computed(() => startOfMonth(parse(monthISO.value) ?? now.value));
-const monthKey = computed(() => toISO(month.value));
+const month = computed(() => {
+  const shown = parse(monthISO.value) ?? initial.value;
+  return shown && startOfMonth(shown);
+});
+const monthKey = computed(() => (month.value ? toISO(month.value) : ""));
 
 // Which way the last month change went: later months float in from the
 // right, earlier ones from the left; the first render uses `enterFrom`
 const step = ref(0);
 watch(monthKey, (next, prev) => {
-  step.value = next > prev ? 1 : -1;
+  if (prev !== "") step.value = next > prev ? 1 : -1;
 }, { flush: "sync" });
 const bodyStyle = computed(() =>
   step.value ? { "--prism-float-x": `${step.value * 0.75}rem`, "--prism-float-y": "0" } : undefined,
 );
 
 // The roving tab stop: kept inside the displayed month
-const focusedState = ref<CalendarDate>(initial);
+const focusedState = ref<CalendarDate | null>(initial.value);
+const inMonth = (date: CalendarDate | null) =>
+  date && month.value && isSameMonth(date, month.value) ? date : null;
 const focused = computed(() => {
-  const shown = month.value;
-  if (isSameMonth(focusedState.value, shown)) return focusedState.value;
-  const v = value.value;
-  return clampDate(
-    v && isSameMonth(v, shown) ? v : isSameMonth(now.value, shown) ? now.value : shown,
-    constraints.value,
-  );
+  const fallback = inMonth(value.value) ?? inMonth(now.value) ?? month.value;
+  return inMonth(focusedState.value) ?? (fallback && clampDate(fallback, constraints.value));
 });
 
 const gridRef = ref<HTMLTableElement | null>(null);
 
 function moveFocus(date: CalendarDate) {
   focusedState.value = date;
-  if (!isSameMonth(date, month.value)) monthISO.value = toISO(startOfMonth(date));
+  if (!inMonth(date)) monthISO.value = toISO(startOfMonth(date));
   // Once the DOM shows the new tab stop
   void nextTick(() => gridRef.value?.querySelector<HTMLElement>('[tabindex="0"]')?.focus());
 }
@@ -165,21 +178,24 @@ function select(date: CalendarDate) {
 
 function goMonth(delta: number) {
   const current = focused.value;
+  if (!month.value || !current) return;
   monthISO.value = toISO(addMonths(month.value, delta));
   focusedState.value = clampDate(addMonths(current, delta), constraints.value);
 }
 
-const weeks = computed(() => monthGrid(month.value, props.weekStartsOn));
+const weeks = computed(() => (month.value ? monthGrid(month.value, props.weekStartsOn) : []));
+/** Weeks shown while the month isn't known yet (most months span five). */
+const PENDING_WEEKS = 5;
 const weekdays = computed(() => weekdayNames(props.locale, props.weekStartsOn));
 const prevDisabled = computed(
-  () => props.disabled || isMonthOutOfRange(addMonths(month.value, -1), constraints.value),
+  () => props.disabled || !month.value || isMonthOutOfRange(addMonths(month.value, -1), constraints.value),
 );
 const nextDisabled = computed(
-  () => props.disabled || isMonthOutOfRange(addMonths(month.value, 1), constraints.value),
+  () => props.disabled || !month.value || isMonthOutOfRange(addMonths(month.value, 1), constraints.value),
 );
 
 function onGridKeyDown(event: KeyboardEvent) {
-  if (props.disabled) return;
+  if (props.disabled || !focused.value) return;
   if (event.key === "Enter" || event.key === " ") {
     event.preventDefault();
     select(focused.value);
@@ -249,7 +265,7 @@ const cellAttrs = (date: CalendarDate) => ({
         v-bind="variantData(variants())"
         :class="slotClass(slots, 'heading', variants())"
       >
-        {{ formatMonthYear(month, locale) }}
+        {{ month ? formatMonthYear(month, locale) : "\u00a0" }}
       </h2>
       <IconButton
         variant="ghost"
@@ -268,6 +284,7 @@ const cellAttrs = (date: CalendarDate) => ({
       ref="gridRef"
       role="grid"
       :aria-labelledby="headingId"
+      :aria-busy="!month || undefined"
       data-slot="calendar-grid"
       v-bind="variantData(variants())"
       :class="slotClass(slots, 'grid', variants())"
@@ -287,9 +304,22 @@ const cellAttrs = (date: CalendarDate) => ({
         </tr>
       </thead>
       <tbody :key="monthKey" :style="bodyStyle">
+        <template v-if="!month">
+          <!-- Holds the space, so nothing moves when the month appears -->
+          <tr v-for="week in PENDING_WEEKS" :key="week">
+            <td
+              v-for="day in 7"
+              :key="day"
+              role="gridcell"
+              v-bind="variantData(variants())"
+              :class="slotClass(slots, 'cell', variants())"
+              style="visibility: hidden"
+            >{{ "\u00a0" }}</td>
+          </tr>
+        </template>
         <tr v-for="week in weeks" :key="toISO(week[0]!)">
           <template v-for="date in week" :key="toISO(date)">
-            <td v-if="!isSameMonth(date, month)" role="gridcell" />
+            <td v-if="!inMonth(date)" role="gridcell" />
             <td v-else v-bind="cellAttrs(date)" @focus="onCellFocus(date)" @click="select(date)"
               >{{ formatDay(date, locale) }}<span v-if="isSameDay(date, now)" data-part="today" aria-hidden="true" />
             </td>

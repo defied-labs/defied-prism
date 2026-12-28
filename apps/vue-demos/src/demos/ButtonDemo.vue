@@ -10,5 +10,5 @@ defineProps<{
 </script>
 
 <template>
-  <Button :variant="variant" :size="size" :loading="loading" :disabled="disabled">Ship it</Button>
+  <Button :variant="variant" :size="size" :loading="loading" :disabled="disabled">Save changes</Button>
 </template>

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { normalizeClass, ref, useAttrs } from "vue";
 import { slotClass, variantData } from "@defied/prism-core";
-import { usePresence } from "@defied/prism-vue";
+import { useAnchor, usePresence } from "@defied/prism-vue";
 import { TooltipEvents } from "@defied/prism-core/components/tooltip";
 import { slots } from "./styles";
 import { compose, useTooltip } from "./context";
@@ -23,6 +23,7 @@ const tooltip = useTooltip("TooltipContent");
 const contentRef = ref<HTMLSpanElement | null>(null);
 // Stays visible with data-state="closed" while the exit animation plays
 const { present, state } = usePresence(() => tooltip.open.value, contentRef);
+useAnchor(present, contentRef, () => ({ root: "tooltip", side: props.side, align: "center" as const }));
 
 // Read in the render, so attribute and state changes re-render the content
 const contentAttrs = () => {

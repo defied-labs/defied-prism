@@ -109,11 +109,9 @@ function onClick(event: MouseEvent) {
 }
 
 function onPointerDown(event: PointerEvent) {
-  if (!inert() && event.button === 0) {
-    // Capture so the release is seen even if the pointer leaves the button
-    (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
-    send(ButtonEvents.press());
-  }
+  // Not captured: a captured pointer clicks the button even when released
+  // somewhere else. Leaving cancels the press instead (@pointerleave)
+  if (!inert() && event.button === 0) send(ButtonEvents.press());
 }
 
 function onKeyDown(event: KeyboardEvent) {
@@ -135,6 +133,7 @@ function onKeyUp(event: KeyboardEvent) {
     @click="onClick"
     @pointerdown="onPointerDown"
     @pointerup="send(ButtonEvents.release())"
+    @pointerleave="send(ButtonEvents.release())"
     @pointercancel="send(ButtonEvents.release())"
     @keydown="onKeyDown"
     @keyup="onKeyUp"
@@ -151,6 +150,7 @@ function onKeyUp(event: KeyboardEvent) {
     @click="onClick"
     @pointerdown="onPointerDown"
     @pointerup="send(ButtonEvents.release())"
+    @pointerleave="send(ButtonEvents.release())"
     @pointercancel="send(ButtonEvents.release())"
     @keydown="onKeyDown"
     @keyup="onKeyUp"

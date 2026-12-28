@@ -8,7 +8,7 @@
     "variants": {}
   },
   "listbox": {
-    "base": "absolute z-(--prism-z-dropdown) top-[100%] [left:0] [right:0] mt-prism-1 box-border rounded-prism-md border border-solid border-prism-border bg-prism-bg shadow-prism-lg [animation:prism-roll-in_var(--prism-duration-normal)_var(--prism-easing-standard)] p-prism-1 max-h-[16rem] overflow-y-auto [transform-origin:top] data-[state=closed]:pointer-events-none data-[state=closed]:[animation:prism-roll-out_var(--prism-duration-fast)_var(--prism-easing-exit)_forwards]",
+    "base": "absolute z-(--prism-z-dropdown) top-[100%] [left:0] [right:0] mt-prism-1 box-border rounded-prism-md border border-solid border-prism-border bg-prism-bg text-prism-fg shadow-prism-lg [animation:prism-roll-in_var(--prism-duration-normal)_var(--prism-easing-standard)] p-prism-1 [width:var(--prism-anchor-width,_auto)] [max-height:min(16rem,_var(--prism-available-height,_16rem))] overflow-y-auto [transform-origin:top] data-[state=closed]:pointer-events-none data-[state=closed]:[animation:prism-roll-out_var(--prism-duration-fast)_var(--prism-easing-exit)_forwards]",
     "variants": {}
   },
   "option": {
@@ -24,7 +24,7 @@
     "variants": {}
   },
   "empty": {
-    "base": "absolute z-(--prism-z-dropdown) top-[100%] [left:0] [right:0] mt-prism-1 box-border rounded-prism-md border border-solid border-prism-border bg-prism-bg shadow-prism-lg [animation:prism-fade-in_var(--prism-duration-fast)_var(--prism-easing-standard)] p-prism-2 text-prism-muted-fg text-prism-sm",
+    "base": "absolute z-(--prism-z-dropdown) top-[100%] [left:0] [right:0] mt-prism-1 box-border rounded-prism-md border border-solid border-prism-border bg-prism-bg text-prism-muted-fg shadow-prism-lg [animation:prism-fade-in_var(--prism-duration-fast)_var(--prism-easing-standard)] [width:var(--prism-anchor-width,_auto)] p-prism-2 text-prism-sm",
     "variants": {}
   }
 }

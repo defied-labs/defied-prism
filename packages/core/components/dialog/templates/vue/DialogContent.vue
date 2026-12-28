@@ -9,7 +9,7 @@ import {
   variantData,
   zoomOriginVars,
 } from "@defied/prism-core";
-import { usePresence } from "@defied/prism-vue";
+import { useHydrated, usePresence } from "@defied/prism-vue";
 import { slots } from "./styles";
 import { useDialog } from "./context";
 
@@ -52,12 +52,15 @@ const portalRef = ref<HTMLDivElement | null>(null);
 // Grow out of whatever opened the dialog: the trigger, else the focused
 // element (controlled opens). Captured once per open, shrinks back into it.
 const origin = ref<Record<string, string>>({});
+// Focus returns to it too
+let opener: HTMLElement | null = null;
 function captureOrigin() {
   if (typeof document === "undefined") return;
   // Nothing focused (e.g. a keyboard shortcut) leaves <body> active: no
   // origin then, so it falls back to a centred scale-in
-  const focused = document.activeElement === document.body ? null : document.activeElement;
-  origin.value = zoomOriginVars(dialog.trigger.current ?? focused);
+  const focused = document.activeElement === document.body ? null : (document.activeElement as HTMLElement | null);
+  opener = dialog.trigger.current ?? focused;
+  origin.value = zoomOriginVars(opener);
   dialog.trigger.current = null;
 }
 if (dialog.open.value) captureOrigin();
@@ -69,6 +72,8 @@ watch(
   },
   { flush: "sync" },
 );
+// Content teleported to <body> can't be hydrated: it renders right after
+const hydrated = useHydrated();
 // Stays mounted, data-state="closed", while the exit animation plays
 const { present, state } = usePresence(() => dialog.open.value, contentRef);
 
@@ -81,7 +86,7 @@ function teardown() {
   cleanups = [];
 }
 
-function activate(open: boolean, escape: boolean, outside: boolean) {
+function activate(open: boolean) {
   teardown();
   const content = contentRef.value;
   const portal = portalRef.value;
@@ -91,21 +96,23 @@ function activate(open: boolean, escape: boolean, outside: boolean) {
     hideOthers(portal),
     onDismiss({
       inside: () => [content],
-      escape,
-      outside,
+      // Asked when a dismissal happens: activating again for a changed prop
+      // would move focus back to the start while the user is typing
+      escape: () => props.closeOnEscape,
+      outside: () => closeOnOutside(),
       onDismiss: () => {
         dialog.open.value = false;
       },
     }),
     // Last, so focus moves in after the rest of the page is inert
-    trapFocus(content, { initialFocus: props.initialFocus?.() }),
+    trapFocus(content, { initialFocus: props.initialFocus?.(), opener }),
   ];
 }
 
-const deps = () => [dialog.open.value, props.closeOnEscape, closeOnOutside()] as const;
 // After the DOM updates, like a React effect (an immediate watcher would run before mount)
-onMounted(() => activate(...deps()));
-watch(deps, (next) => activate(...next), { flush: "post" });
+const active = () => dialog.open.value && hydrated.value;
+onMounted(() => activate(active()));
+watch(active, activate, { flush: "post" });
 onBeforeUnmount(teardown);
 
 // Read in the render, so attribute and state changes re-render the content
@@ -143,7 +150,7 @@ const overlayAttrs = () => {
 </script>
 
 <template>
-  <Teleport to="body">
+  <Teleport v-if="hydrated" to="body">
     <div v-if="present" ref="portalRef">
       <div v-bind="overlayAttrs()" />
       <div ref="contentRef" v-bind="contentAttrs()"><slot /></div>

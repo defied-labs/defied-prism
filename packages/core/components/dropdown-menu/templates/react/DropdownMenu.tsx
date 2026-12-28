@@ -17,7 +17,7 @@ import {
   type ReactNode,
   type Ref,
 } from "react";
-import { Slot, useComposedRefs, useControllableState, usePresence } from "@defied/prism-react";
+import { useAnchor, Slot, useComposedRefs, useControllableState, usePresence } from "@defied/prism-react";
 import { nextIndex, onDismiss, slotClass, variantData, type StyleSlots } from "@defied/prism-core";
 import {
   TYPEAHEAD_TIMEOUT,
@@ -207,6 +207,7 @@ export const DropdownMenuContent = forwardRef<HTMLDivElement, DropdownMenuConten
     const variants = { align };
     // Stays visible with data-state="closed" while the exit animation plays
     const { present, state } = usePresence(menu.open, contentRef);
+    useAnchor(present, contentRef, { root: "dropdown-menu", align });
     const typeahead = useRef<{ buffer: string; timer?: ReturnType<typeof setTimeout> }>({
       buffer: "",
     });

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { normalizeClass, onBeforeUnmount, onMounted, ref, useAttrs, watch } from "vue";
 import { getFocusable, onDismiss, slotClass, variantData } from "@defied/prism-core";
-import { usePresence } from "@defied/prism-vue";
+import { useAnchor, usePresence } from "@defied/prism-vue";
 import { slots } from "./styles";
 import { usePopover } from "./context";
 
@@ -30,6 +30,7 @@ const popover = usePopover("PopoverContent");
 const contentRef = ref<HTMLDivElement | null>(null);
 // Lingers with data-state="closed" while the exit animation plays
 const { present, state } = usePresence(() => popover.open.value, contentRef);
+useAnchor(present, contentRef, () => ({ root: "popover", side: props.side, align: props.align }));
 
 let stop: (() => void) | undefined;
 function activate(open: boolean) {

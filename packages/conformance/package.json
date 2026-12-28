@@ -15,10 +15,17 @@
     "@defied/prism-tokens": "workspace:*",
     "@tailwindcss/node": "4.3.3",
     "@types/node": "catalog:",
+    "@types/react": "^19.2.17",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-vue": "^6.0.9",
     "lightningcss": "1.33.0",
     "playwright": "^1.65.2",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
     "tailwindcss": "4.3.3",
     "typescript": "^6.0.3",
-    "vitest": "4.1.8"
+    "vite": "^7.3.6",
+    "vitest": "4.1.8",
+    "vue": "^3.5.43"
   }
 }

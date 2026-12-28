@@ -91,6 +91,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       onClick,
       onPointerDown,
       onPointerUp,
+      onPointerLeave,
       onPointerCancel,
       onKeyDown,
       onKeyUp,
@@ -136,16 +137,18 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         onClick?.(event);
       },
       onPointerDown: (event: PointerEvent<HTMLButtonElement>) => {
-        if (!inert && event.button === 0) {
-          // Capture so the release is seen even if the pointer leaves the button
-          event.currentTarget.setPointerCapture?.(event.pointerId);
-          send(ButtonEvents.press());
-        }
+        if (!inert && event.button === 0) send(ButtonEvents.press());
         onPointerDown?.(event);
       },
       onPointerUp: (event: PointerEvent<HTMLButtonElement>) => {
         send(ButtonEvents.release());
         onPointerUp?.(event);
+      },
+      // Leaving cancels the press. The pointer isn't captured: a captured one
+      // clicks the button even when released somewhere else
+      onPointerLeave: (event: PointerEvent<HTMLButtonElement>) => {
+        send(ButtonEvents.release());
+        onPointerLeave?.(event);
       },
       onPointerCancel: (event: PointerEvent<HTMLButtonElement>) => {
         send(ButtonEvents.release());

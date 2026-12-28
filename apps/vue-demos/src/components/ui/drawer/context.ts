@@ -2,6 +2,8 @@ import { inject, type InjectionKey, type Ref, type WritableComputedRef } from "v
 
 export interface DrawerContext {
   open: WritableComputedRef<boolean>;
+  /** The DrawerTrigger that is opening the drawer; focus returns to it. */
+  trigger: { current: HTMLElement | null };
   contentId: string;
   titleId: string;
   descriptionId: string;

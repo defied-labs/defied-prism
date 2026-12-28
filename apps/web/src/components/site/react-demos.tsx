@@ -43,7 +43,7 @@ export interface ButtonDemoProps {
 }
 
 function ButtonDemo(props: ButtonDemoProps) {
-  return <Button {...props}>Ship it</Button>;
+  return <Button {...props}>Save changes</Button>;
 }
 
 function FieldDemo() {
@@ -67,7 +67,7 @@ function FieldDemo() {
 function SelectDemo() {
   return (
     <Select defaultValue="react">
-      <SelectTrigger aria-label="Framework">
+      <SelectTrigger aria-label="Framework" className="min-w-44">
         <SelectValue placeholder="Pick a framework" />
       </SelectTrigger>
       <SelectContent>
@@ -126,10 +126,12 @@ interface Target {
 }
 
 const rows: Target[] = [
-  { stack: "React", styling: "Tailwind", status: "Stable" },
-  { stack: "React", styling: "CSS Modules", status: "Stable" },
-  { stack: "Vue", styling: "Tailwind", status: "Stable" },
-  { stack: "Vue", styling: "CSS Modules", status: "Stable" },
+  { stack: "React", styling: "Tailwind", status: "Supported" },
+  { stack: "React", styling: "CSS Modules", status: "Supported" },
+  { stack: "React", styling: "Plain CSS", status: "Supported" },
+  { stack: "Vue", styling: "Tailwind", status: "Supported" },
+  { stack: "Vue", styling: "CSS Modules", status: "Supported" },
+  { stack: "Vue", styling: "Plain CSS", status: "Supported" },
 ];
 const columns: DataTableColumn<Target>[] = [
   { id: "stack", header: "Framework", accessor: (r) => r.stack, sortable: true, rowHeader: true },

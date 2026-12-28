@@ -13,7 +13,7 @@ import {
   type ReactElement,
   type Ref,
 } from "react";
-import { Slot, useComposedRefs, useControllableState, usePresence } from "@defied/prism-react";
+import { useAnchor, Slot, useComposedRefs, useControllableState, usePresence } from "@defied/prism-react";
 import { getFocusable, onDismiss, slotClass, variantData, type StyleSlots } from "@defied/prism-core";
 import { Button, type ButtonProps } from "./Button";
 
@@ -161,6 +161,7 @@ export const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(
     const variants = { side, align };
     // Lingers with data-state="closed" while the exit animation plays
     const { present, state } = usePresence(popover.open, contentRef);
+    useAnchor(present, contentRef, { root: "popover", side, align });
 
     const setOpenRef = useLatest(popover.setOpen);
     const initialFocusRef = useLatest(initialFocus);
