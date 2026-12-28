@@ -1,5 +1,12 @@
 # @defied/prism-react-native
 
+## 0.1.1
+
+### Patch Changes
+
+- Updated dependencies [ffee0e7]
+  - @defied/prism-core@0.6.0
+
 ## 0.1.0
 
 ### Minor Changes

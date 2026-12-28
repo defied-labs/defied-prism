@@ -59,7 +59,7 @@
         ],
         "runtimeVersion": {
           "package": "@defied/prism-react",
-          "version": "^0.4.1"
+          "version": "^0.5.0"
         },
         "dependencies": [
           {
@@ -69,7 +69,7 @@
           },
           {
             "package": "@defied/prism-react",
-            "version": "^0.4.1",
+            "version": "^0.5.0",
             "type": "dependency"
           }
         ]
@@ -99,13 +99,13 @@
           },
           {
             "package": "@defied/prism-vue",
-            "version": "^0.3.3",
+            "version": "^0.4.0",
             "type": "dependency"
           }
         ],
         "runtimeVersion": {
           "package": "@defied/prism-vue",
-          "version": "^0.3.3"
+          "version": "^0.4.0"
         }
       }
     ],
@@ -118,7 +118,7 @@
   "dependencies": [
     {
       "package": "@defied/prism-core",
-      "version": "^0.5.1",
+      "version": "^0.6.0",
       "type": "dependency"
     },
     {
